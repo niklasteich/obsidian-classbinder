@@ -553,6 +553,9 @@ export const en: Messages = {
       filled: (count: number) => `${count} ${count === 1 ? "result" : "results"} entered in the table. They are saved with “Save results”.`,
       nothingToFill: "Nothing can be entered from this file.",
     },
+    lists: {
+      unreadable: (file: string, reason: string) => `The list ${file} cannot be read and is left out: ${reason}`,
+    },
     notesTab: {
       classGroup: "Class",
       subjectsGroup: "Subjects",

@@ -1,0 +1,158 @@
+/**
+ * Tick lists of a class and school year ("Zettel abgegeben", "Geld eingesammelt"): columns to tick for every student.
+ * One file per list in the store (lists/<id>.json), codes only, never names. Pure functions; the files are read and written elsewhere.
+ * A list with an amount is a tally, not a till: whole cents per tick, no part payments, no dates, no receipts.
+ */
+import { z } from "zod";
+import { studentId } from "../../src/core/index.js";
+
+export const LISTS_FOLDER = "lists";
+export const listPath = (root: string, id: string) => `${root}/${LISTS_FOLDER}/${id}.json`;
+/** The make-up list's own file: which entries "fall away" (makeup.ts). Not a checklist. */
+export const MAKEUP_FILE = "makeup.json";
+export const REMARK_MAX = 200;
+export const COLUMNS_MAX = 8;
+export const NAME_MAX = 80;
+const MAX_CENTS = 10_000_000;
+
+const columnSchema = z.strictObject({
+  id: z.string().regex(/^c[a-z0-9]{1,10}$/),
+  name: z.string().trim().min(1).max(60),
+  /** What every student owes for this column, in cents. */
+  amountCents: z.number().int().min(1).max(MAX_CENTS).optional(),
+});
+
+export const checklistSchema = z.strictObject({
+  version: z.literal(1),
+  id: z.string().regex(/^l[a-z0-9]{4,24}$/),
+  name: z.string().trim().min(1).max(NAME_MAX),
+  className: z.string().min(1),
+  /** "2026-27", as the folders of the notes. */
+  year: z.string().min(1),
+  isArchived: z.boolean().optional(),
+  columns: z.array(columnSchema).min(1).max(COLUMNS_MAX),
+  /** Students of the class who are not on the list; everybody else is, also those who join later. */
+  excluded: z.array(studentId),
+  /** Student → the columns ticked. */
+  done: z.record(z.string(), z.array(z.string())),
+  remarks: z.record(z.string(), z.string().max(REMARK_MAX)),
+});
+
+export type Checklist = z.infer<typeof checklistSchema>;
+export type ChecklistColumn = Checklist["columns"][number];
+
+/** A fresh id from the time and a random number; both come from the caller, so a test can pass fixed ones. */
+export const newListId = (now: number, random: number): string => `l${now.toString(36)}${Math.floor(random * 36 ** 3).toString(36)}`;
+
+export const nextColumnId = (columns: readonly { id: string }[]): string => {
+  const used = new Set(columns.map((c) => c.id));
+  for (let n = 1; ; n++) if (!used.has(`c${n}`)) return `c${n}`;
+};
+
+export function newChecklist(input: { id: string; name: string; className: string; year: string; columns: ChecklistColumn[]; excluded?: string[] }): Checklist {
+  return { version: 1, id: input.id, name: input.name, className: input.className, year: input.year, columns: input.columns, excluded: input.excluded ?? [], done: {}, remarks: {} };
+}
+
+export interface Member {
+  studentId: string;
+  from: string;
+  to?: string;
+}
+
+export interface Participant {
+  studentId: string;
+  /** In the class today; false for a student who left but has something entered. */
+  isCurrent: boolean;
+}
+
+const hasContent = (list: Checklist, id: string) => (list.done[id]?.length ?? 0) > 0 || (list.remarks[id] ?? "") !== "";
+
+/** Who is on the list today: the class without the excluded; later joiners at once; a leaver only while something is entered for them. */
+export function participantsOf(list: Checklist, members: readonly Member[], today: string): Participant[] {
+  const excluded = new Set(list.excluded);
+  const current = new Set(members.filter((m) => m.from <= today && (m.to === undefined || m.to >= today)).map((m) => m.studentId));
+  const once = new Set(members.filter((m) => m.from <= today).map((m) => m.studentId));
+  const people: Participant[] = [];
+  for (const id of once) {
+    if (excluded.has(id)) continue;
+    if (current.has(id)) people.push({ studentId: id, isCurrent: true });
+    else if (hasContent(list, id)) people.push({ studentId: id, isCurrent: false });
+  }
+  return people;
+}
+
+/** Whether every column is ticked for the student. */
+export const isDone = (list: Checklist, id: string): boolean => list.columns.every((c) => list.done[id]?.includes(c.id));
+
+export interface Progress {
+  total: number;
+  done: number;
+  open: number;
+  /** Money ticked and money to collect, in cents; null without an amount. Counts the students now in the class. */
+  cents: { done: number; total: number } | null;
+}
+
+export function progressOf(list: Checklist, people: readonly Participant[]): Progress {
+  const current = people.filter((p) => p.isCurrent);
+  const done = current.filter((p) => isDone(list, p.studentId)).length;
+  const priced = list.columns.filter((c) => c.amountCents !== undefined);
+  const cents =
+    priced.length === 0
+      ? null
+      : {
+          done: current.reduce((sum, p) => sum + priced.reduce((s, c) => s + (list.done[p.studentId]?.includes(c.id) ? c.amountCents! : 0), 0), 0),
+          total: current.length * priced.reduce((s, c) => s + c.amountCents!, 0),
+        };
+  return { total: current.length, done, open: current.length - done, cents };
+}
+
+const without = <T extends Record<string, unknown>>(record: T, key: string): T => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key)) as T;
+
+export function toggleDone(list: Checklist, id: string, columnId: string): Checklist {
+  const ticked = list.done[id] ?? [];
+  const next = ticked.includes(columnId) ? ticked.filter((c) => c !== columnId) : [...ticked, columnId];
+  return { ...list, done: next.length === 0 ? without(list.done, id) : { ...list.done, [id]: next } };
+}
+
+export function setRemark(list: Checklist, id: string, text: string): Checklist {
+  const clean = text.replace(/\s+/g, " ").trim().slice(0, REMARK_MAX).trim();
+  return { ...list, remarks: clean === "" ? without(list.remarks, id) : { ...list.remarks, [id]: clean } };
+}
+
+export interface ChecklistEdit {
+  name: string;
+  columns: ChecklistColumn[];
+  excluded: string[];
+}
+
+/** What editing takes away: per removed column that has ticks, its name and how many ticks. */
+export function removedTicks(list: Checklist, edit: ChecklistEdit): { name: string; count: number }[] {
+  const kept = new Set(edit.columns.map((c) => c.id));
+  return list.columns
+    .filter((c) => !kept.has(c.id))
+    .map((c) => ({ name: c.name, count: Object.values(list.done).filter((ids) => ids.includes(c.id)).length }))
+    .filter((r) => r.count > 0);
+}
+
+export function editChecklist(list: Checklist, edit: ChecklistEdit): Checklist {
+  const kept = new Set(edit.columns.map((c) => c.id));
+  const done = Object.fromEntries(Object.entries(list.done).map(([id, ids]) => [id, ids.filter((c) => kept.has(c))]).filter(([, ids]) => (ids as string[]).length > 0));
+  return { ...list, name: edit.name, columns: edit.columns, excluded: edit.excluded, done };
+}
+
+/** "12,50", "12.5" or "15" as whole cents; empty, zero, negative or more than two decimals is null. */
+export function parseAmount(text: string): number | null {
+  const match = /^(\d{1,6})(?:[.,](\d{1,2}))?$/.exec(text.trim());
+  if (!match) return null;
+  const cents = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  return cents > 0 && cents <= MAX_CENTS ? cents : null;
+}
+
+/** "270 €" for a whole amount, "12,50 €" otherwise, in the language of the interface. */
+export function formatAmount(cents: number, locale: string): string {
+  const digits = cents % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(cents / 100);
+}
+
+/** The amount as typed in the form: "12,50", without a currency sign. */
+export const typedAmount = (cents: number, decimalSeparator: string): string => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", decimalSeparator));

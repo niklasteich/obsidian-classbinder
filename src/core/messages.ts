@@ -569,6 +569,9 @@ const de = {
       filled: (count: number) => `${count} ${count === 1 ? "Ergebnis" : "Ergebnisse"} in die Tabelle eingetragen. Gespeichert wird mit „Ergebnisse speichern“.`,
       nothingToFill: "Aus dieser Datei lässt sich nichts eintragen.",
     },
+    lists: {
+      unreadable: (file: string, reason: string) => `Die Liste ${file} lässt sich nicht lesen und wird ausgelassen: ${reason}`,
+    },
     notesTab: {
       classGroup: "Klasse",
       subjectsGroup: "Fächer",
