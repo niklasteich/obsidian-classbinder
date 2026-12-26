@@ -7,16 +7,16 @@ Drei Hilfen für den Schulalltag: Ergebnisse einer Leistung aus einer Tabelle ü
 Hast du die Ergebnisse einer Leistung schon in einer Tabelle (zum Beispiel aus einem Online-Test oder einer Auswertung), musst du sie nicht abtippen.
 
 1. Öffne wie gewohnt **Leistung hinzufügen** und lege die Leistung an (Seite 5). Es erscheint die Liste der Klasse zum Eintragen.
-2. Klicke oben auf **Ergebnisse aus Datei**.
+2. Klicke oben auf **Aus CSV füllen**.
 3. Wähle die CSV-Datei. Excel und LibreOffice speichern sie unter *Speichern unter › CSV*. Trennzeichen (Semikolon, Komma, Tabulator) und Zeichensatz erkennt Classbinder selbst.
 4. Prüfe oben, welche Spalte die Person nennt (Kürzel oder Name) und welche das Ergebnis. Classbinder rät beides; du kannst es ändern.
-5. Lies die Zusammenfassung und kläre, was rot oder gelb markiert ist. Erst dann klickst du auf **Tabelle füllen**.
+5. Lies die Zusammenfassung („18 von 24 übernommen, 3 nicht zugeordnet, 2 ungültig, 1 leer, 2 fehlen in der Datei“; die Zahlen der Personen ergeben zusammen die Klasse) und kläre, was markiert ist. Dann klickst du auf **Tabelle füllen**. Ungültige, leere und fehlende Zeilen und die, die du weglässt, bleiben einfach leer und blockieren das Füllen nicht.
 6. Die Werte stehen jetzt in der Eingabe, **noch nicht gespeichert**. Sieh sie dir an und speichere wie gewohnt.
 
 Wichtig zu wissen:
 
 - Die Werte gelten **in der Einheit, die du für die Leistung gewählt hast** (Punkte, Prozent oder Note). Der Dialog zeigt sie in einer Zeile an. Classbinder rechnet nichts um. Ein Prozentzeichen hinter einer Zahl wird ignoriert; ein Dezimalpunkt gilt wie ein Komma.
-- **Ein Kürzel genügt immer.** Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst oder lässt die Zeile weg.
+- **Ein Kürzel genügt immer.** Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst (die Auswahl ist wie die Tabelle sortiert) oder lässt die Zeile weg.
 - **Ein „E“ im Ergebnisfeld bedeutet entschuldigt.** Ein leeres Feld bleibt leer.
 - **Vorhandene Eingaben werden nie stillschweigend überschrieben.** Weicht ein Wert in der Datei von dem schon Eingetragenen ab, steht er unter „Weicht ab“, und du übernimmst ihn einzeln oder alle zusammen.
 - Werte, die über der Höchstpunktzahl liegen oder in der Einheit nicht möglich sind, werden aufgeführt und nicht übernommen.
@@ -56,10 +56,10 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 - **Bearbeiten:** Name, Spalten, Bemerkungen und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
 Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
 
-- **Kopieren:** Das Symbol mit den zwei Blättern öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
+- **Kopieren:** Das Symbol mit den zwei Blättern steht in der Zeile der Übersicht (vor Exportieren und Papierkorb, wie bei den Notenschlüsseln); in der geöffneten Liste gibt es sie nicht. Es öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
 - **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „aus dem Archiv holen“ zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
-- **Als CSV exportieren:** öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:
+- **Als CSV exportieren:** das Symbol mit dem Pfeil nach unten, in der Zeile der Übersicht und oben in der geöffneten Liste, öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:
   - **Personen:** Name und Kürzel (zwei Spalten), nur Name oder nur Kürzel. Namen gibt es nur, wenn die Schlüsseldatei geladen und die Namen eingeblendet sind; sonst bleibt „Nur Kürzel“.
   - **Spalten:** je Spalte der Liste ein Haken (alle sind angehakt), dazu **Bemerkung**, wenn die Liste Bemerkungen hat. In der Datei steht je Spalte „ja“ oder „nein“; hat eine Spalte einen Betrag, kommt der gezahlte Betrag als eigene Zahlenspalte dazu. Ohne Spalten bleibt eine reine Namensliste.
   - **Zeilen:** **Alle**, **Nur offene** oder **Nur erledigte**. Offen ist, wer noch in der Klasse ist und bei mindestens einer der **gewählten** Spalten keinen Haken hat (wer die Klasse verlassen hat, gilt nie als offen, wie in der Liste selbst).
