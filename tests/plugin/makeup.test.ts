@@ -10,7 +10,7 @@ const members = [
   { studentId: "EF789", from: "2026-08-01", to: "2026-11-15" },
 ];
 const course = (over: Partial<MakeupCourse> = {}): MakeupCourse => ({
-  course: { id: "AX23-D", className: "AX23", subject: "D", term: "2026/27-1", gradeKeyId: "anlage-b-c" },
+  course: { id: "AX23-D", className: "AX23", subject: "D", term: "2026/27-1" },
   categories: [
     { id: "written", name: "Schriftliche Leistung" },
     { id: "partial1", name: "Teilleistung 1" },
@@ -58,7 +58,7 @@ describe("plugin: the make-up list", () => {
   });
 
   it("sorts by class, subject, date, then student", () => {
-    const other = course({ course: { id: "BY25-M", className: "BY25", subject: "M", term: "2026/27-1", gradeKeyId: "anlage-b-c" }, entries: [entry("e1", "GH012", "written", "2026-10-01", { courseId: "BY25-M", status: "excused" })], members: [{ studentId: "GH012", from: "2026-08-01" }] });
+    const other = course({ course: { id: "BY25-M", className: "BY25", subject: "M", term: "2026/27-1" }, entries: [entry("e1", "GH012", "written", "2026-10-01", { courseId: "BY25-M", status: "excused" })], members: [{ studentId: "GH012", from: "2026-08-01" }] });
     expect(makeupRows([other, course()], new Set(), today).map((r) => r.className)).toEqual(["AX23", "AX23", "BY25"]);
   });
 });
