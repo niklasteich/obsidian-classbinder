@@ -8,7 +8,7 @@ import { studentId } from "../../src/core/index.js";
 
 export const LISTS_FOLDER = "lists";
 export const listPath = (root: string, id: string) => `${root}/${LISTS_FOLDER}/${id}.json`;
-/** The make-up list's own file: which entries "fall away" (makeup.ts). Not a checklist. */
+/** A file of a development build that stood in the lists folder; it is no checklist and is passed over without a message. */
 export const MAKEUP_FILE = "makeup.json";
 export const REMARK_MAX = 200;
 export const COLUMNS_MAX = 8;

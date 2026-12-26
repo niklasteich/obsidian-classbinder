@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dismissedSchema, makeupRows, setDismissed, type MakeupCourse } from "../../plugin/src/makeup.js";
+import { makeupRows, type MakeupCourse } from "../../plugin/src/makeup.js";
 import type { Entry } from "../../src/core/index.js";
 
 const entry = (id: string, studentId: string, categoryId: string, date: string, extra: Partial<Entry> = {}): Entry =>
@@ -65,21 +65,5 @@ describe("plugin: the make-up list", () => {
   it("sorts by class, subject, date, then student", () => {
     const other = course({ course: { id: "BY25-M", className: "BY25", subject: "M", term: "2026/27-1" }, entries: [entry("e1", "GH012", "written", "2026-10-01", { courseId: "BY25-M", status: "excused" })], members: [{ studentId: "GH012", from: "2026-08-01" }] });
     expect(makeupRows([other, course()], new Set(), today).map((r) => r.className)).toEqual(["AX23", "AX23", "BY25"]);
-  });
-});
-
-describe("plugin: what falls away", () => {
-  it("is kept in a file of its own with the keys, and can be taken back", () => {
-    const key = makeupRows([course()], new Set(), today)[0]!.key;
-    const file = setDismissed({ version: 1, dismissed: [] }, key, true);
-    expect(dismissedSchema.parse(file)).toEqual({ version: 1, dismissed: [key] });
-    expect(setDismissed(file, key, true).dismissed).toEqual([key]);
-    expect(setDismissed(file, key, false).dismissed).toEqual([]);
-  });
-
-  it("holds no name", () => {
-    const key = makeupRows([course()], new Set(), today)[0]!.key;
-    expect(key).toMatch(/CD456/);
-    expect(JSON.stringify(setDismissed({ version: 1, dismissed: [] }, key, true))).not.toMatch(/Anna|Beispiel/);
   });
 });

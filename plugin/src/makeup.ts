@@ -1,9 +1,8 @@
 /**
  * The make-up list: students who were excused from a written or partial assessment and have no result for it.
- * It is worked out from the entries, so nobody keeps it up to date; only "falls away" is stored (lists/makeup.json), as keys.
- * The grade is not touched by either: the calculation sees the entries only.
+ * It is worked out from the entries, so nobody keeps it up to date and nothing about it is stored.
+ * The grade is not touched: the calculation sees the entries only.
  */
-import { z } from "zod";
 import type { Course, Entry } from "../../src/core/index.js";
 import { occasionKey, detailLabel } from "./table-model.js";
 import { PARTICIPATION } from "./grade-book.js";
@@ -18,7 +17,7 @@ export interface MakeupCourse {
 }
 
 export interface MakeupRow {
-  /** Course, student, category and assessment: what the file of "falls away" stores. */
+  /** Course, student, category and assessment: names one row of the print dialog. */
   key: string;
   courseId: string;
   className: string;
@@ -70,12 +69,4 @@ export function makeupRows(courses: readonly MakeupCourse[], closedTerms: Readon
     .filter((c) => !closedTerms.has(c.course.term))
     .flatMap((c) => rowsOf(c, today))
     .sort((a, b) => collator.compare(a.className, b.className) || collator.compare(a.subject, b.subject) || (a.date ?? "").localeCompare(b.date ?? "") || a.studentId.localeCompare(b.studentId));
-}
-
-export const dismissedSchema = z.strictObject({ version: z.literal(1), dismissed: z.array(z.string().min(1)) });
-export type Dismissed = z.infer<typeof dismissedSchema>;
-
-export function setDismissed(file: Dismissed, key: string, on: boolean): Dismissed {
-  const rest = file.dismissed.filter((k) => k !== key);
-  return { ...file, dismissed: on ? [...rest, key].sort() : rest };
 }

@@ -24,9 +24,8 @@ import { renderError, renderMessage, renderStatus } from "./view-widgets.js";
 import { leaveListPage, renderListsSection } from "./lists-view.js";
 import { redrawForNewDay } from "./new-day.js";
 import { loadLists } from "./lists-store.js";
-import { loadDismissed } from "./makeup-store.js";
 import { LISTS_FOLDER, type Checklist } from "./lists.js";
-import type { Dismissed, MakeupCourse } from "./makeup.js";
+import type { MakeupCourse } from "./makeup.js";
 import { renderNotesSection, takeOverOldNotes, writeNote, writeStudentNote } from "./view-notes.js";
 import { renderPanel } from "./view-panel.js";
 import { renderStats } from "./view-stats.js";
@@ -60,11 +59,10 @@ export class GradesView extends ItemView {
   notesClasses: AdminClass[] = [];
   /** The day the page was drawn for; a new day (after midnight, or when the window is used again) draws it again, as due dates move. */
   shownDay = today();
-  /** The tick lists of the store and the sentences about files that could not be read; what fell away from the make-up list. */
+  /** The tick lists of the store and the sentences about files that could not be read. */
   lists: Checklist[] = [];
   listProblems: string[] = [];
-  dismissed: Dismissed = { version: 1, dismissed: [] };
-  /** Read when the tab "Notizen" opens: the courses the make-up list is worked out from. */
+  /** Read when the print dialog opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
   /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tab "Listen" (null: the class of the grades); kept while the page is drawn again. */
   listFilter: "all" | "open" = "all";
@@ -164,13 +162,12 @@ export class GradesView extends ItemView {
     if (!this.isEditingSettings()) this.render();
   }
 
-  /** The lists and what fell away; a list that cannot be read is named and left as it is. */
+  /** The lists; a list that cannot be read is named and left as it is. */
   async loadLists(): Promise<void> {
     const root = this.store!.root;
     const loaded = await loadLists(this.plugin.files, root);
     this.lists = loaded.lists;
     this.listProblems = loaded.problems;
-    this.dismissed = await loadDismissed(this.plugin.files, root);
   }
 
   isEditingSettings(): boolean {

@@ -1,9 +1,9 @@
-/** Print and PDF of a tick list and of the make-up list: the same two buttons and the same export folder as the rest of the plugin. */
+/** Print and PDF of a tick list: the same two buttons and the same export folder as the rest of the plugin. */
 import { Notice } from "obsidian";
 import { languageInUse, messages } from "../../src/core/index.js";
 import { absoluteFolder, exportFolderFor, folderProblem } from "./export-folder.js";
 import { FormModal, type FormField } from "./form-modal.js";
-import { checklistHtml, makeupHtml, printedPeople, type MakeupPrintRow, type PrintPerson, type PrintWhat } from "./lists-html.js";
+import { checklistHtml, printedPeople, type PrintPerson, type PrintWhat } from "./lists-html.js";
 import { hasRemarks, type Checklist } from "./lists.js";
 import { environment, printHtml, printPdf } from "./pdf-export.js";
 import { defaultFolders } from "./settings-data.js";
@@ -108,21 +108,9 @@ export function openListPrint(view: GradesView, list: Checklist, people: readonl
   });
 }
 
-/** The dialog for the make-up list as shown: its rows are printed as they stand. */
 /** The first term of the school year that `day` ("2027-01-15") is in: a school year starts in August. Lists belong to no term, only their export folder needs a year. */
 export function schoolTermOf(day: string): string {
   const [year, month] = [Number(day.slice(0, 4)), Number(day.slice(5, 7))];
   const start = month >= 8 ? year : year - 1;
   return `${start}/${String((start + 1) % 100).padStart(2, "0")}-1`;
-}
-
-export function openMakeupPrint(view: GradesView, rows: readonly MakeupPrintRow[], scope: string, term: string, className: string): void {
-  const heads = { who: text.lists.makeup.nameHeader, where: text.lists.makeup.whereHeader, what: text.lists.makeup.whatHeader, date: text.lists.makeup.dateHeader };
-  openDialog(view, {
-    title: t.makeupTitle(scope),
-    fields: [{ key: "note", label: t.makeupHeading, description: scope, kind: "note", value: "" }],
-    term,
-    className,
-    build: () => (rows.length === 0 ? t.nothingToPrint : { html: makeupHtml({ rows, heading: t.makeupHeading, scope, heads, language: languageInUse() }), fileName: fileName(t.makeupFileName, scope) }),
-  });
 }

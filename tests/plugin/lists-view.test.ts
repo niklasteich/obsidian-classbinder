@@ -29,7 +29,6 @@ function fakeView(lists = [toggleDone(list, "AB123", "c1")], over: { showNames?:
     lists,
     listProblems: [] as string[],
     dismissed: { version: 1, dismissed: [] as string[] },
-    makeupCourses: [] as unknown[],
     listFilter: "all",
     listsClass: over.filter === undefined ? null : over.filter,
     listFocus: null as string | null,
@@ -115,11 +114,6 @@ describe("plugin: the tab Listen", () => {
     expect(overdueCount(view)).toBe(1);
   });
 
-  it("keeps the make-up group away until something is open", () => {
-    const root = new FakeEl("div");
-    renderListsSection(fakeView().view, root as never);
-    expect(root.all().map((e) => e.textContent)).not.toContain(messages.plugin.lists.makeup.group);
-  });
 });
 
 describe("plugin: the page of a list", () => {

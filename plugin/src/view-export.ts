@@ -13,6 +13,8 @@ import { buildStatsSheet, statsSheetFileName } from "./stats-sheet.js";
 import { statsSheetHtml } from "./stats-sheet-html.js";
 import { clampDates, keyListHtml, listPeople, MAX_DATES, MIN_DATES, OVERVIEW_DATES, participationListFileName, participationListHtml, type ListDisplay } from "./participation-list.js";
 import { buildTable, sortRows, type Row, type Table } from "./table-model.js";
+import { hasOpenRows, makeupFields, makeupPage, type MakeupSource } from "./makeup-print.js";
+import type { MakeupCourse } from "./makeup.js";
 import type { CourseData, StoreData } from "./store.js";
 import { today } from "./view-helpers.js";
 
@@ -29,6 +31,8 @@ export interface ExportHost {
   /** The names as shown on the screen, with nicknames in brackets. */
   readonly nicknamedNames: ReadonlyMap<string, string>;
   readonly sortKeys: ReadonlyMap<string, string>;
+  /** The courses the make-up list is worked out from (read when the dialog opens). */
+  readonly makeupCourses: readonly MakeupCourse[];
   table(): Table | null;
   /** The term is closed (read only). */
   isClosed(): boolean;
@@ -40,10 +44,10 @@ export interface ExportHost {
   report(status: { message: string; canUndo: boolean; reveal?: string }): void;
 }
 
-export type PrintWhat = "overview" | "stats" | "sheets" | "list-lesson" | "list-overview" | "list-key";
-const ALL_WHATS: PrintWhat[] = ["overview", "stats", "sheets", "list-lesson", "list-overview", "list-key"];
+export type PrintWhat = "overview" | "stats" | "sheets" | "list-lesson" | "list-overview" | "list-key" | "makeup";
+const ALL_WHATS: PrintWhat[] = ["overview", "stats", "sheets", "list-lesson", "list-overview", "list-key", "makeup"];
 const WITH_TEACHER: readonly string[] = ["overview", "stats", "sheets"];
-const WITH_DISPLAY: readonly string[] = ["overview", "list-lesson", "list-overview"];
+const WITH_DISPLAY: readonly string[] = ["overview", "list-lesson", "list-overview", "makeup"];
 
 /** What one choice in the dialog makes: the page, its orientation and how the saved file is called and reported. */
 interface Prepared {
@@ -51,6 +55,8 @@ interface Prepared {
   landscape: boolean;
   fileName: string;
   written: (path: string) => string;
+  /** The class folder below the export folder when it is not the open class. */
+  folderClass?: string;
 }
 
 const reasonOf = (error: unknown) => (error instanceof Error ? error.message.split("\n")[0]! : String(error));
@@ -125,7 +131,7 @@ function whatField(ctx: PrintContext, initial: PrintWhat): FormField {
     label: t.what,
     description: (value) => {
       const what = value("what") as PrintWhat;
-      const own = what.startsWith("list-") ? lists.templateDescriptions[what.slice(5) as "lesson" | "overview" | "key"] : t.whatDescriptions[what as "overview" | "stats" | "sheets"];
+      const own = what.startsWith("list-") ? lists.templateDescriptions[what.slice(5) as "lesson" | "overview" | "key"] : t.whatDescriptions[what as "overview" | "stats" | "sheets" | "makeup"];
       return [own, ...(what === "sheets" && ctx.hasTemplate ? [t.typstSaveOnly] : [])].join(" ");
     },
     kind: "select",
@@ -198,6 +204,7 @@ function printFields(ctx: PrintContext, initial: PrintWhat): FormField[] {
       ? [{ key: "teacher", label: text.pdf.teacher, description: text.pdf.teacherDescription, kind: "text" as const, value: "", showWhen: { key: "what", value: WITH_TEACHER } }]
       : []),
     ...displayFields(ctx),
+    ...makeupFields(makeupSource(ctx)),
     ...listAndSheetFields(ctx),
   ];
 }
@@ -237,6 +244,26 @@ function prepareSheets(ctx: PrintContext, v: Record<string, string>): Prepared {
   };
 }
 
+/** The make-up list as the dialog works on it: names as the screen shows them, in the order of the class lists. */
+function makeupSource(ctx: PrintContext): MakeupSource {
+  const { host, settings } = ctx;
+  const showNames = settings.showNames && ctx.hasNames;
+  return {
+    courses: host.makeupCourses,
+    closedTerms: new Set(settings.closedTerms),
+    today: today(),
+    className: ctx.data.course.className,
+    shown: (id) => (showNames ? (host.names.get(id) ?? id) : id),
+    sortKey: (id) => (showNames ? (host.sortKeys.get(id) ?? host.names.get(id) ?? id) : id),
+  };
+}
+
+function prepareMakeup(ctx: PrintContext, v: Record<string, string>, display: ListDisplay, useNicknames: boolean): Prepared | string {
+  const names = namesFor(ctx, useNicknames);
+  const page = makeupPage(makeupSource(ctx), v, (id) => (display === "names" ? (names.get(id) ?? id) : id));
+  return typeof page === "string" ? page : { ...page, landscape: false };
+}
+
 function prepareList(ctx: PrintContext, v: Record<string, string>, what: PrintWhat, display: ListDisplay, useNicknames: boolean): Prepared | string {
   const lists = text.participationList;
   const course = ctx.data.course;
@@ -263,6 +290,7 @@ function prepare(ctx: PrintContext, v: Record<string, string>): Prepared | strin
   if (what === "overview") return prepareOverview(ctx, v, display, useNicknames);
   if (what === "stats") return prepareStats(ctx, v);
   if (what === "sheets") return prepareSheets(ctx, v);
+  if (what === "makeup") return prepareMakeup(ctx, v, display, useNicknames);
   return prepareList(ctx, v, what, display, useNicknames);
 }
 
@@ -316,7 +344,7 @@ async function saveAction(ctx: PrintContext, env: NonNullable<ReturnType<typeof 
   const problem = folderProblem(base);
   if (problem) return problem;
   const course = ctx.data.course;
-  const folder = absoluteFolder(exportFolderFor(base, course.term, course.className), ctx.vaultPath, env.home);
+  const folder = absoluteFolder(exportFolderFor(base, course.term, page.folderClass ?? course.className), ctx.vaultPath, env.home);
   if (WITH_TEACHER.includes(v.what!)) settings.teacherName = teacherOf(ctx, v);
   settings.exportFolder = base;
   await ctx.host.saveSettings();
@@ -344,10 +372,12 @@ export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId:
   const ctx = printContext(host, initial, studentId);
   if (typeof ctx === "string") return void (ctx !== "" && new Notice(ctx));
   const env = environment()!;
+  // Nobody open for the make-up list: nothing to print or save, the dialog says so.
+  const hasRows = (value: (key: string) => string) => value("what") !== "makeup" || hasOpenRows(makeupSource(ctx), value("makeupScope"));
   new FormModal(host.app, t.title(host.courseName()), printFields(ctx, initial), t.print, (v) => printAction(ctx, v), undefined, "printer", true, {
-    second: { label: t.save, icon: "file-down", run: (v) => saveAction(ctx, env, v) },
+    second: { label: t.save, icon: "file-down", run: (v) => saveAction(ctx, env, v), visible: hasRows },
     // Typst always makes a file: with an own template for the grade sheets there is nothing to print.
-    mainVisible: (value) => !(value("what") === "sheets" && ctx.hasTemplate),
+    mainVisible: (value) => !(value("what") === "sheets" && ctx.hasTemplate) && hasRows(value),
   }).open();
 }
 

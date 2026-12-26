@@ -1,4 +1,4 @@
-/** The tab "Listen": tick lists per class, the make-up list, and the page of one list. */
+/** The tab "Listen": tick lists per class, and the page of one list. */
 import { Notice } from "obsidian";
 import { languageInUse, messages } from "../../src/core/index.js";
 import { systemDialog } from "./admin-keys.js";
@@ -10,8 +10,6 @@ import { listCsv } from "./lists-csv.js";
 import { byPerson, currentIds, labelOf, peopleOf } from "./lists-people.js";
 import { openListPrint } from "./lists-print.js";
 import { listChange } from "./lists-store.js";
-import { loadMakeupCourses } from "./makeup-store.js";
-import { renderMakeupGroup } from "./makeup-view.js";
 import { loadClasses } from "./store.js";
 import { selectField } from "./select-field.js";
 import { setIcon } from "obsidian";
@@ -52,12 +50,11 @@ function overdueSign(parent: HTMLElement, standing: Standing): void {
   sign.createSpan({ text: t.overdueSince(standing.due.days) });
 }
 
-/** Opens the tab: the lists, the make-up courses and the classes with their people are read again. */
+/** Opens the tab: the lists and the classes with their people are read again. */
 export async function startLists(view: GradesView): Promise<void> {
   if (view.store) {
     view.notesClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
     await view.loadLists();
-    view.makeupCourses = await loadMakeupCourses(view.plugin.files, view.store, new Set(view.plugin.settings.closedTerms), view.archivedClasses);
   }
   view.mode = { kind: "lists" };
   view.status = null;
@@ -95,7 +92,6 @@ export function renderListsSection(view: GradesView, root: HTMLElement): void {
   });
   const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main" });
   const className = filter === ALL ? null : filter;
-  renderMakeupGroup(view, main, className, className ?? t.allClasses);
   renderListsGroup(view, main, className);
   renderStatus(view, root);
 }

@@ -1,6 +1,7 @@
 import type { DataSheet } from "./data-sheet.js";
 import type { GradesView } from "./view.js";
 import { conversationData, type ConversationData } from "./conversation.js";
+import { loadMakeupCourses } from "./makeup-store.js";
 import { openPrintDialog, previewSheet, type ExportHost, type PrintWhat } from "./view-export.js";
 
 /** One student, or every student of the course when studentId is null; one A4 page each. */
@@ -15,6 +16,7 @@ export function exportHost(view: GradesView): ExportHost {
     names: view.officialNames,
     nicknamedNames: view.names,
     sortKeys: view.sortKeys,
+    makeupCourses: view.makeupCourses,
     table: () => view.table(),
     isClosed: () => view.isReadOnly,
     courseName: () => view.courseName(),
@@ -31,7 +33,13 @@ export function exportHost(view: GradesView): ExportHost {
 
 /** The one dialog for paper and PDF, with the choice the entry point stands for. */
 export function openPrint(view: GradesView, what: PrintWhat, studentId: string | null = null): void {
-  openPrintDialog(exportHost(view), what, studentId);
+  void (async () => {
+    // The make-up list is worked out from the entries of every open course; a store that cannot be read gives an empty list and leaves the other printouts alone.
+    if (view.store && studentId === null) {
+      view.makeupCourses = await loadMakeupCourses(view.plugin.files, view.store, new Set(view.plugin.settings.closedTerms), view.archivedClasses).catch(() => []);
+    }
+    openPrintDialog(exportHost(view), what, studentId);
+  })();
 }
 
 export function exportDataSheets(view: GradesView, studentId: string | null): void {

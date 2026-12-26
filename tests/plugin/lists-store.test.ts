@@ -38,7 +38,7 @@ describe("plugin: lists in the data store", () => {
     expect(files.files.get(`${ROOT}/lists/lbroken1.json`)).toBe("{ not json");
   });
 
-  it("is not read as a list when it is the make-up file", async () => {
+  it("passes over the file makeup.json of a development build without a message", async () => {
     const files = vault();
     files.files.set(`${ROOT}/lists/makeup.json`, "{}");
     expect(await loadLists(files, ROOT)).toEqual({ lists: [], problems: [] });
