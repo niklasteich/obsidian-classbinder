@@ -71,7 +71,7 @@ describe("plugin: planning the results from a file", () => {
   it("reads E as excused, in either case, and leaves an empty value empty", () => {
     const result = plan(["AB123;E", "CD456;e", "EF789;"]);
     expect([...result.fill]).toEqual([["AB123", "excused"], ["CD456", "excused"]]);
-    expect(result.blank).toEqual([4]);
+    expect(result.blank).toEqual(["EF789"]);
   });
 
   it("keeps a value that is too high or invalid out of the table and says what the file had", () => {

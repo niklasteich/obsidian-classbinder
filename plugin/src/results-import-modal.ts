@@ -1,4 +1,4 @@
-import { Modal, Setting, type App } from "obsidian";
+import { Modal, Notice, Setting, type App, type ButtonComponent } from "obsidian";
 import { messages, STUDENT_ID_PATTERN } from "../../src/core/index.js";
 import { decodeCsv, parseCsvTable, type CsvTable } from "./csv.js";
 import { rangeOf } from "./marks.js";
@@ -30,7 +30,7 @@ export class ResultsImportModal extends Modal {
   private readonly assignments = new Map<number, string | null>();
   private readonly accepted = new Set<string>();
   private preview!: HTMLElement;
-  private fill!: HTMLButtonElement;
+  private fill!: ButtonComponent;
   private plan: ResultsPlan | null = null;
   private fileName = "";
 
@@ -55,7 +55,7 @@ export class ResultsImportModal extends Modal {
     new Setting(contentEl)
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
       .addButton((b) => {
-        this.fill = b.buttonEl;
+        this.fill = b;
         b.setButtonText(t.fill).setCta().setDisabled(true).onClick(() => this.apply());
       });
   }
@@ -77,7 +77,13 @@ export class ResultsImportModal extends Modal {
   }
 
   private apply(): void {
-    this.ctx.onFill(this.values());
+    try {
+      this.ctx.onFill(this.values());
+    } catch (error) {
+      // Never silent: the dialog stays open and says why.
+      new Notice(t.fillFailed(error instanceof Error ? error.message : String(error)));
+      return;
+    }
     this.close();
   }
 
@@ -91,13 +97,14 @@ export class ResultsImportModal extends Modal {
     p.createEl("p", { cls: "classbinder-muted", text: t.kindLine(this.ctx.unit) });
     this.plan = planResults({ table, columns: this.columns, setup: this.ctx.setup, students: this.ctx.students, existing: this.ctx.existing(), assignments: this.assignments });
     const plan = this.plan;
-    p.createEl("p", { text: t.summary({ taken: plan.taken, total: plan.total, differ: plan.conflicts.length, unmatched: plan.unmatched.length, invalid: plan.invalid.length, missing: plan.missing.length }) });
+    p.createEl("p", { text: t.summary({ taken: plan.taken, total: plan.total, differ: plan.conflicts.length, unmatched: plan.unmatched.length, invalid: plan.invalid.length, blank: plan.blank.length, missing: plan.missing.length }) });
     this.unmatchedList(p, plan);
     this.invalidList(p, plan);
     this.differList(p, plan);
     this.names(p, t.missingHeading(plan.missing.length), plan.missing);
     const count = this.values().size;
-    this.fill.disabled = count === 0;
+    // setDisabled, not the element's own flag: the button of Obsidian ignores a click while the component is disabled.
+    this.fill.setDisabled(count === 0);
     if (count === 0 && plan.taken === 0) p.createEl("p", { cls: "classbinder-muted", text: t.nothingToFill });
   }
 

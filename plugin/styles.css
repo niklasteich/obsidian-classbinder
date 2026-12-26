@@ -26,6 +26,13 @@
   white-space: nowrap;
 }
 
+/* A hidden file field still shows Obsidian's input border as a dot; it stays in the page (for the picker on phones) but invisible. */
+input.classbinder-sr-only {
+  opacity: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
 .classbinder-muted {
   color: var(--text-muted);
 }
@@ -1422,7 +1429,7 @@ body.is-mobile .classbinder-conversation button {
 
 .classbinder-import-preview h3 {
   font-size: var(--font-ui-medium);
-  margin: var(--size-4-3) 0 var(--size-4-1);
+  margin: var(--size-4-5) 0 var(--size-4-1);
 }
 
 .classbinder-import-preview ul {

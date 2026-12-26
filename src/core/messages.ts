@@ -548,8 +548,8 @@ const de = {
       whoColumn: "Spalte mit Kürzel oder Name",
       valueColumn: "Spalte mit dem Wert",
       kindLine: (unit: string) => `Die Werte gelten als ${unit}. „E“ heißt entschuldigt, ein leeres Feld bleibt leer.`,
-      summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; missing: number }) =>
-        [`${c.taken} von ${c.total} übernommen`, ...(c.differ > 0 ? [`${c.differ} weichen ab`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} nicht zugeordnet`] : []), ...(c.invalid > 0 ? [`${c.invalid} ungültig`] : []), ...(c.missing > 0 ? [`${c.missing} fehlen in der Datei`] : [])].join(", ") + ".",
+      summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; blank: number; missing: number }) =>
+        [`${c.taken} von ${c.total} übernommen`, ...(c.differ > 0 ? [`${c.differ} weichen ab`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} nicht zugeordnet`] : []), ...(c.invalid > 0 ? [`${c.invalid} ungültig`] : []), ...(c.blank > 0 ? [`${c.blank} leer`] : []), ...(c.missing > 0 ? [`${c.missing} fehlen in der Datei`] : [])].join(", ") + ".",
       unmatchedHeading: (count: number) => `Nicht zugeordnet (${count})`,
       unmatchedLine: (line: number, who: string, raw: string) => `Zeile ${line}: ${who} · ${raw}`,
       hiddenName: (line: number) => `Zeile ${line}`,
@@ -569,6 +569,7 @@ const de = {
       fill: "Tabelle füllen",
       filled: (count: number) => `${count} ${count === 1 ? "Ergebnis" : "Ergebnisse"} in die Tabelle eingetragen. Gespeichert wird mit „Ergebnisse speichern“.`,
       nothingToFill: "Aus dieser Datei lässt sich nichts eintragen.",
+      fillFailed: (reason: string) => `Die Tabelle konnte nicht gefüllt werden: ${reason}`,
     },
     lists: {
       unreadable: (file: string, reason: string) => `Die Liste ${file} lässt sich nicht lesen und wird ausgelassen: ${reason}`,

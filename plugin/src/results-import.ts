@@ -75,8 +75,8 @@ export interface ResultsPlan {
   conflicts: { line: number; studentId: string; was: string; now: string }[];
   unmatched: Unmatched[];
   invalid: Invalid[];
-  /** Lines without a value. */
-  blank: number[];
+  /** Students whose cell in the file is empty. */
+  blank: string[];
   /** Students who do not appear in the file. */
   missing: string[];
   total: number;
@@ -149,7 +149,7 @@ export function planResults(input: PlanInput): ResultsPlan {
   for (const l of lines) {
     if ("studentId" in l.target) mentioned.add(l.target.studentId);
     if (l.raw.trim() === "") {
-      plan.blank.push(l.line);
+      if ("studentId" in l.target) plan.blank.push(l.target.studentId);
       continue;
     }
     if (!("studentId" in l.target)) {

@@ -12,6 +12,7 @@ export class FakeEl {
   textContent = "";
   value = "";
   checked = false;
+  disabled = false;
   type = "";
   rows = 0;
   inputMode = "";
@@ -37,7 +38,7 @@ export class FakeEl {
     const el = new FakeEl(tag, this);
     const o = typeof options === "string" ? { text: options } : options;
     if (o.text) el.textContent = o.text;
-    if (o.cls) for (const c of [o.cls].flat()) el.classes.add(c);
+    if (o.cls) for (const c of [o.cls].flat().flatMap((names) => names.split(/\s+/))) el.classes.add(c);
     if (o.type) el.type = o.type;
     if (o.value) el.value = o.value;
     Object.assign(el.attrs, o.attr ?? {});
@@ -63,6 +64,11 @@ export class FakeEl {
   toggleClass(c: string, on: boolean) {
     if (on) this.classes.add(c);
     else this.classes.delete(c);
+  }
+  /** The nearest element from here upwards with the class (".name" selectors only). */
+  closest(selector: string): FakeEl | null {
+    for (let el: FakeEl | null = this; el; el = el.parent) if (el.classes.has(selector.slice(1))) return el;
+    return null;
   }
   hasClass(c: string) {
     return this.classes.has(c);
@@ -198,6 +204,12 @@ export class FakeSetting {
   }
   addButton(build: (b: unknown) => void) {
     const button = this.controlEl.createEl("button");
+    // Like Obsidian's ButtonComponent: the click is ignored while the component is disabled, whatever the element says.
+    let isDisabled = false;
+    let onClick: ((event: unknown) => void) | null = null;
+    button.addEventListener("click", (event) => {
+      if (!isDisabled && onClick) onClick(event);
+    });
     const b = {
       buttonEl: button,
       setButtonText(v: string) {
@@ -216,8 +228,13 @@ export class FakeSetting {
       setTooltip() {
         return b;
       },
-      onClick(fn: () => void) {
-        button.addEventListener("click", fn);
+      setDisabled(v: boolean) {
+        isDisabled = v;
+        button.disabled = v;
+        return b;
+      },
+      onClick(fn: (event: unknown) => void) {
+        onClick = fn;
         return b;
       },
     };
@@ -303,6 +320,7 @@ export function rowsOf(modal: FakeModal): Row[] {
 export function installGlobals(): void {
   const g = globalThis as Record<string, unknown>;
   g.createDiv = (options: Options = {}) => new FakeEl("div").createDiv(options);
+  g.createEl = (tag: string, options: Options = {}) => new FakeEl("div").createEl(tag, options);
   g.activeDocument = { querySelector: () => null };
   g.window = { setTimeout: (fn: () => void) => (fn(), 0), clearTimeout: () => undefined };
 }

@@ -532,8 +532,8 @@ export const en: Messages = {
       whoColumn: "Column with code or name",
       valueColumn: "Column with the value",
       kindLine: (unit: string) => `The values are read as ${unit}. “E” means excused, an empty field stays empty.`,
-      summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; missing: number }) =>
-        [`${c.taken} of ${c.total} taken over`, ...(c.differ > 0 ? [`${c.differ} differ`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} not matched`] : []), ...(c.invalid > 0 ? [`${c.invalid} invalid`] : []), ...(c.missing > 0 ? [`${c.missing} missing in the file`] : [])].join(", ") + ".",
+      summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; blank: number; missing: number }) =>
+        [`${c.taken} of ${c.total} taken over`, ...(c.differ > 0 ? [`${c.differ} differ`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} not matched`] : []), ...(c.invalid > 0 ? [`${c.invalid} invalid`] : []), ...(c.blank > 0 ? [`${c.blank} empty`] : []), ...(c.missing > 0 ? [`${c.missing} missing in the file`] : [])].join(", ") + ".",
       unmatchedHeading: (count: number) => `Not matched (${count})`,
       unmatchedLine: (line: number, who: string, raw: string) => `Line ${line}: ${who} · ${raw}`,
       hiddenName: (line: number) => `Line ${line}`,
@@ -553,6 +553,7 @@ export const en: Messages = {
       fill: "Fill table",
       filled: (count: number) => `${count} ${count === 1 ? "result" : "results"} entered in the table. They are saved with “Save results”.`,
       nothingToFill: "Nothing can be entered from this file.",
+      fillFailed: (reason: string) => `The table could not be filled: ${reason}`,
     },
     lists: {
       unreadable: (file: string, reason: string) => `The list ${file} cannot be read and is left out: ${reason}`,
