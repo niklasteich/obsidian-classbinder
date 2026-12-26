@@ -108,13 +108,13 @@ function newKeyForm(ctx: AdminContext): void {
   }).open();
 }
 
-interface SystemDialog {
+export interface SystemDialog {
   showOpenDialogSync(options: object): string[] | undefined;
   showSaveDialogSync(options: object): string | undefined;
 }
 
 /** The system's file dialogs; undefined on phones and tablets. */
-function systemDialog(): SystemDialog | undefined {
+export function systemDialog(): SystemDialog | undefined {
   const req = (window as unknown as { require?: (id: string) => unknown }).require;
   try {
     return (req?.("@electron/remote") as { dialog: SystemDialog } | undefined)?.dialog;

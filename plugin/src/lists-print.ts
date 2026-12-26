@@ -4,7 +4,7 @@ import { languageInUse, messages } from "../../src/core/index.js";
 import { absoluteFolder, exportFolderFor, folderProblem } from "./export-folder.js";
 import { FormModal, type FormField } from "./form-modal.js";
 import { checklistHtml, makeupHtml, printedPeople, type MakeupPrintRow, type PrintPerson, type PrintWhat } from "./lists-html.js";
-import type { Checklist } from "./lists.js";
+import { hasRemarks, type Checklist } from "./lists.js";
 import { environment, printHtml, printPdf } from "./pdf-export.js";
 import { defaultFolders } from "./settings-data.js";
 import type { GradesView } from "./view.js";
@@ -87,16 +87,16 @@ const whats = (["empty", "filled", "open"] as const).map((w) => [w, t.whats[w]] 
 /** The dialog for one tick list; `people` carry the label to print (a name, or a code when names are hidden). */
 export function openListPrint(view: GradesView, list: Checklist, people: readonly PrintPerson[], hasNames: boolean): void {
   const fields: FormField[] = [
-    { key: "what", label: t.what, description: (value) => t.whatDescriptions[value("what") as PrintWhat], kind: "select", value: "empty", options: whats },
+    { key: "what", label: t.what, description: (value) => t.whatDescriptions[value("what") as PrintWhat], kind: "select", value: "filled", options: whats },
     ...(hasNames
       ? [{ key: "display", label: t.display, description: t.displayDescription, kind: "select" as const, value: "names", options: [["names", t.names], ["ids", t.codes]] as const }]
       : []),
-    { key: "remarks", label: t.remarks, description: t.remarksDescription, kind: "select", value: "no", options: [["no", t.no], ["yes", t.yes]], visibleWhen: (value) => value("what") === "filled" },
+    ...(hasRemarks(list) ? [{ key: "remarks", label: t.remarks, description: t.remarksDescription, kind: "select" as const, value: "no", options: [["no", t.no], ["yes", t.yes]] as const, visibleWhen: (value: (key: string) => string) => value("what") === "filled" }] : []),
   ];
   openDialog(view, {
     title: t.title(list.name),
     fields,
-    term: `${list.year.replace("-", "/")}-1`,
+    term: view.data!.course.term,
     className: list.className,
     build: (v) => {
       const what = v.what as PrintWhat;

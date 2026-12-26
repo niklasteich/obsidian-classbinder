@@ -8,12 +8,14 @@ import { renderTabs } from "./tabs.js";
 import { setIcon } from "obsidian";
 import { startAdmin } from "./view-start.js";
 import { startAssessment } from "./view-assessment.js";
+import { startLists } from "./lists-view.js";
 import { startNotes } from "./view-notes.js";
 
 /** One bar for the whole plugin: the grades, and the administration at the end. */
 export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
   const isAdmin = view.mode.kind === "admin";
   const isNotes = view.mode.kind === "notes";
+  const isLists = view.mode.kind === "lists";
   return renderTabs(root, {
     label: text.tabs.label,
     idPrefix: "classbinder-main",
@@ -21,13 +23,15 @@ export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
     tabs: [
       { id: "grades", label: text.tabs.grades, icon: gradesIcon() },
       { id: "notes", label: text.tabs.notes, icon: "notebook-pen" },
+      { id: "lists", label: text.tabs.lists, icon: "list-checks" },
       { id: "admin", label: text.tabs.admin, icon: "settings", atEnd: true },
     ],
-    active: isAdmin ? "admin" : isNotes ? "notes" : "grades",
+    active: isAdmin ? "admin" : isNotes ? "notes" : isLists ? "lists" : "grades",
     onSelect: (id) => {
       if (id === "admin" && !isAdmin) void startAdmin(view);
       else if (id === "notes" && !isNotes) void startNotes(view);
-      else if (id === "grades" && (isAdmin || isNotes)) view.leaveMode();
+      else if (id === "lists" && !isLists) void startLists(view);
+      else if (id === "grades" && (isAdmin || isNotes || isLists)) view.leaveMode();
     },
   });
 }

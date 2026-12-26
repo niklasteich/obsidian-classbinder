@@ -8,7 +8,7 @@ export interface CsvInput {
   people: readonly PrintPerson[];
   /** Without names only the codes are written. */
   showNames: boolean;
-  language: "de" | "en" | string;
+  language: string;
 }
 
 /** A field that starts with = + - @ (or a tab or a return) would be run as a formula; a leading apostrophe makes it text. */

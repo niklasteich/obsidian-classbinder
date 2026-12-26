@@ -37,8 +37,8 @@ describe("plugin: the dialog of a list", () => {
     const column = inputs.find((e) => e.attrs["aria-label"] === t.columnName(1))!;
     type(column, "Geld");
     type(inputs.find((e) => e.classes.has("classbinder-list-amount"))!, "12,50");
-    modal.contentEl.all().filter((e) => e.tag === "input" && e.type === "checkbox")[2]!.checked = false;
-    modal.contentEl.all().filter((e) => e.tag === "input" && e.type === "checkbox")[2]!.fire("change");
+    modal.contentEl.all().filter((e) => e.tag === "input" && e.type === "checkbox")[3]!.checked = false;
+    modal.contentEl.all().filter((e) => e.tag === "input" && e.type === "checkbox")[3]!.fire("change");
     const create = modal.contentEl.all().find((e) => e.tag === "button" && e.textContent === t.create)!;
     create.listeners.get("click")![0]!({});
     await Promise.resolve();

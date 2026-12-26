@@ -2285,3 +2285,53 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 .classbinder-list-column input.classbinder-list-amount {
   flex: 0 0 9rem;
 }
+
+/* A list page: the filter, "Edit" and the icon buttons sit in one row at the right of the head. */
+.classbinder-list-page .classbinder-group-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* A completely ticked row: a check icon before the name and a calmer row, so colour is not the only sign. */
+.classbinder-list-table tr.is-done > * {
+  background-color: var(--background-secondary);
+  color: var(--text-muted);
+}
+
+.classbinder-list-done-icon {
+  color: var(--color-green);
+  display: inline-flex;
+  margin-inline-end: var(--size-4-2);
+  vertical-align: middle;
+}
+
+.classbinder-list-name {
+  white-space: nowrap;
+}
+
+/* The totals are the last row of the table. */
+.classbinder-list-table tfoot th,
+.classbinder-list-table tfoot td {
+  border-top: var(--border-width) solid var(--background-modifier-border);
+  font-weight: var(--font-semibold);
+  padding: var(--size-4-2) var(--size-4-3);
+  text-align: start;
+}
+
+.classbinder-list-table tfoot td.classbinder-list-tick {
+  text-align: center;
+}
+
+.classbinder-list-table tfoot .classbinder-muted {
+  font-weight: var(--font-normal);
+}
+
+.classbinder-list-remove {
+  text-align: end;
+  width: 1%;
+}
+
+.classbinder-row-extra {
+  margin-inline-end: var(--size-4-1);
+}

@@ -318,5 +318,5 @@ export function fakeObsidianModule(base: Record<string, unknown>) {
   class Scope {}
   class Menu {}
   class AbstractInputSuggest {}
-  return { ...base, Modal: FakeModal, Setting: FakeSetting, Notice, Scope, Menu, AbstractInputSuggest, setIcon: () => undefined, Component };
+  return { ...base, Modal: FakeModal, Setting: FakeSetting, Notice, Scope, Menu, AbstractInputSuggest, setIcon: () => undefined, setTooltip: () => undefined, Component };
 }

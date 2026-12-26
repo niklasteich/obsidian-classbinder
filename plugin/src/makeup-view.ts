@@ -1,35 +1,19 @@
-/** The page "Nachschreiben": who still has to make up a written or partial assessment; worked out from the entries. */
+/** The group "Nachschreiben" in the tab "Listen": who still has to make up a written or partial assessment; worked out from the entries. */
 import { messages } from "../../src/core/index.js";
-import { actionButton, backBar, pageHead } from "./admin-rows.js";
+import { group, groupNote } from "./admin-rows.js";
 import { labelOf } from "./lists-people.js";
 import { openMakeupPrint } from "./lists-print.js";
 import { makeupRows, setDismissed, type MakeupRow } from "./makeup.js";
 import { makeupPath } from "./makeup-store.js";
-import { schoolYearOf } from "./notes.js";
-import { selectField } from "./select-field.js";
 import { editCell } from "./view-details.js";
 import { json, shortDate, today } from "./view-helpers.js";
-import { renderStatus } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
 
 const t = messages.plugin.lists.makeup;
 
-export function openMakeupPage(view: GradesView): void {
-  view.mode = { kind: "notes", page: { kind: "makeup" } };
-  view.status = null;
-  view.render();
-}
-
-const leave = (view: GradesView) => {
-  view.mode = { kind: "notes" };
-  view.status = null;
-  view.render();
-};
-
-/** The rows of the scope, split into open and fallen away. */
-export function shownRows(view: GradesView): { open: MakeupRow[]; away: MakeupRow[] } {
-  const className = view.data!.course.className;
-  const all = makeupRows(view.makeupCourses, new Set(view.plugin.settings.closedTerms), today()).filter((r) => view.makeupScope === "all" || r.className === className);
+/** The rows of the class filter (null: all classes), split into open and fallen away. */
+export function shownRows(view: GradesView, className: string | null): { open: MakeupRow[]; away: MakeupRow[] } {
+  const all = makeupRows(view.makeupCourses, new Set(view.plugin.settings.closedTerms), today()).filter((r) => className === null || r.className === className);
   const gone = new Set(view.dismissed.dismissed);
   return { open: all.filter((r) => !gone.has(r.key)), away: all.filter((r) => gone.has(r.key)) };
 }
@@ -49,12 +33,13 @@ async function enter(view: GradesView, row: MakeupRow): Promise<void> {
   const table = view.table();
   const tableRow = table?.rows.find((r) => r.studentId === row.studentId);
   const column = table?.columns.find((c) => c.id === row.categoryId);
-  if (!tableRow || !column) return void (view.status = { message: t.openCourseFailed, canUndo: false }, view.render());
+  if (!tableRow || !column) return void ((view.status = { message: t.openCourseFailed, canUndo: false }), view.render());
   editCell(view, tableRow, column);
 }
 
 function drawRows(view: GradesView, box: HTMLElement, rows: readonly MakeupRow[], isAway: boolean): void {
   const table = box.createEl("table", { cls: "classbinder-list-table classbinder-makeup-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: t.group });
   const header = table.createEl("thead").createEl("tr");
   for (const name of [t.nameHeader, t.whereHeader, t.whatHeader, t.dateHeader]) header.createEl("th", { text: name, attr: { scope: "col" } });
   header.createEl("th", { cls: "classbinder-sr-only", text: "" });
@@ -79,31 +64,17 @@ function drawRows(view: GradesView, box: HTMLElement, rows: readonly MakeupRow[]
   }
 }
 
-export function renderMakeupPage(view: GradesView, root: HTMLElement): void {
-  const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main classbinder-list-page" });
-  backBar(main, messages.plugin.lists.back, () => leave(view));
-  const head = pageHead(main, t.title, t.description);
-  const className = view.data!.course.className;
-  const { open, away } = shownRows(view);
-  const scopeLabel = view.makeupScope === "all" ? t.scopeAll : t.scopeClass(className);
-  const actions = head.createDiv({ cls: "classbinder-group-actions" });
-  actionButton(actions, {
-    label: messages.plugin.lists.page.print,
-    icon: "printer",
-    isPrimary: false,
-    onClick: () => openMakeupPrint(view, open.map((r) => ({ who: labelOf(view, r.studentId), where: t.where(r.className, r.subject), what: r.label, date: whenOf(r) })), scopeLabel, `${schoolYearOf(view.data!.course.term).replace("-", "/")}-1`, className),
-  });
-  const bar = main.createDiv({ cls: "classbinder-toolbar" });
-  selectField(bar.createDiv({ cls: "classbinder-choice" }), t.scopeLabel, [["class", t.scopeClass(className)], ["all", t.scopeAll]], view.makeupScope, (value) => {
-    view.makeupScope = value === "all" ? "all" : "class";
-    view.render();
-  });
-  if (open.length === 0) main.createDiv({ cls: "classbinder-message", text: t.empty });
-  else drawRows(view, main.createDiv({ cls: "classbinder-list-scroll" }), open, false);
+/** The group, only while something is open or has fallen away; `scope` names the class filter for the print. */
+export function renderMakeupGroup(view: GradesView, main: HTMLElement, className: string | null, scope: string): void {
+  const { open, away } = shownRows(view, className);
+  if (open.length === 0 && away.length === 0) return;
+  const printRows = () => open.map((r) => ({ who: labelOf(view, r.studentId), where: t.where(r.className, r.subject), what: r.label, date: whenOf(r) }));
+  const box = group(main, t.group, { label: messages.plugin.lists.page.print, icon: "printer", isPrimary: false, onClick: () => openMakeupPrint(view, printRows(), scope, `${view.data!.course.term}`, view.data!.course.className) });
+  groupNote(box, t.description);
+  if (open.length > 0) drawRows(view, box.createDiv({ cls: "classbinder-list-scroll" }), open, false);
   if (away.length > 0) {
-    const details = main.createEl("details", { cls: "classbinder-archived-lists" });
+    const details = box.createEl("details", { cls: "classbinder-archived-lists" });
     details.createEl("summary", { text: t.dismissedGroup(away.length) });
     drawRows(view, details, away, true);
   }
-  renderStatus(view, root);
 }

@@ -21,6 +21,7 @@ import { type PrintWhat } from "./view-export.js";
 import { renderAdminSection, renderFirstStep, renderNoCourses, renderSetup, startAdmin } from "./view-start.js";
 import { renderAssessment, startAssessment } from "./view-assessment.js";
 import { renderError, renderMessage, renderStatus } from "./view-widgets.js";
+import { leaveListPage, renderListsSection } from "./lists-view.js";
 import { loadLists } from "./lists-store.js";
 import { loadDismissed } from "./makeup-store.js";
 import { LISTS_FOLDER, type Checklist } from "./lists.js";
@@ -62,9 +63,9 @@ export class GradesView extends ItemView {
   dismissed: Dismissed = { version: 1, dismissed: [] };
   /** Read when the tab "Notizen" opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
-  /** The filter of the open list page and the scope of the make-up page; kept while the page is drawn again. */
+  /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tab "Listen" (null: the class of the grades); kept while the page is drawn again. */
   listFilter: "all" | "open" = "all";
-  makeupScope: "class" | "all" = "class";
+  listsClass: string | null = null;
   /** The box of a list page that takes the focus when the page is drawn again after a tick. */
   listFocus: string | null = null;
   selectedId: string | null = null;
@@ -360,6 +361,7 @@ export class GradesView extends ItemView {
     if (!this.store) return renderFirstStep(this, page.createDiv({ cls: "classbinder-message" }), { kind: "create-store" });
     if (!this.data || !table) return renderMessage(this, page, text.noCourses);
     if (this.mode.kind === "notes") return renderNotesSection(this, page);
+    if (this.mode.kind === "lists") return renderListsSection(this, page);
     if (this.mode.kind === "lesson") return renderLesson(this, page, table, this.mode.date, this.mode.category);
     if (this.mode.kind === "assessment") return renderAssessment(this, page, table, this.mode.setup);
     if (this.mode.kind === "stats") return renderStats(this, page, table);
@@ -392,6 +394,7 @@ export class GradesView extends ItemView {
 
   /** Esc: from an administration sub page back to its area, otherwise out of the mode. */
   escape(): void {
+    if (this.mode.kind === "lists") return leaveListPage(this);
     const parent = this.mode.kind === "admin" ? parentPage(this.adminState.page) : null;
     if (!parent) return this.leaveMode();
     this.adminState.page = parent;
@@ -416,7 +419,7 @@ export class GradesView extends ItemView {
       return;
     }
     if (this.mode.kind === "lesson") onLessonKey(this, event);
-    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin") && !isTyping(event.target)) this.escape();
+    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin" || (this.mode.kind === "lists" && this.mode.listId !== undefined)) && !isTyping(event.target)) this.escape();
   }
 
   // The entry points of the commands and of the other views; the work lives in the view-*.ts modules.

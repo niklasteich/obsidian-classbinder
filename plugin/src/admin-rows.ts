@@ -46,7 +46,7 @@ export function group(parent: HTMLElement, title: string, actions: GroupAction |
 }
 
 /** A row that opens a sub page: the whole row is clickable and works with Enter and Space. */
-export function navRow(box: HTMLElement, options: { name: string; desc?: string; value?: string; icon?: string; onOpen: () => void }): Setting {
+export function navRow(box: HTMLElement, options: { name: string; desc?: string; value?: string; icon?: string; onOpen: () => void; /** Controls drawn before the chevron, e.g. a bin; their clicks do not open the row. */ extras?: (control: HTMLElement) => void }): Setting {
   const setting = new Setting(box).setName(options.name);
   if (options.desc) setting.setDesc(options.desc);
   const el = setting.settingEl;
@@ -54,8 +54,12 @@ export function navRow(box: HTMLElement, options: { name: string; desc?: string;
   el.setAttr("role", "button");
   el.setAttr("tabindex", "0");
   if (options.value) setting.controlEl.createSpan({ cls: "classbinder-muted", text: options.value });
+  options.extras?.(setting.controlEl);
   setIcon(setting.controlEl.createSpan({ cls: "classbinder-row-chevron", attr: { "aria-hidden": "true" } }), options.icon ?? "chevron-right");
-  el.addEventListener("click", () => options.onOpen());
+  el.addEventListener("click", (event) => {
+    if (options.extras && (event.target as HTMLElement | null)?.closest?.(".classbinder-row-extra")) return;
+    options.onOpen();
+  });
   el.addEventListener("keydown", (event) => {
     if (event.target !== el || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
