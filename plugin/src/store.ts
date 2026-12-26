@@ -182,7 +182,7 @@ export async function loadStore(files: FileAccess, root: string): Promise<StoreD
 }
 
 /** A course with its own memberships.json uses it; otherwise the list of its class. */
-async function membersOf(files: FileAccess, root: string, course: Course): Promise<Membership[] | undefined> {
+export async function membersOf(files: FileAccess, root: string, course: Course): Promise<Membership[] | undefined> {
   const own = await optional(files, coursePaths(root, course.id).memberships, membershipsSchema);
   if (own) return own;
   const members = await optional(files, `${root}/classes/${course.className}/members.json`, classMembersSchema);
