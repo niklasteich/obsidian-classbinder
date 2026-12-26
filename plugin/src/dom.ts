@@ -20,7 +20,9 @@ export function isNodeOf<K extends NodeClass>(value: unknown, kind: K): value is
 
 /** The red main button of a destructive step, the same in every dialog: solid red from 1.13 on (`setDestructive` with `setCta`; `setDestructive` alone is pale), else the class of the old warning style. */
 export function markDestructive(button: ButtonComponent): ButtonComponent {
-  if (typeof button.setDestructive === "function") button.setDestructive().setCta();
+  // Named here instead of using Obsidian's typing: the method is newer than `minAppVersion`, so it may be missing.
+  const styled: { setDestructive?: () => ButtonComponent } = button;
+  if (styled.setDestructive) styled.setDestructive().setCta();
   else button.buttonEl.addClass("mod-warning");
   return button;
 }

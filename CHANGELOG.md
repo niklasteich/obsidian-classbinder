@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.6.1 – 2026-12-27
+
+- Changed: two places in the code adapted to the automated check of the Obsidian directory. Nothing changes in how the plugin works, in your data or in calculated grades.
+
 ## 1.6.0 – 2026-12-27
 
 - New: **results from a file**. In the entry of an assessment *Fill from CSV* reads a CSV file (semicolon, comma or tab; the character set is detected) and fills the table. The person is matched by code or by an unambiguous name; unmatched and ambiguous lines are listed and can be assigned or left out; an `E` means excused; values above the maximum are listed and not taken; existing entries are never overwritten silently (they are listed under *Differ from the table* and taken one by one or all at once). The values count in the unit chosen for the assessment; nothing is converted. Nothing is saved until you press *Save results*.

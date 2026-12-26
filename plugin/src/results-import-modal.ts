@@ -110,7 +110,7 @@ export class ResultsImportModal extends Modal {
 
   private columnChoice(parent: HTMLElement, label: string, which: keyof Columns, header: readonly string[]): void {
     new Setting(parent).setName(label).addDropdown((d) => {
-      header.forEach((name, i) => d.addOption(String(i), name === "" ? String(i + 1) : name));
+      for (const [i, name] of header.entries()) d.addOption(String(i), name === "" ? String(i + 1) : name);
       d.setValue(String(this.columns[which])).onChange((value) => {
         this.columns[which] = Number(value);
         this.assignments.clear();
