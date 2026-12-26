@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyImport, decodeCsv, parseUntisCsv, planImport } from "../../plugin/src/untis-import.js";
+import { applyImport, parseUntisCsv, planImport } from "../../plugin/src/untis-import.js";
 import type { Person } from "../../plugin/src/key-file.js";
 
 // Made-up people only; the layout follows the Untis report "Schüler*innen im Unterricht".
@@ -50,11 +50,6 @@ describe("plugin: reading the Untis class list", () => {
     const { rows, problems } = parseUntisCsv(csv("\t", [["Beispiel", "Anna", "AX23", "", "01.08.2026", "", "anna(at)example", "", ""]]));
     expect(rows[0]).toMatchObject({ firstName: "Anna", email: null });
     expect(problems.join(" ")).toMatch(/E-Mail/);
-  });
-
-  it("decodes UTF-8 and falls back to Windows-1252 for umlauts", () => {
-    expect(decodeCsv(new TextEncoder().encode("Größe").buffer)).toBe("Größe");
-    expect(decodeCsv(new Uint8Array([0x47, 0x72, 0xf6, 0xdf, 0x65]).buffer)).toBe("Größe");
   });
 });
 

@@ -3,12 +3,13 @@ import { AssessmentModal, type AssessmentSetup, type Slot } from "./assessment-m
 import { Notice } from "obsidian";
 import { addAssessment, setOccasionTopic, occasionTemplate, setOccasionResults, PARTICIPATION, type Mark } from "./grade-book.js";
 import { button, renderStatus } from "./view-widgets.js";
-import { courseScale, inputScalesOf, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
+import { courseScale, inputScalesOf, inputUnit, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
 import { detailLabel, sortRows, type Row, type Table } from "./table-model.js";
 import { formatNumber, resolveProfile } from "../../src/core/index.js";
 import { shownDate, today } from "./view-helpers.js";
 import { text } from "./view-shared.js";
 import { topicOfEntry } from "./topic.js";
+import { startResultsImport } from "./view-results-import.js";
 
 /** `studentId`: the entry list opens at that student (a click on their empty cell). */
 export function startAssessment(view: GradesView, preselected?: string, studentId?: string, slotLabel?: string): void {
@@ -62,12 +63,13 @@ export function setupResults(view: GradesView, setup: AssessmentSetup): Map<stri
 
 function renderAssessmentBar(view: GradesView, root: HTMLElement, table: Table, setup: AssessmentSetup): void {
   const category = table.columns.find((c) => c.id === setup.categoryId)?.name ?? setup.categoryId;
-  const unit = setup.scale === "points" ? `${text.inputs.points} (${text.maxPoints} ${formatNumber(setup.max!)})` : text.inputs[setup.scale];
+  const unit = inputUnit(setup.scale, setup.max);
   const bar = root.createDiv({ cls: "classbinder-toolbar" });
   bar.createEl("h3", { cls: "classbinder-mode-title", text: `${view.courseName()} · ${text.assessmentHeader(setup.label, category, setup.kind, shownDate(setup.date))}` });
   bar.createDiv({ cls: "classbinder-meta", text: unit });
   const actions = bar.createDiv({ cls: "classbinder-actions" });
   button(view, actions, { label: text.cancel, onClick: () => view.leaveMode() });
+  button(view, actions, { label: text.resultsImport.button, icon: "file-input", tooltip: text.resultsImport.buttonTooltip, onClick: () => startResultsImport(view, table, setup) });
   button(view, actions, { label: text.save, icon: "check", cta: true, onClick: () => void saveAssessment(view, table, setup) });
 }
 

@@ -5,6 +5,7 @@
  */
 import { messages, type ClassMember, type StudentIdRegister } from "../../src/core/index.js";
 import { nameProblem } from "./admin.js";
+import { separatorOf, splitCsvLine } from "./csv.js";
 import { displayName, type Person } from "./key-file.js";
 
 const text = messages.plugin.admin;
@@ -30,42 +31,9 @@ const COLUMNS = {
   email: ["E-Mail Adresse", "E-Mail-Adresse", "E-Mail", "Email"],
 } as const;
 const REQUIRED = ["lastName", "firstName", "className"] as const;
-const SEPARATORS = ["\t", ";", ","] as const;
 const EMAIL = /^[^\s@;]+@[^\s@;]+\.[^\s@;]+$/;
 export const isEmail = (value: string) => EMAIL.test(value);
 const GERMAN_DATE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
-
-/** UTF-8 if the bytes are valid UTF-8, otherwise Windows-1252 (older Untis exports); a byte order mark is dropped. */
-export function decodeCsv(bytes: ArrayBuffer): string {
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
-  } catch {
-    return new TextDecoder("windows-1252").decode(bytes);
-  }
-}
-
-/** Splits one line; quotes may hold the separator ("Ben, Karl"), two quotes are one. */
-function cells(line: string, separator: string): string[] {
-  const out: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i]!;
-    if (quoted) {
-      if (char === '"' && line[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (char === '"') quoted = false;
-      else cell += char;
-    } else if (char === '"' && cell === "") quoted = true;
-    else if (char === separator) {
-      out.push(cell.trim());
-      cell = "";
-    } else cell += char;
-  }
-  out.push(cell.trim());
-  return out;
-}
 
 /** The date as ISO text, null if empty, and the text "invalid" if it is no date. */
 function isoDate(value: string): string | null {
@@ -81,8 +49,8 @@ function isoDate(value: string): string | null {
 export function parseUntisCsv(content: string): { rows: ImportRow[]; problems: string[] } {
   const lines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
   const header = lines[0] ?? "";
-  const separator = SEPARATORS.find((s) => header.includes(s)) ?? "\t";
-  const names = cells(header, separator).map((n) => n.toLocaleLowerCase("de"));
+  const separator = separatorOf(header);
+  const names = splitCsvLine(header, separator).map((n) => n.toLocaleLowerCase("de"));
   const index = Object.fromEntries(
     Object.entries(COLUMNS).map(([key, options]) => [key, names.findIndex((n) => options.some((o) => o.toLocaleLowerCase("de") === n))]),
   ) as Record<keyof typeof COLUMNS, number>;
@@ -94,7 +62,7 @@ export function parseUntisCsv(content: string): { rows: ImportRow[]; problems: s
   lines.slice(1).forEach((raw, i) => {
     if (raw.trim() === "") return;
     const line = i + 2;
-    const parts = cells(raw, separator);
+    const parts = splitCsvLine(raw, separator);
     const get = (key: keyof typeof COLUMNS) => (index[key] < 0 ? "" : (parts[index[key]] ?? ""));
     const [lastName, firstName, className] = [get("lastName"), get("firstName"), get("className")];
     const from = isoDate(get("from"));

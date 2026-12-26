@@ -63,6 +63,10 @@ export function resultOf(raw: string, input: Entry["scale"], max: number | undef
   return (allowsDecimals ? isCategoryMark(scale, value) : Number.isInteger(value)) ? value : null;
 }
 
+/** "Punkte (Höchstpunkte 50)", "Prozent": how the results of an assessment are entered. */
+export const inputUnit = (input: Entry["scale"], max: number | undefined): string =>
+  input === "points" ? `${text.inputs.points} (${text.maxPoints} ${formatNumber(max!)})` : text.inputs[input];
+
 /** "Erlaubt: …" for an input that does not fit. */
 export function rangeOf(input: Entry["scale"], max: number | undefined, allowsDecimals: boolean): string {
   if (input === "points") return max !== undefined && max > 0 ? text.allowedRange(text.ranges.points(formatNumber(max))) : text.maxPointsInvalid;

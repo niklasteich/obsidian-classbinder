@@ -1,6 +1,7 @@
 import { Modal, Setting, type App, type ButtonComponent } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { decodeCsv, parseUntisCsv, planImport, type ClassPeople, type ImportPlan } from "./untis-import.js";
+import { decodeCsv } from "./csv.js";
+import { parseUntisCsv, planImport, type ClassPeople, type ImportPlan } from "./untis-import.js";
 
 const text = messages.plugin;
 const admin = messages.plugin.admin;
