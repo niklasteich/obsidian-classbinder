@@ -1,4 +1,5 @@
 /** The conversation view: one student's grade sheet as a calm screen page, for talks with the student. */
+import { isNodeOf } from "./dom.js";
 import { ItemView, Platform, setIcon, setTooltip, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import { messages, shownDecimal } from "../../src/core/index.js";
 import { renderLine } from "./charts.js";
@@ -56,9 +57,9 @@ export class ConversationView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.registerDomEvent(this.contentEl, "keydown", (event) => {
-      // instanceOf also holds for fields in a popout window, which has its own HTMLInputElement.
-      const target = event.target as Node | null;
-      if (target?.instanceOf(HTMLInputElement) || target?.instanceOf(HTMLTextAreaElement)) return;
+      // A field in a popout window has its own HTMLInputElement class; isNodeOf asks the window of the field.
+      const target = event.target;
+      if (isNodeOf(target, "HTMLInputElement") || isNodeOf(target, "HTMLTextAreaElement")) return;
       if (event.key === "ArrowRight") this.step(1);
       else if (event.key === "ArrowLeft") this.step(-1);
       else return;

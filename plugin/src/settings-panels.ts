@@ -1,4 +1,5 @@
 import { folderProblem } from "./export-folder.js";
+import { isNodeOf } from "./dom.js";
 import { addPathField } from "./path-field.js";
 import { groupNote, styleButton } from "./admin-rows.js";
 import { normalizePath, Notice, Setting, TFile, TFolder, type App } from "obsidian";
@@ -66,7 +67,7 @@ export class SettingsPanels {
     let changed = false;
     containerEl.addEventListener("input", () => (changed = true));
     containerEl.addEventListener("focusout", (event) => {
-      if (!changed || (event.relatedTarget !== null && (event.relatedTarget as Node).instanceOf(Node) && containerEl.contains(event.relatedTarget as Node))) return;
+      if (!changed || (isNodeOf(event.relatedTarget, "Node") && containerEl.contains(event.relatedTarget))) return;
       changed = false;
       // A moment later, so a click that caused the blur is not lost to the new page.
       window.setTimeout(() => this.redraw(), REDRAW_DELAY_MS);

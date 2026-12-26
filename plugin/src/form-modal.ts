@@ -1,4 +1,5 @@
 import { Modal, Setting, type App } from "obsidian";
+import { markDestructive } from "./dom.js";
 import { messages } from "../../src/core/index.js";
 import { addPathField } from "./path-field.js";
 import { styleButton } from "./admin-rows.js";
@@ -112,7 +113,7 @@ export class FormModal extends Modal {
     if (this.extra) {
       const { label, onClick } = this.extra;
       buttons.addButton((b) =>
-        b.setButtonText(label).setWarning().onClick(() => {
+        markDestructive(b.setButtonText(label)).onClick(() => {
           this.close();
           onClick();
         }),
@@ -287,13 +288,10 @@ export class ConfirmModal extends Modal {
     new Setting(this.contentEl)
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
       .addButton((b) =>
-        b
-          .setButtonText(this.confirmLabel)
-          .setWarning()
-          .onClick(() => {
-            this.close();
-            void this.onConfirm();
-          }),
+        markDestructive(b.setButtonText(this.confirmLabel)).onClick(() => {
+          this.close();
+          void this.onConfirm();
+        }),
       );
   }
 

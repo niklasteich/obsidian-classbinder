@@ -1,4 +1,5 @@
 import type { Category } from "../../src/core/index.js";
+import { isNodeOf } from "./dom.js";
 import type { GradesView } from "./view.js";
 import { Platform, setIcon, setTooltip } from "obsidian";
 import { button, renderStatus } from "./view-widgets.js";
@@ -48,7 +49,7 @@ function gradeButtons(view: GradesView, radios: HTMLElement, row: Row, lesson: L
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       const sibling = event.key === "ArrowRight" ? button.nextElementSibling : button.previousElementSibling;
-      if (sibling === null || !sibling.instanceOf(HTMLElement)) return;
+      if (!isNodeOf(sibling, "HTMLElement")) return;
       button.setAttr("tabindex", "-1");
       sibling.setAttr("tabindex", "0");
       sibling.focus();

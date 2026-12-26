@@ -1,4 +1,5 @@
 import { Scope, type App } from "obsidian";
+import { isNodeOf } from "./dom.js";
 import { moveSelection, opensList, suggestedEntries } from "./path-suggest-logic.js";
 
 export interface PathSuggestOptions {
@@ -43,8 +44,8 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
 
   // The list itself scrolls too; only the page behind it moves the field away.
   const closeOnScroll = (event: Event) => {
-    const target = event.target as Node | null;
-    if (!(target !== null && target.instanceOf(Node) && list?.contains(target))) close();
+    const target = event.target;
+    if (!(isNodeOf(target, "Node") && list?.contains(target))) close();
   };
 
   const mark = (index: number) => {

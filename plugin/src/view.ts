@@ -1,4 +1,5 @@
 import type ClassbinderPlugin from "./main.js";
+import { isNodeOf } from "./dom.js";
 import type { AdminState } from "./admin-view.js";
 import type { ConversationData } from "./conversation.js";
 import type { DataSheet } from "./data-sheet.js";
@@ -160,7 +161,7 @@ export class GradesView extends ItemView {
 
   isEditingSettings(): boolean {
     const active = activeDocument.activeElement;
-    return this.mode.kind === "admin" && active !== null && active.instanceOf(HTMLElement) && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
+    return this.mode.kind === "admin" && isNodeOf(active, "HTMLElement") && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
   }
 
   /** The daily snapshot of the store; a failure is reported but does not stop the view. */
