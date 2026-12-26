@@ -77,10 +77,11 @@ export function backBar(parent: HTMLElement, label: string, onBack: () => void):
 }
 
 /** Title (h3), one short line, as the head of every page. Returns the head, so a page can add buttons. */
-export function pageHead(parent: HTMLElement, title: string, description: string): HTMLElement {
+export function pageHead(parent: HTMLElement, title: string, description: string, extra?: (line: HTMLElement) => void): HTMLElement {
   const head = parent.createDiv({ cls: "classbinder-admin-head" });
   const titles = head.createDiv();
   titles.createEl("h3", { text: title });
-  titles.createDiv({ cls: "classbinder-muted", text: description });
+  const line = titles.createDiv({ cls: "classbinder-muted", text: description });
+  extra?.(line);
   return head;
 }

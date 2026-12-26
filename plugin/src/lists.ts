@@ -31,6 +31,8 @@ export const checklistSchema = z.strictObject({
   year: z.string().min(1).optional(),
   /** Whether the list has a remark per person; without a choice, a list that holds remarks counts as on. */
   hasRemarks: z.boolean().optional(),
+  /** Day the list is due, "2027-01-15"; optional. */
+  due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   isArchived: z.boolean().optional(),
   columns: z.array(columnSchema).min(1).max(COLUMNS_MAX),
   /** Students of the class who are not on the list; everybody else is, also those who join later. */
@@ -116,6 +118,39 @@ export function toggleDone(list: Checklist, id: string, columnId: string): Check
   return { ...list, done: next.length === 0 ? without(list.done, id) : { ...list.done, [id]: next } };
 }
 
+const dayNumber = (iso: string): number => {
+  const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+};
+
+export interface DueState {
+  kind: "none" | "later" | "today" | "overdue";
+  /** Days until (later) or since (overdue) the due date. */
+  days: number;
+}
+
+/** Only a list with something open that is not archived can be due; a finished list is never overdue. `today` is the local day of the device. */
+export function dueState(due: string | undefined, open: number, archived: boolean, today: string): DueState {
+  if (due === undefined || open === 0 || archived) return { kind: "none", days: 0 };
+  const days = dayNumber(due) - dayNumber(today);
+  return days < 0 ? { kind: "overdue", days: -days } : days === 0 ? { kind: "today", days: 0 } : { kind: "later", days };
+}
+
+/** Overview order: overdue (longest first), then by due date, then without a date (newest first), finished lists last. */
+export function sortForOverview<T extends { list: Checklist; open: number }>(items: readonly T[], today: string): T[] {
+  const rank = (i: T): number => {
+    if (i.open === 0) return 3;
+    if (i.list.due === undefined) return 2;
+    return dueState(i.list.due, i.open, false, today).kind === "overdue" ? 0 : 1;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b) || (a.list.due !== undefined && b.list.due !== undefined ? a.list.due.localeCompare(b.list.due) : 0) || b.list.id.localeCompare(a.list.id));
+}
+
+/** Ticks every column of a person, or clears the row. */
+export function setRowDone(list: Checklist, id: string, on: boolean): Checklist {
+  return { ...list, done: on ? { ...list.done, [id]: list.columns.map((c) => c.id) } : without(list.done, id) };
+}
+
 export function setRemark(list: Checklist, id: string, text: string): Checklist {
   const clean = text.replace(/\s+/g, " ").trim().slice(0, REMARK_MAX).trim();
   return { ...list, remarks: clean === "" ? without(list.remarks, id) : { ...list.remarks, [id]: clean } };
@@ -123,6 +158,8 @@ export function setRemark(list: Checklist, id: string, text: string): Checklist 
 
 export interface ChecklistEdit {
   name: string;
+  /** Empty: no due date. */
+  due?: string | undefined;
   hasRemarks: boolean;
   columns: ChecklistColumn[];
   excluded: string[];
@@ -144,8 +181,8 @@ export function editChecklist(list: Checklist, edit: ChecklistEdit): Checklist {
     const left = ids.filter((c) => kept.has(c));
     if (left.length > 0) done[id] = left;
   }
-  const { year: _year, ...rest } = list;
-  return { ...rest, name: edit.name, hasRemarks: edit.hasRemarks, columns: edit.columns, excluded: edit.excluded, done };
+  const { year: _year, due: _due, ...rest } = list;
+  return { ...rest, ...(edit.due ? { due: edit.due } : {}), name: edit.name, hasRemarks: edit.hasRemarks, columns: edit.columns, excluded: edit.excluded, done };
 }
 
 /** Takes a person off the list; the ticks stay saved, so putting the person back (Edit) brings them back. */

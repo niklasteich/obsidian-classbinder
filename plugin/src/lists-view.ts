@@ -5,7 +5,7 @@ import { systemDialog } from "./admin-keys.js";
 import { actionButton, backBar, group, groupNote, navRow, pageHead } from "./admin-rows.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
 import { ListFormModal } from "./list-form.js";
-import { checklistSchema, columnTotals, editChecklist, excludePerson, formatAmount, hasRemarks, isDone, newChecklist, newListId, progressOf, setRemark, toggleDone, type Checklist, type ChecklistEdit, type Participant } from "./lists.js";
+import { checklistSchema, columnTotals, dueState, editChecklist, sortForOverview, excludePerson, formatAmount, setRowDone, hasRemarks, isDone, newChecklist, newListId, progressOf, setRemark, toggleDone, type Checklist, type ChecklistEdit, type Participant } from "./lists.js";
 import { listCsv } from "./lists-csv.js";
 import { byPerson, currentIds, labelOf, peopleOf } from "./lists-people.js";
 import { openListPrint } from "./lists-print.js";
@@ -15,11 +15,42 @@ import { renderMakeupGroup } from "./makeup-view.js";
 import { loadClasses } from "./store.js";
 import { selectField } from "./select-field.js";
 import { setIcon } from "obsidian";
+import { asDate, today } from "./view-helpers.js";
 import { renderStatus, button } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
 
 const t = messages.plugin.lists;
 const ALL = "*";
+
+const dueDay = (iso: string) => asDate(iso).toLocaleDateString(messages.format.locale, { weekday: "short", day: "2-digit", month: "2-digit" });
+
+interface Standing {
+  open: number;
+  due: ReturnType<typeof dueState>;
+}
+
+function standingOf(view: GradesView, list: Checklist): Standing {
+  const open = progressOf(list, peopleOf(view, list)).open;
+  return { open, due: dueState(list.due, open, list.isArchived === true, today()) };
+}
+
+/** How many lists of classes still in use are overdue: the warning on the tab. */
+export function overdueCount(view: GradesView): number {
+  return view.lists.filter((l) => !view.archivedClasses.has(l.className) && standingOf(view, l).due.kind === "overdue").length;
+}
+
+/** "due Fri., 15.01." or "due today", empty without a date or when nothing is open any more. */
+function dueText(list: Checklist, standing: Standing): string {
+  if (standing.due.kind === "none") return "";
+  return standing.due.kind === "today" ? t.dueToday : t.dueIn(dueDay(list.due!));
+}
+
+function overdueSign(parent: HTMLElement, standing: Standing): void {
+  if (standing.due.kind !== "overdue") return;
+  const sign = parent.createSpan({ cls: "classbinder-overdue" });
+  setIcon(sign.createSpan({ cls: "classbinder-overdue-icon", attr: { "aria-hidden": "true" } }), "alert-triangle");
+  sign.createSpan({ text: t.overdueSince(standing.due.days) });
+}
 
 /** Opens the tab: the lists, the make-up courses and the classes with their people are read again. */
 export async function startLists(view: GradesView): Promise<void> {
@@ -75,23 +106,24 @@ function renderListsGroup(view: GradesView, main: HTMLElement, className: string
   const active = own.filter((l) => !l.isArchived);
   const archived = own.filter((l) => l.isArchived);
   if (active.length === 0) groupNote(box, t.none);
-  for (const list of active) listRow(view, box, list, className === null);
+  const ordered = sortForOverview(active.map((list) => ({ list, open: standingOf(view, list).open })), today());
+  for (const { list } of ordered) listRow(view, box, list, className === null);
   if (archived.length > 0) {
-    const details = box.createEl("details", { cls: "classbinder-archived-lists" });
-    details.createEl("summary", { text: t.archivedGroup(archived.length) });
-    for (const list of archived) listRow(view, details, list, className === null);
+    const card = group(main, t.archiveCard);
+    for (const list of archived) listRow(view, card, list, className === null);
   }
   for (const problem of view.listProblems) groupNote(box, problem);
 }
 
 function listRow(view: GradesView, box: HTMLElement, list: Checklist, showClass: boolean): void {
-  const progress = progressOf(list, peopleOf(view, list));
-  const state = progress.open === 0 ? t.allDone : t.openCount(progress.open);
+  const standing = standingOf(view, list);
+  const state = standing.open === 0 ? t.allDone : t.openCount(standing.open);
   navRow(box, {
     name: list.name,
-    desc: showClass ? `${t.rowClass(list.className)} · ${state}` : state,
+    desc: [showClass ? t.rowClass(list.className) : "", state, dueText(list, standing)].filter(Boolean).join(" · "),
     onOpen: () => openList(view, list.id),
     extras: (control) => {
+      overdueSign(control, standing);
       const bin = control.createEl("button", { cls: "clickable-icon classbinder-row-extra", attr: { type: "button", "aria-label": t.rowDelete(list.name) } });
       setIcon(bin, "trash-2");
       bin.addEventListener("click", () => deleteList(view, list));
@@ -182,7 +214,8 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   if (!list) return leaveListPage(view);
   const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main classbinder-list-page" });
   backBar(main, t.back, () => leaveListPage(view));
-  const head = pageHead(main, list.name, list.className);
+  const standing = standingOf(view, list);
+  const head = pageHead(main, list.name, [list.className, dueText(list, standing)].filter(Boolean).join(" · "), (line) => overdueSign(line, standing));
   const actions = head.createDiv({ cls: "classbinder-group-actions" });
   selectField(actions, t.page.filterLabel, [["all", t.page.filterAll], ["open", t.page.filterOpen]], view.listFilter, (value) => {
     view.listFilter = value === "open" ? "open" : "all";
@@ -192,7 +225,7 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   const icon = (label: string, name: string, onClick: () => void) => button(view, actions, { label, icon: name, square: true, tooltip: label, onClick });
   icon(t.page.print, "printer", () => openListPrint(view, list, printPeople(view, list), namesShown(view)));
   icon(t.page.exportCsv, "download", () => void exportCsv(view, list));
-  icon(list.isArchived ? t.page.unarchive : t.page.archive, "archive", () => archiveList(view, list));
+  icon(list.isArchived ? t.page.unarchive : t.page.archive, list.isArchived ? "archive-restore" : "archive", () => archiveList(view, list));
   icon(t.page.delete, "trash-2", () => deleteList(view, list));
   const people = peopleOf(view, list);
   const shown = view.listFilter === "open" ? people.filter((p) => p.isCurrent && !isDone(list, p.studentId)) : people;
@@ -208,7 +241,9 @@ function drawTable(view: GradesView, main: HTMLElement, list: Checklist, shown: 
   const table = wrap.createEl("table", { cls: "classbinder-list-table" });
   table.createEl("caption", { cls: "classbinder-sr-only", text: list.name });
   const header = table.createEl("thead").createEl("tr");
-  header.createEl("th", { text: t.page.nameHeader, attr: { scope: "col" } });
+  const nameHead = header.createEl("th", { attr: { scope: "col" } });
+  nameHead.createSpan({ cls: "classbinder-list-circle-gap", attr: { "aria-hidden": "true" } });
+  nameHead.createSpan({ text: t.page.nameHeader });
   for (const c of list.columns) {
     const th = header.createEl("th", { cls: "classbinder-list-tick", attr: { scope: "col" } });
     th.createDiv({ text: c.name });
@@ -219,7 +254,9 @@ function drawTable(view: GradesView, main: HTMLElement, list: Checklist, shown: 
   const body = table.createEl("tbody");
   for (const p of shown) drawRow(view, body, list, p, remarks);
   const foot = table.createEl("tfoot").createEl("tr");
-  foot.createEl("th", { text: t.page.total, attr: { scope: "row" } });
+  const totalHead = foot.createEl("th", { attr: { scope: "row" } });
+  totalHead.createSpan({ cls: "classbinder-list-circle-gap", attr: { "aria-hidden": "true" } });
+  totalHead.createSpan({ text: t.page.total });
   for (const c of columnTotals(list, all)) {
     const cell = foot.createEl("td", { cls: "classbinder-list-tick" });
     cell.createDiv({ text: t.page.count(c.done, c.total) });
@@ -233,10 +270,14 @@ function drawRow(view: GradesView, body: HTMLElement, list: Checklist, p: Partic
   const done = p.isCurrent && isDone(list, p.studentId);
   const row = body.createEl("tr", { cls: [done ? "is-done" : "", p.isCurrent ? "" : "is-left"].filter(Boolean).join(" ") });
   const name = row.createEl("th", { cls: "classbinder-list-name", attr: { scope: "row" } });
-  if (done) {
-    setIcon(name.createSpan({ cls: "classbinder-list-done-icon", attr: { "aria-hidden": "true" } }), "check-circle-2");
-    name.createSpan({ cls: "classbinder-sr-only", text: `${t.page.rowDone}: ` });
-  }
+  // A circle in front of everybody, the same size ticked or not, so the names stay in line; a click completes or resets the row.
+  const circle = name.createEl("button", { cls: ["classbinder-list-circle", "clickable-icon"], attr: { type: "button", "aria-pressed": String(done), "aria-label": done ? t.page.rowResetLabel(who) : t.page.rowCompleteLabel(who), title: done ? t.page.rowResetLabel(who) : t.page.rowCompleteLabel(who) } });
+  setIcon(circle, done ? "check-circle-2" : "circle");
+  circle.addEventListener("click", () => {
+    view.listFocus = null;
+    void save(view, setRowDone(list, p.studentId, !done), (done ? t.page.rowCleared : t.page.rowAllTicked)(who));
+  });
+  if (done) name.createSpan({ cls: "classbinder-sr-only", text: `${t.page.rowDone}: ` });
   name.createSpan({ text: who });
   if (!p.isCurrent) name.createSpan({ cls: "classbinder-muted", text: ` (${t.page.left})` });
   for (const c of list.columns) {

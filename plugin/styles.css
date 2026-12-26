@@ -2299,11 +2299,14 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
   color: var(--text-muted);
 }
 
-.classbinder-list-done-icon {
-  color: var(--color-green);
-  display: inline-flex;
+.classbinder-list-circle {
+  color: var(--text-faint);
   margin-inline-end: var(--size-4-2);
   vertical-align: middle;
+}
+
+.classbinder-list-table tr.is-done .classbinder-list-circle {
+  color: var(--color-green);
 }
 
 .classbinder-list-name {
@@ -2334,4 +2337,45 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 
 .classbinder-row-extra {
   margin-inline-end: var(--size-4-1);
+}
+
+/* The circle before every name is a button of the size of its icon; head and totals keep a gap of the same width, so names stay in line. */
+.classbinder-list-circle {
+  height: var(--icon-m);
+  padding: 0;
+  width: var(--icon-m);
+}
+
+.classbinder-list-circle-gap {
+  display: inline-block;
+  margin-inline-end: var(--size-4-2);
+  width: var(--icon-m);
+}
+
+/* Overdue: a warning sign and words, in the warning colour. */
+.classbinder-overdue {
+  align-items: center;
+  color: var(--text-warning);
+  display: inline-flex;
+  gap: var(--size-4-1);
+  margin-inline-start: var(--size-4-2);
+}
+
+.classbinder-overdue-icon {
+  display: inline-flex;
+}
+
+.classbinder-overdue-icon svg {
+  height: var(--icon-s);
+  width: var(--icon-s);
+}
+
+.classbinder-tab-warning {
+  color: var(--text-warning);
+  display: inline-flex;
+}
+
+.classbinder-tab-warning svg {
+  height: var(--icon-xs);
+  width: var(--icon-xs);
 }

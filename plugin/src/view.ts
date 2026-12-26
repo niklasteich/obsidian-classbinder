@@ -57,6 +57,8 @@ export class GradesView extends ItemView {
   archivedClasses: ReadonlySet<string> = new Set();
   /** The classes with their students, for the tab "Notizen". */
   notesClasses: AdminClass[] = [];
+  /** The day the page was drawn for; a new day (after midnight, or when the window is used again) draws it again, as due dates move. */
+  private shownDay = today();
   /** The tick lists of the store and the sentences about files that could not be read; what fell away from the make-up list. */
   lists: Checklist[] = [];
   listProblems: string[] = [];
@@ -105,6 +107,11 @@ export class GradesView extends ItemView {
     this.plugin.notes.onCleared = () => {
       if (this.mode.kind === "notes") this.render();
     };
+    const newDay = () => {
+      if (today() !== this.shownDay && this.store) this.render();
+    };
+    this.registerDomEvent(window, "focus", newDay);
+    this.registerInterval(window.setInterval(newDay, 60_000));
     await this.reload(false);
     this.markReady();
   }
@@ -133,6 +140,7 @@ export class GradesView extends ItemView {
       this.officialNames = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
       this.sortKeys = new Map([...this.people].map(([id, p]) => [id, sortName(p)]));
       const classes = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
+      this.notesClasses = classes;
       this.archivedClasses = new Set(classes.filter((c) => c.info?.isArchived).map((c) => c.name));
       await this.loadSelectedCourse();
       if (this.mode.kind === "admin") this.adminClasses = classes;
@@ -342,6 +350,7 @@ export class GradesView extends ItemView {
   }
 
   render(): void {
+    this.shownDay = today();
     this.renderPage();
     // An open conversation page follows every change here: grades, course, names shown or hidden.
     for (const leaf of this.app.workspace.getLeavesOfType(CONVERSATION_VIEW)) (leaf.view as { render?: () => void }).render?.();

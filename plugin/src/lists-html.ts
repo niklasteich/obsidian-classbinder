@@ -5,7 +5,7 @@
 import { messages } from "../../src/core/index.js";
 import { escapeHtml } from "./sheet-html.js";
 import { columnTotals, formatAmount, hasRemarks, isDone, type Checklist } from "./lists.js";
-
+import { shownDate } from "./view-helpers.js";
 const ONE_PAGE = 30;
 /** Room for the rows on the first page, in mm: 273 mm of content minus heading, fields, table head and footer. */
 const ROOM_MM = 214;
@@ -88,7 +88,7 @@ export function checklistHtml(input: ChecklistPrint): string {
     ? `<tfoot><tr><td class="nr"></td><td class="name">${e(t.print.total)}</td>${sums.map((c) => `<td class="tick">${e(t.page.count(c.done, c.total))}${c.cents ? `<div class="sum">${e(t.page.count(money(c.cents.done), money(c.cents.total)))}</div>` : ""}</td>`).join("")}${remarks ? "<td></td>" : ""}</tr></tfoot>`
     : "";
   const body = shown.length === 0 ? `<p class="note">${e(t.print.empty)}</p>` : `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody>${foot}</table>`;
-  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}</div>`;
+  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}${list.due ? field(t.print.dueLabel, shownDate(list.due)) : ""}</div>`;
   return document(input.heading, input.language, `<h1>${e(input.heading)}</h1>${fields}${body}`);
 }
 

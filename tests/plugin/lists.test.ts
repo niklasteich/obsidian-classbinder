@@ -3,6 +3,9 @@ import {
   checklistSchema,
   editChecklist,
   columnTotals,
+  dueState,
+  sortForOverview,
+  setRowDone,
   excludePerson,
   formatAmount,
   hasRemarks,
@@ -110,6 +113,57 @@ describe("plugin: checklists", () => {
     expect(checklistSchema.safeParse({ ...money, columns: [] }).success).toBe(false);
     expect(checklistSchema.safeParse({ ...money, excluded: ["Anna"] }).success).toBe(false);
     expect(checklistSchema.safeParse({ ...money, done: { AB123: "c1" } }).success).toBe(false);
+  });
+});
+
+describe("plugin: the due date", () => {
+  const todayIso = "2027-01-15";
+  const mk = (id: string, due?: string) => ({ ...newChecklist({ id, name: id, className: "AX23", columns: [{ id: "c1", name: "A" }] }), ...(due ? { due } : {}) });
+
+  it("is optional, a calendar day, and old lists have none", () => {
+    expect(checklistSchema.safeParse(mk("lold00001")).success).toBe(true);
+    expect(checklistSchema.safeParse(mk("ldue00001", "2027-01-20")).success).toBe(true);
+    expect(checklistSchema.safeParse({ ...mk("lbad00001"), due: "20.01.2027" }).success).toBe(false);
+  });
+
+  it("is later, today or overdue by whole calendar days, only while something is open", () => {
+    expect(dueState("2027-01-20", 2, false, todayIso)).toEqual({ kind: "later", days: 5 });
+    expect(dueState("2027-01-15", 2, false, todayIso)).toEqual({ kind: "today", days: 0 });
+    expect(dueState("2027-01-12", 2, false, todayIso)).toEqual({ kind: "overdue", days: 3 });
+    expect(dueState("2026-12-31", 2, false, todayIso)).toEqual({ kind: "overdue", days: 15 });
+    expect(dueState("2027-01-12", 0, false, todayIso)).toEqual({ kind: "none", days: 0 });
+    expect(dueState("2027-01-12", 2, true, todayIso)).toEqual({ kind: "none", days: 0 });
+    expect(dueState(undefined, 2, false, todayIso)).toEqual({ kind: "none", days: 0 });
+  });
+
+  it("sorts overdue first, then by due date, then without a date (newest first), done last", () => {
+    const items = [
+      { list: mk("ldone0001", "2027-01-01"), open: 0 },
+      { list: mk("lnodate01"), open: 1 },
+      { list: mk("lnodate02"), open: 1 },
+      { list: mk("llater001", "2027-02-01"), open: 1 },
+      { list: mk("lsoon0001", "2027-01-16"), open: 1 },
+      { list: mk("lover0002", "2027-01-14"), open: 1 },
+      { list: mk("lover0001", "2027-01-02"), open: 1 },
+    ];
+    expect(sortForOverview(items, todayIso).map((i) => i.list.id)).toEqual(["lover0001", "lover0002", "lsoon0001", "llater001", "lnodate02", "lnodate01", "ldone0001"]);
+  });
+
+  it("is dropped by editing only when asked", () => {
+    const edit = { name: "x", hasRemarks: false, columns: mk("l1").columns, excluded: [] };
+    expect(editChecklist(mk("lkeep0001", "2027-01-20"), { ...edit, due: "2027-02-01" }).due).toBe("2027-02-01");
+    expect("due" in editChecklist(mk("lclear001", "2027-01-20"), edit)).toBe(false);
+  });
+});
+
+describe("plugin: ticking a whole row", () => {
+  const two = newChecklist({ id: "lrow00001", name: "x", className: "AX23", columns: [{ id: "c1", name: "A" }, { id: "c2", name: "B" }] });
+
+  it("completes a row, keeping what is ticked, and clears it again", () => {
+    const part = toggleDone(two, "AB123", "c1");
+    const full = setRowDone(part, "AB123", true);
+    expect(full.done).toEqual({ AB123: ["c1", "c2"] });
+    expect(setRowDone(full, "AB123", false).done).toEqual({});
   });
 });
 

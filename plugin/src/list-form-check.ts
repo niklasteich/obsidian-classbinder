@@ -13,6 +13,8 @@ export interface FormColumn {
 export interface ListFormInput {
   name: string;
   hasRemarks: boolean;
+  /** As typed: an ISO day, or empty for none. */
+  due: string;
   columns: FormColumn[];
   /** The people ticked in the form, and everybody the form shows. */
   chosen: string[];
@@ -23,6 +25,8 @@ export function checkListForm(input: ListFormInput, old: Checklist | null): Chec
   const t = messages.plugin.lists.form;
   const name = input.name.trim();
   if (name === "") return { problem: t.nameEmpty };
+  const due = input.due.trim();
+  if (due !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return { problem: t.dueInvalid };
   if (input.columns.length === 0 || input.columns.some((c) => c.name.trim() === "")) return { problem: t.columnEmpty };
   if (input.columns.length > COLUMNS_MAX) return { problem: t.tooManyColumns(COLUMNS_MAX) };
   const columns: ChecklistColumn[] = [];
@@ -38,5 +42,5 @@ export function checkListForm(input: ListFormInput, old: Checklist | null): Chec
   const shown = new Set(input.everybody);
   const chosen = new Set(input.chosen);
   const kept = (old?.excluded ?? []).filter((id) => !shown.has(id));
-  return { name, hasRemarks: input.hasRemarks, columns, excluded: [...input.everybody.filter((id) => !chosen.has(id)), ...kept] };
+  return { name, ...(due === "" ? {} : { due }), hasRemarks: input.hasRemarks, columns, excluded: [...input.everybody.filter((id) => !chosen.has(id)), ...kept] };
 }

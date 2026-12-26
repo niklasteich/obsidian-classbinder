@@ -6,11 +6,16 @@ vi.mock("obsidian", async () => {
 });
 
 import { messages } from "../../src/core/index.js";
-import { renderListsSection } from "../../plugin/src/lists-view.js";
+import { overdueCount, renderListsSection } from "../../plugin/src/lists-view.js";
 import { editChecklist, newChecklist, setRemark, toggleDone } from "../../plugin/src/lists.js";
 import { FakeEl, installGlobals, settingsOf } from "../support/fake-ui.js";
 
 const t = messages.plugin.lists;
+const dayFromToday = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 const from = "2020-08-01";
 const list = newChecklist({ id: "lview0001", name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Geld", amountCents: 1500 }] });
 
@@ -77,6 +82,39 @@ describe("plugin: the tab Listen", () => {
     expect(settingDescriptions(all).some((d) => d.startsWith(t.rowClass("BY25")))).toBe(true);
   });
 
+  it("puts archived lists in their own card below the lists, only when there are some", () => {
+    const none = new FakeEl("div");
+    renderListsSection(fakeView().view, none as never);
+    expect(none.all().map((e) => e.textContent)).not.toContain(t.archiveCard);
+    const root = new FakeEl("div");
+    renderListsSection(fakeView([toggleDone(list, "AB123", "c1"), { ...list, id: "lview0003", name: "Alt", isArchived: true }]).view, root as never);
+    const texts = root.all().map((e) => e.textContent);
+    expect(texts).toContain(t.archiveCard);
+    expect(texts.indexOf(t.archiveCard)).toBeGreaterThan(texts.indexOf(t.group));
+    expect(settingNames(root)).toContain("Alt");
+  });
+
+  it("shows when a list is due and marks an overdue one with a sign and words", () => {
+    const later = { ...list, id: "lview0004", name: "Spaeter", due: dayFromToday(5) };
+    const today = { ...list, id: "lview0005", name: "Heute", due: dayFromToday(0) };
+    const late = { ...list, id: "lview0006", name: "Zu spaet", due: dayFromToday(-3) };
+    const root = new FakeEl("div");
+    renderListsSection(fakeView([later, today, late]).view, root as never);
+    const descriptions = settingDescriptions(root).join("|");
+    expect(descriptions).toContain(t.dueToday);
+    expect(descriptions).toContain(t.dueIn(""));
+    expect(textOf(root)).toContain(t.overdueSince(3));
+    expect(settingNames(root).filter((n) => ["Spaeter", "Heute", "Zu spaet"].includes(n))).toEqual(["Zu spaet", "Heute", "Spaeter"]);
+  });
+
+  it("counts overdue lists of classes in use for the warning on the tab, never finished or archived ones", () => {
+    const late = { ...list, id: "lview0007", name: "A", due: dayFromToday(-1) };
+    const done = toggleDone(toggleDone({ ...late, id: "lview0008", name: "B" }, "AB123", "c1"), "CD456", "c1");
+    const archived = { ...late, id: "lview0009", name: "C", isArchived: true };
+    const { view } = fakeView([late, done, archived]);
+    expect(overdueCount(view)).toBe(1);
+  });
+
   it("keeps the make-up group away until something is open", () => {
     const root = new FakeEl("div");
     renderListsSection(fakeView().view, root as never);
@@ -110,6 +148,20 @@ describe("plugin: the page of a list", () => {
     expect(rows[0]!.classes.has("is-done")).toBe(true);
     expect(rows[1]!.classes.has("is-done")).toBe(false);
     expect(textOf(rows[0]!)).toContain(t.page.rowDone);
+  });
+
+  it("has a circle before every name that completes the row, or clears it when all is ticked", async () => {
+    const { view, writes } = page();
+    const root = new FakeEl("div");
+    renderListsSection(view, root as never);
+    const circles = root.all().filter((e) => e.classes.has("classbinder-list-circle"));
+    expect(circles).toHaveLength(2);
+    expect(circles.map((c) => c.attrs["aria-pressed"])).toEqual(["true", "false"]);
+    circles[1]!.fire("click");
+    circles[0]!.fire("click");
+    await Promise.resolve();
+    expect(JSON.parse(writes[0]![0]!.content!).done).toEqual({ AB123: ["c1"], CD456: ["c1"] });
+    expect(JSON.parse(writes[1]![0]!.content!).done).toEqual({});
   });
 
   it("has the totals as the last row under the columns, also while only the open ones are shown", () => {

@@ -11,6 +11,8 @@ export interface TabSpec<Id extends string> {
   icon: string;
   /** Pushed to the end of the bar. */
   atEnd?: boolean;
+  /** A small warning sign on the tab, with its text for tooltip and screen readers; visible also when the labels are hidden. */
+  warning?: string;
 }
 
 /**
@@ -40,6 +42,11 @@ export function renderTabs<Id extends string>(
     });
     setIcon(button.createSpan({ cls: "classbinder-tab-icon" }), tab.icon);
     button.createSpan({ cls: "classbinder-tab-label", text: tab.label });
+    if (tab.warning !== undefined) {
+      setIcon(button.createSpan({ cls: "classbinder-tab-warning", attr: { "aria-hidden": "true" } }), "alert-triangle");
+      button.setAttr("aria-label", `${tab.label}: ${tab.warning}`);
+      button.setAttr("title", tab.warning);
+    }
     button.addEventListener("click", () => {
       if (!isActive) focusAfterDraw = button.id;
       options.onSelect(tab.id);

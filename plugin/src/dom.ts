@@ -18,9 +18,9 @@ export function isNodeOf<K extends NodeClass>(value: unknown, kind: K): value is
   return typeof constructor === "function" && Object.prototype.isPrototypeOf.call((constructor as { prototype: object }).prototype, node);
 }
 
-/** The red button of a destructive step: `setDestructive` (Obsidian 1.13 and later), else the class that the old warning style sets. */
+/** The red main button of a destructive step, the same in every dialog: solid red from 1.13 on (`setDestructive` with `setCta`; `setDestructive` alone is pale), else the class of the old warning style. */
 export function markDestructive(button: ButtonComponent): ButtonComponent {
-  if (typeof button.setDestructive === "function") button.setDestructive();
+  if (typeof button.setDestructive === "function") button.setDestructive().setCta();
   else button.buttonEl.addClass("mod-warning");
   return button;
 }

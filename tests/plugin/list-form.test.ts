@@ -5,6 +5,7 @@ import { newChecklist } from "../../plugin/src/lists.js";
 const input = (over: Partial<ListFormInput> = {}): ListFormInput => ({
   name: "  Ausflug ",
   hasRemarks: false,
+  due: "",
   columns: [{ name: "Zettel", amount: "" }, { name: "Geld", amount: "12,50" }],
   chosen: ["AB123", "CD456"],
   everybody: ["AB123", "CD456", "EF789"],
@@ -15,6 +16,12 @@ describe("plugin: the form of a list", () => {
   it("makes the edit: trimmed name, whole cents, those not chosen are left out", () => {
     const result = checkListForm(input(), null);
     expect(result).toEqual({ name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1250 }], excluded: ["EF789"] });
+  });
+
+  it("takes a due day, or none, and refuses what is not a day", () => {
+    expect(checkListForm(input({ due: "2027-01-15" }), null)).toMatchObject({ due: "2027-01-15" });
+    expect("due" in (checkListForm(input({ due: " " }), null) as object)).toBe(false);
+    expect(checkListForm(input({ due: "15.01.2027" }), null)).toHaveProperty("problem");
   });
 
   it("keeps the ids of columns that stay, and gives new ones that are free", () => {

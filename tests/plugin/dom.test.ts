@@ -40,16 +40,18 @@ describe("plugin: telling elements apart across windows", () => {
 });
 
 describe("plugin: a destructive button", () => {
-  it("uses setDestructive where the app has it", () => {
-    const button = { setDestructive: vi.fn(), buttonEl: { addClass: vi.fn() } };
-    markDestructive(button as never);
-    expect(button.setDestructive).toHaveBeenCalled();
-    expect(button.buttonEl.addClass).not.toHaveBeenCalled();
+  it("is the solid red main button where the app has setDestructive (1.13 and later)", () => {
+    const newer = { setDestructive: vi.fn(), setCta: vi.fn(), buttonEl: { addClass: vi.fn() } };
+    newer.setDestructive.mockReturnValue(newer);
+    markDestructive(newer as never);
+    expect(newer.setDestructive).toHaveBeenCalled();
+    expect(newer.setCta).toHaveBeenCalled();
+    expect(newer.buttonEl.addClass).not.toHaveBeenCalled();
   });
 
   it("falls back to the class of the warning style on older versions (1.8.7)", () => {
-    const button = { buttonEl: { addClass: vi.fn() } };
-    markDestructive(button as never);
-    expect(button.buttonEl.addClass).toHaveBeenCalledWith("mod-warning");
+    const older = { buttonEl: { addClass: vi.fn() } };
+    markDestructive(older as never);
+    expect(older.buttonEl.addClass).toHaveBeenCalledWith("mod-warning");
   });
 });

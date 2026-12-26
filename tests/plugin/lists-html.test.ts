@@ -1,3 +1,4 @@
+import { messages } from "../../src/core/index.js";
 import { describe, expect, it } from "vitest";
 import { checklistHtml, makeupHtml, type PrintPerson } from "../../plugin/src/lists-html.js";
 import { newChecklist, toggleDone, setRemark } from "../../plugin/src/lists.js";
@@ -40,6 +41,13 @@ describe("plugin: printing a list", () => {
     expect(html).toContain("1 von 3");
     expect(html.replace(/\s/g, " ")).toMatch(/15 € von 45 €/);
     expect(checklistHtml({ list: ticked, people: people(3), what: "empty", withRemarks: false, language: "de", heading: "x" })).not.toContain("<tfoot>");
+  });
+
+  it("names the due day in the head only when there is one", () => {
+    const html = checklistHtml({ list: { ...list, due: "2027-01-15" }, people: people(2), what: "empty", withRemarks: false, language: "de", heading: "x" });
+    expect(html).toContain(messages.plugin.lists.print.dueLabel);
+    expect(html).toContain("15.01.2027");
+    expect(checklistHtml({ list, people: people(2), what: "empty", withRemarks: false, language: "de", heading: "x" })).not.toContain(messages.plugin.lists.print.dueLabel);
   });
 
   it("draws strong ticks", () => {

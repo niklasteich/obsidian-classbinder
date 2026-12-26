@@ -31,16 +31,21 @@ Eine **Liste** hakt für eine Klasse ab, wer etwas erledigt hat: Zettel abgegebe
 1. Wähle im Reiter **Listen** die Klasse und klicke in der Gruppe **Listen** auf **Neue Liste**. Bei **Alle Klassen** fragt Classbinder zuerst nach der Klasse. Solange es keine Liste gibt, steht dort ein Hinweis.
 2. Gib der Liste einen **Namen**, zum Beispiel „Ausflug Berlin“.
 3. Lege die **Spalten** an: Jede Spalte ist etwas, das für jede Person abgehakt wird („Zettel abgegeben“, „Geld bezahlt“). Mit **Spalte hinzufügen** kommen weitere dazu, mit dem ✕ geht eine weg. Bei einer Geldspalte trägst du den **Betrag je Person** ein, zum Beispiel 15 oder 12,50. Ein Betrag ist freiwillig.
-4. Mit dem Schalter **Bemerkungen** bekommt jede Person ein Textfeld. Er ist zunächst aus; ausschalten blendet die Spalte nur aus, der Text bleibt gespeichert.
-5. Unter **Personen** steht die ganze Klasse. Nimm heraus, wer nicht dabei ist.
+4. Optional: **Fällig am** (siehe unten).
+5. Mit dem Schalter **Bemerkungen** bekommt jede Person ein Textfeld. Er ist zunächst aus; ausschalten blendet die Spalte nur aus, der Text bleibt gespeichert.
+6. Unter **Personen** steht die ganze Klasse. Nimm heraus, wer nicht dabei ist.
 
 Wer später in die Klasse kommt, steht automatisch auf der Liste und gilt als offen. Wer die Klasse verlässt, zählt nicht mehr als offen; steht für ihn schon etwas in der Liste, bleibt er sichtbar, als „ausgetreten“ gekennzeichnet.
 
 ### Abhaken
 
-Ein Klick auf ein Kästchen speichert sofort. Unter **Rückgängig** nimmst du den letzten Haken zurück. Die Tabelle lässt sich auch mit der Tastatur bedienen: mit Tab von Kästchen zu Kästchen, mit der Leertaste abhaken. Ist eine Zeile vollständig abgehakt, steht vor dem Namen ein Haken-Symbol und die Zeile ist abgesetzt. Mit dem Papierkorb am Zeilenende nimmst du eine Person aus der Liste (mit **Rückgängig** zurück); ihre Haken bleiben gespeichert, und über **Bearbeiten** kommt sie wieder auf die Liste. Ist **Bemerkungen** eingeschaltet, steht rechts ein Textfeld je Person.
+Ein Klick auf ein Kästchen speichert sofort. Unter **Rückgängig** nimmst du den letzten Haken zurück. Die Tabelle lässt sich auch mit der Tastatur bedienen: mit Tab von Kästchen zu Kästchen, mit der Leertaste abhaken. Vor jedem Namen steht ein Kreis. Ein Klick darauf hakt alle Spalten der Person ab; sind schon alle abgehakt, nimmt er alle Haken wieder weg (ein Schritt unter **Rückgängig**). Ist eine Zeile vollständig abgehakt, ist der Kreis grün mit Haken und die Zeile abgesetzt. Mit dem Papierkorb am Zeilenende nimmst du eine Person aus der Liste (mit **Rückgängig** zurück); ihre Haken bleiben gespeichert, und über **Bearbeiten** kommt sie wieder auf die Liste. Ist **Bemerkungen** eingeschaltet, steht rechts ein Textfeld je Person.
 
 Mit **Alle / Nur offene** oben rechts blendest du ab, wer schon fertig ist. Die letzte Zeile der Tabelle zeigt unter jeder Spalte, wie weit sie ist: „22 von 24“. Hat eine Spalte einen Betrag, steht darunter, wie viel schon da ist: „270 € von 360 €“. Die Summen gelten immer für die ganze Liste, auch bei **Nur offene**. Mit **‹ Listen** oben links oder der Escape-Taste kommst du zurück; ein Schließen-Knopf ist nicht nötig, weil jeder Haken sofort gespeichert wird.
+
+### Fälligkeit
+
+Im Dialog kannst du ein **Fälligkeitsdatum** eintragen, einen Tag ohne Uhrzeit. In der Übersicht steht dann „fällig Fr., 15.01.“ oder „heute fällig“. Ist der Tag vorbei und noch etwas offen, steht die Liste als **überfällig** da: mit Warnsymbol und dem Text „überfällig seit 3 Tagen“ (nicht nur in Farbe). Eine fertige oder archivierte Liste ist nie überfällig. Die Übersicht sortiert überfällige Listen nach oben, dann nach Fälligkeit, dann Listen ohne Datum, fertige zuletzt. Ist in einer Klasse, die noch in Gebrauch ist, mindestens eine Liste überfällig, trägt der Reiter **Listen** ein kleines Warnsymbol. Es gibt keine Benachrichtigungen und keine Pop-ups. Als „heute“ gilt das Datum deines Geräts.
 
 ### Wichtig bei Geld
 
@@ -51,7 +56,7 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 - **Bearbeiten:** Name, Spalten, Bemerkungen und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
 Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
 
-- **Archivieren:** Die Liste verschwindet aus der Gruppe in den eingeklappten Abschnitt **Archiviert (n)** und lässt sich wieder aktivieren.
+- **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „aus dem Archiv holen“ zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
 - **Als CSV exportieren:** speichert die Liste für Excel (Semikolon, UTF-8): Name, Kürzel, je Spalte ja oder nein, bei Geldspalten der gezahlte Betrag, bei eingeschalteten Bemerkungen der Text. Ist ein Name ausgeblendet, enthält die Datei nur Kürzel.
 - **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: die Liste **mit Haken** (voreingestellt, mit den Summen unter den Spalten), eine **leere** Liste zum Abhaken von Hand oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** lassen sich nur drucken, wenn sie in der Liste eingeschaltet sind, und dann nur auf Wunsch. Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.

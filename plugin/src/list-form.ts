@@ -22,6 +22,7 @@ export interface ListFormOptions {
 export class ListFormModal extends Modal {
   private name: string;
   private hasRemarks: boolean;
+  private due: string;
   private columns: FormColumn[];
   private readonly chosen: Set<string>;
   private columnsBox!: HTMLElement;
@@ -32,6 +33,7 @@ export class ListFormModal extends Modal {
     const list = options.list;
     this.name = list?.name ?? "";
     this.hasRemarks = list ? hasRemarks(list) : false;
+    this.due = list?.due ?? "";
     this.columns = list ? list.columns.map((c) => ({ id: c.id, name: c.name, amount: c.amountCents === undefined ? "" : typedAmount(c.amountCents, messages.format.decimalSeparator) })) : [{ name: "", amount: "" }];
     this.chosen = new Set(options.people.map(([id]) => id).filter((id) => !options.excluded.has(id)));
   }
@@ -45,6 +47,11 @@ export class ListFormModal extends Modal {
       input.setValue(this.name).setPlaceholder(t.namePlaceholder).onChange((v) => (this.name = v));
       input.inputEl.setAttr("aria-label", t.name);
       first = input.inputEl;
+    });
+    new Setting(contentEl).setName(t.due).setDesc(t.dueDescription).addText((input) => {
+      input.inputEl.type = "date";
+      input.setValue(this.due).onChange((v) => (this.due = v));
+      input.inputEl.setAttr("aria-label", t.due);
     });
     const columnsSetting = new Setting(contentEl).setName(t.columns).setDesc(t.columnsDescription);
     columnsSetting.settingEl.addClass("classbinder-setting-stacked");
@@ -101,7 +108,7 @@ export class ListFormModal extends Modal {
 
   private async submit(): Promise<void> {
     const everybody = this.options.people.map(([id]) => id);
-    const edit = checkListForm({ name: this.name, hasRemarks: this.hasRemarks, columns: this.columns, chosen: [...this.chosen], everybody }, this.options.list);
+    const edit = checkListForm({ name: this.name, hasRemarks: this.hasRemarks, due: this.due, columns: this.columns, chosen: [...this.chosen], everybody }, this.options.list);
     if ("problem" in edit) return void this.error.setText(edit.problem);
     const lost = this.options.list ? removedTicks(this.options.list, edit) : [];
     if (lost.length === 0) return this.save(edit);
