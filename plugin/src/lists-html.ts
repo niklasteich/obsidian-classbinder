@@ -4,7 +4,7 @@
  */
 import { messages } from "../../src/core/index.js";
 import { escapeHtml } from "./sheet-html.js";
-import { isDone, type Checklist } from "./lists.js";
+import { columnTotals, formatAmount, hasRemarks, isDone, type Checklist } from "./lists.js";
 
 const ONE_PAGE = 30;
 /** Room for the rows on the first page, in mm: 273 mm of content minus heading, fields, table head and footer. */
@@ -46,10 +46,13 @@ thead { display: table-header-group; }
 th { font-weight: 600; text-align: left; font-size: 8pt; padding: 1mm 1.5mm; border-bottom: 0.75pt solid #111; vertical-align: bottom; }
 td { padding: 0 1.5mm; border-bottom: 0.4pt solid #bbb; vertical-align: middle; overflow-wrap: anywhere; }
 th.nr, td.nr { width: 8mm; text-align: right; color: #666; }
-th.tick, td.tick { width: 20mm; text-align: center; }
+th.tick, td.tick { width: 27mm; text-align: center; }
 td.remark { font-size: 8.5pt; }
-.box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #444; vertical-align: middle; font-size: 3.4mm; line-height: 3.4mm; text-align: center; }
+.box { display: inline-block; width: 4.2mm; height: 4.2mm; border: 1.1pt solid #111; vertical-align: middle; font-size: 4.6mm; line-height: 3.9mm; text-align: center; font-weight: 900; color: #000; -webkit-text-stroke: 0.6pt #000; }
 .box.on::after { content: "\\2713"; }
+tfoot td { border-top: 0.75pt solid #111; border-bottom: none; font-weight: 600; text-align: center; padding-top: 1.5mm; padding-bottom: 1.5mm; }
+tfoot td.name { text-align: left; }
+tfoot .sum { font-weight: 400; font-size: 8.5pt; }
 tr { break-inside: avoid; }
 .foot { padding-top: 3mm; font-size: 7.5pt; color: #666; }
 .note { padding-top: 6mm; color: #555; }
@@ -69,7 +72,7 @@ export function checklistHtml(input: ChecklistPrint): string {
   const e = escapeHtml;
   const shown = printedPeople(list, input.people, what);
   const showTicks = what === "filled";
-  const remarks = input.withRemarks && showTicks;
+  const remarks = input.withRemarks && showTicks && hasRemarks(list);
   const height = rowMm(shown.length);
   const head = `<th class="nr"></th><th>${e(t.page.nameHeader)}</th>${list.columns.map((c) => `<th class="tick">${e(c.name)}</th>`).join("")}${remarks ? `<th>${e(t.page.remarkHeader)}</th>` : ""}`;
   const rows = shown
@@ -79,8 +82,13 @@ export function checklistHtml(input: ChecklistPrint): string {
       return `<tr class="row" style="height:${height}mm"><td class="nr">${i + 1}</td><td class="name">${e(label)}</td>${cells}${remarks ? `<td class="remark">${e(list.remarks[p.studentId] ?? "")}</td>` : ""}</tr>`;
     })
     .join("");
-  const body = shown.length === 0 ? `<p class="note">${e(t.print.empty)}</p>` : `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
-  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}${field(t.print.yearLabel, list.year.replace("-", "/"))}</div>`;
+  const money = (cents: number) => formatAmount(cents, messages.format.locale);
+  const sums = columnTotals(list, input.people.map((p) => ({ studentId: p.studentId, isCurrent: p.isCurrent })));
+  const foot = showTicks && shown.length > 0
+    ? `<tfoot><tr><td class="nr"></td><td class="name">${e(t.print.total)}</td>${sums.map((c) => `<td class="tick">${e(t.page.count(c.done, c.total))}${c.cents ? `<div class="sum">${e(t.page.count(money(c.cents.done), money(c.cents.total)))}</div>` : ""}</td>`).join("")}${remarks ? "<td></td>" : ""}</tr></tfoot>`
+    : "";
+  const body = shown.length === 0 ? `<p class="note">${e(t.print.empty)}</p>` : `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody>${foot}</table>`;
+  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}</div>`;
   return document(input.heading, input.language, `<h1>${e(input.heading)}</h1>${fields}${body}`);
 }
 
@@ -108,5 +116,5 @@ export function makeupHtml(input: MakeupPrint): string {
     .join("");
   const h = input.heads;
   const body = input.rows.length === 0 ? `<p class="note">${e(t.print.empty)}</p>` : `<table><thead><tr><th class="nr"></th><th>${e(h.who)}</th><th>${e(h.where)}</th><th>${e(h.what)}</th><th>${e(h.date)}</th></tr></thead><tbody>${rows}</tbody></table>`;
-  return document(input.heading, input.language, `<h1>${e(input.heading)}</h1><div class="fields">${field(t.makeup.scopeLabel, input.scope)}</div>${body}`);
+  return document(input.heading, input.language, `<h1>${e(input.heading)}</h1><div class="fields">${field(t.print.classLabel, input.scope)}</div>${body}`);
 }

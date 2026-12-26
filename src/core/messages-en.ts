@@ -606,7 +606,7 @@ export const en: Messages = {
         filterAll: "All",
         filterOpen: "Open only",
         total: "Done",
-        count: (done: number, total: number) => `${done} of ${total}`,
+        count: (done: number | string, total: number | string) => `${done} of ${total}`,
         rowDone: "completely ticked",
         edit: "Edit",
         archive: "Archive",

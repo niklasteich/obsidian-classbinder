@@ -4,6 +4,7 @@ import { newChecklist } from "../../plugin/src/lists.js";
 
 const input = (over: Partial<ListFormInput> = {}): ListFormInput => ({
   name: "  Ausflug ",
+  hasRemarks: false,
   columns: [{ name: "Zettel", amount: "" }, { name: "Geld", amount: "12,50" }],
   chosen: ["AB123", "CD456"],
   everybody: ["AB123", "CD456", "EF789"],
@@ -13,7 +14,7 @@ const input = (over: Partial<ListFormInput> = {}): ListFormInput => ({
 describe("plugin: the form of a list", () => {
   it("makes the edit: trimmed name, whole cents, those not chosen are left out", () => {
     const result = checkListForm(input(), null);
-    expect(result).toEqual({ name: "Ausflug", columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1250 }], excluded: ["EF789"] });
+    expect(result).toEqual({ name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1250 }], excluded: ["EF789"] });
   });
 
   it("keeps the ids of columns that stay, and gives new ones that are free", () => {

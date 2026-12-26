@@ -12,6 +12,7 @@ export interface FormColumn {
 
 export interface ListFormInput {
   name: string;
+  hasRemarks: boolean;
   columns: FormColumn[];
   /** The people ticked in the form, and everybody the form shows. */
   chosen: string[];
@@ -37,5 +38,5 @@ export function checkListForm(input: ListFormInput, old: Checklist | null): Chec
   const shown = new Set(input.everybody);
   const chosen = new Set(input.chosen);
   const kept = (old?.excluded ?? []).filter((id) => !shown.has(id));
-  return { name, columns, excluded: [...input.everybody.filter((id) => !chosen.has(id)), ...kept] };
+  return { name, hasRemarks: input.hasRemarks, columns, excluded: [...input.everybody.filter((id) => !chosen.has(id)), ...kept] };
 }

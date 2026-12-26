@@ -622,7 +622,7 @@ const de = {
         filterAll: "Alle",
         filterOpen: "Nur offene",
         total: "Erledigt",
-        count: (done: number, total: number) => `${done} von ${total}`,
+        count: (done: number | string, total: number | string) => `${done} von ${total}`,
         rowDone: "vollständig abgehakt",
         edit: "Bearbeiten",
         archive: "Archivieren",

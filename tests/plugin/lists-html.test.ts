@@ -32,13 +32,30 @@ describe("plugin: printing a list", () => {
     expect(open).not.toContain("Person 1<");
   });
 
-  it("prints remarks only when asked, and escapes them", () => {
-    const withRemark = setRemark(list, "AB100", "<b>später</b>");
+  it("has a total row under the columns for 'filled', with the money, and not for the others", () => {
+    const ticked = toggleDone(list, "AB100", "c2");
+    const html = checklistHtml({ list: ticked, people: people(3), what: "filled", withRemarks: false, language: "de", heading: "x" });
+    expect(html).toContain("<tfoot>");
+    expect(html).toContain("0 von 3");
+    expect(html).toContain("1 von 3");
+    expect(html.replace(/\s/g, " ")).toMatch(/15 € von 45 €/);
+    expect(checklistHtml({ list: ticked, people: people(3), what: "empty", withRemarks: false, language: "de", heading: "x" })).not.toContain("<tfoot>");
+  });
+
+  it("draws strong ticks", () => {
+    const html = checklistHtml({ list, people: people(2), what: "filled", withRemarks: false, language: "de", heading: "x" });
+    expect(html).toMatch(/\.box \{[^}]*border: 1\.1pt/);
+    expect(html).toMatch(/-webkit-text-stroke: 0\.6pt/);
+  });
+
+  it("prints remarks only when asked and switched on in the list, and escapes them", () => {
+    const withRemark = { ...setRemark(list, "AB100", "<b>später</b>"), hasRemarks: true };
     const off = checklistHtml({ list: withRemark, people: people(2), what: "filled", withRemarks: false, language: "de", heading: "x" });
     expect(off).not.toContain("später");
     const on = checklistHtml({ list: withRemark, people: people(2), what: "filled", withRemarks: true, language: "de", heading: "x" });
     expect(on).toContain("&lt;b&gt;später&lt;/b&gt;");
     expect(checklistHtml({ list: withRemark, people: people(2), what: "empty", withRemarks: true, language: "de", heading: "x" })).not.toContain("später");
+    expect(checklistHtml({ list: { ...withRemark, hasRemarks: false }, people: people(2), what: "filled", withRemarks: true, language: "de", heading: "x" })).not.toContain("später");
   });
 
   it("is black and white and loads nothing from outside", () => {

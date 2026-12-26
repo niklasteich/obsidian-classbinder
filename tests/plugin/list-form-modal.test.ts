@@ -43,7 +43,7 @@ describe("plugin: the dialog of a list", () => {
     create.listeners.get("click")![0]!({});
     await Promise.resolve();
     await Promise.resolve();
-    expect(edits).toEqual([{ name: "Ausflug", columns: [{ id: "c1", name: "Geld", amountCents: 1250 }], excluded: ["EF789"] }]);
+    expect(edits).toEqual([{ name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Geld", amountCents: 1250 }], excluded: ["EF789"] }]);
   });
 
   it("says what is missing and does not save", async () => {

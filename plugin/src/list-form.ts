@@ -3,7 +3,7 @@ import { Modal, Setting, setIcon, type App } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { checkListForm, type FormColumn } from "./list-form-check.js";
 import { ConfirmModal } from "./form-modal.js";
-import { COLUMNS_MAX, removedTicks, typedAmount, type Checklist, type ChecklistEdit } from "./lists.js";
+import { COLUMNS_MAX, hasRemarks, removedTicks, typedAmount, type Checklist, type ChecklistEdit } from "./lists.js";
 
 const text = messages.plugin;
 const t = messages.plugin.lists.form;
@@ -21,6 +21,7 @@ export interface ListFormOptions {
 
 export class ListFormModal extends Modal {
   private name: string;
+  private hasRemarks: boolean;
   private columns: FormColumn[];
   private readonly chosen: Set<string>;
   private columnsBox!: HTMLElement;
@@ -30,6 +31,7 @@ export class ListFormModal extends Modal {
     super(app);
     const list = options.list;
     this.name = list?.name ?? "";
+    this.hasRemarks = list ? hasRemarks(list) : false;
     this.columns = list ? list.columns.map((c) => ({ id: c.id, name: c.name, amount: c.amountCents === undefined ? "" : typedAmount(c.amountCents, messages.format.decimalSeparator) })) : [{ name: "", amount: "" }];
     this.chosen = new Set(options.people.map(([id]) => id).filter((id) => !options.excluded.has(id)));
   }
@@ -48,6 +50,7 @@ export class ListFormModal extends Modal {
     columnsSetting.settingEl.addClass("classbinder-setting-stacked");
     this.columnsBox = columnsSetting.controlEl.createDiv({ cls: "classbinder-list-columns" });
     this.drawColumns();
+    new Setting(contentEl).setName(t.remarks).setDesc(t.remarksDescription).addToggle((toggle) => toggle.setValue(this.hasRemarks).onChange((on) => (this.hasRemarks = on)));
     this.drawPeople();
     this.error = contentEl.createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     new Setting(contentEl)
@@ -98,7 +101,7 @@ export class ListFormModal extends Modal {
 
   private async submit(): Promise<void> {
     const everybody = this.options.people.map(([id]) => id);
-    const edit = checkListForm({ name: this.name, columns: this.columns, chosen: [...this.chosen], everybody }, this.options.list);
+    const edit = checkListForm({ name: this.name, hasRemarks: this.hasRemarks, columns: this.columns, chosen: [...this.chosen], everybody }, this.options.list);
     if ("problem" in edit) return void this.error.setText(edit.problem);
     const lost = this.options.list ? removedTicks(this.options.list, edit) : [];
     if (lost.length === 0) return this.save(edit);
