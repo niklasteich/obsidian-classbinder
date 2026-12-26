@@ -34,6 +34,9 @@ export interface PluginSettings {
   sheetSignature: boolean;
   /** Language of the grade sheet; at first start the interface language. Grade words stay German. */
   sheetLanguage: Language;
+  /** The export of a list as CSV remembers who goes in (both name and code, or one) and which rows; the columns are chosen anew each time. */
+  csvPersons: "both" | "name" | "code";
+  csvRows: "all" | "open" | "done";
 }
 
 /** Version 1.0.0 kept the data directly in Classbinder and the PDFs in Benotungen; such a setup stays as it is. */
@@ -67,6 +70,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   sheetFooter: "",
   sheetSignature: true,
   sheetLanguage: "de",
+  csvPersons: "both",
+  csvRows: "all",
 };
 
 /** Stored settings with defaults for keys added later; the template setting of earlier versions is taken over. */

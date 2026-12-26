@@ -1,12 +1,11 @@
 /** The tab "Listen": tick lists per class, and the page of one list. */
 import { Notice } from "obsidian";
-import { languageInUse, messages } from "../../src/core/index.js";
-import { systemDialog } from "./admin-keys.js";
+import { messages } from "../../src/core/index.js";
 import { actionButton, backBar, group, groupNote, navRow, pageHead } from "./admin-rows.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
 import { ListFormModal } from "./list-form.js";
 import { checklistSchema, columnTotals, dueState, editChecklist, sortForOverview, excludePerson, formatAmount, setRowDone, hasRemarks, isDone, newChecklist, newListId, progressOf, setRemark, toggleDone, type Checklist, type ChecklistEdit, type Participant } from "./lists.js";
-import { listCsv } from "./lists-csv.js";
+import { openCsvExport } from "./lists-csv-dialog.js";
 import { byPerson, currentIds, labelOf, peopleOf } from "./lists-people.js";
 import { openListPrint } from "./lists-print.js";
 import { listChange } from "./lists-store.js";
@@ -195,15 +194,6 @@ function deleteList(view: GradesView, list: Checklist): void {
 const printPeople = (view: GradesView, list: Checklist) => peopleOf(view, list).map((p) => ({ studentId: p.studentId, label: labelOf(view, p.studentId), isCurrent: p.isCurrent }));
 const namesShown = (view: GradesView) => view.plugin.settings.showNames && view.names.size > 0;
 
-async function exportCsv(view: GradesView, list: Checklist): Promise<void> {
-  const dialog = systemDialog();
-  if (!dialog) return void new Notice(t.page.csvDesktopOnly);
-  const path = dialog.showSaveDialogSync({ title: t.csv.dialogTitle(list.name), defaultPath: t.csv.fileName(list.name.replace(/[\\/:*?"<>|]/g, "-")), filters: [{ name: "CSV", extensions: ["csv"] }] });
-  if (!path) return;
-  await view.plugin.files.write(path, listCsv({ list, people: printPeople(view, list), showNames: namesShown(view), language: languageInUse() }));
-  new Notice(t.page.csvDone(path));
-}
-
 /** The page of one list: a table to tick, with the totals as its last row. */
 function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   const list = view.lists.find((l) => l.id === id);
@@ -220,7 +210,7 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   actionButton(actions, { label: t.page.edit, icon: "pencil", isPrimary: false, onClick: () => editList(view, list) });
   const icon = (label: string, name: string, onClick: () => void) => button(view, actions, { label, icon: name, square: true, tooltip: label, onClick });
   icon(t.page.print, "printer", () => openListPrint(view, list, printPeople(view, list), namesShown(view)));
-  icon(t.page.exportCsv, "download", () => void exportCsv(view, list));
+  icon(t.page.exportCsv, "download", () => openCsvExport(view, list, printPeople(view, list), namesShown(view)));
   icon(list.isArchived ? t.page.unarchive : t.page.archive, list.isArchived ? "archive-restore" : "archive", () => archiveList(view, list));
   icon(t.page.delete, "trash-2", () => deleteList(view, list));
   const people = peopleOf(view, list);

@@ -1,13 +1,24 @@
 /** A list as CSV for a spreadsheet: semicolons, UTF-8 with a byte order mark (Excel), fields that look like formulas defused. */
 import { messages } from "../../src/core/index.js";
-import { hasRemarks, type Checklist } from "./lists.js";
+import { type Checklist } from "./lists.js";
 import type { PrintPerson } from "./lists-html.js";
+
+export type CsvPersons = "both" | "name" | "code";
+export type CsvRows = "all" | "open" | "done";
+
+/** The choice for the remark among the column ids; no column id has this form. */
+export const REMARK = "@remark";
 
 export interface CsvInput {
   list: Checklist;
+  /** Each with the name to write where names are available, else the code as label. */
   people: readonly PrintPerson[];
-  /** Without names only the codes are written. */
-  showNames: boolean;
+  /** Whether the labels are names; without names only the codes can be written. */
+  hasNames: boolean;
+  persons: CsvPersons;
+  /** The ids of the columns to write, and REMARK for the remark. */
+  columns: readonly string[];
+  rows: CsvRows;
   language: string;
 }
 
@@ -19,22 +30,35 @@ function field(value: string): string {
   return /[";\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
+/** Without names there is no name column, whatever was asked for. */
+const personsOf = (input: Pick<CsvInput, "hasNames" | "persons">): CsvPersons => (input.hasNames ? input.persons : "code");
+
+/** Open: at least one of the chosen columns without a tick; done: all of them ticked (with no column chosen, everybody is done). */
+export function csvPeople(input: Pick<CsvInput, "list" | "people" | "columns" | "rows">): readonly PrintPerson[] {
+  const chosen = input.list.columns.filter((c) => input.columns.includes(c.id));
+  const done = (p: PrintPerson) => chosen.every((c) => input.list.done[p.studentId]?.includes(c.id));
+  return input.rows === "all" ? input.people : input.people.filter((p) => done(p) === (input.rows === "done"));
+}
+
 export function listCsv(input: CsvInput): string {
   const t = messages.plugin.lists.csv;
   const { list } = input;
-  const remarks = hasRemarks(list);
-  const priced = list.columns.filter((c) => c.amountCents !== undefined);
+  const persons = personsOf(input);
+  const chosen = list.columns.filter((c) => input.columns.includes(c.id));
+  const remarks = input.columns.includes(REMARK);
+  const priced = chosen.filter((c) => c.amountCents !== undefined);
   const euros = (cents: number) => (cents / 100).toFixed(2).replace(".", input.language === "de" ? "," : ".");
-  const head = [...(input.showNames ? [t.name] : []), t.code, ...list.columns.map((c) => c.name), ...priced.map((c) => t.amount(c.name)), ...(remarks ? [t.remark] : [])];
-  const rows = input.people.map((p) => {
+  const head = [...(persons !== "code" ? [t.name] : []), ...(persons !== "name" ? [t.code] : []), ...chosen.map((c) => c.name), ...priced.map((c) => t.amount(c.name)), ...(remarks ? [t.remark] : [])];
+  const rows = csvPeople(input).map((p) => {
     const ticked = (id: string) => list.done[p.studentId]?.includes(id) ?? false;
     return [
-      ...(input.showNames ? [p.label] : []),
-      p.studentId,
-      ...list.columns.map((c) => (ticked(c.id) ? t.yes : t.no)),
+      ...(persons !== "code" ? [p.label] : []),
+      ...(persons !== "name" ? [p.studentId] : []),
+      ...chosen.map((c) => (ticked(c.id) ? t.yes : t.no)),
       ...priced.map((c) => (ticked(c.id) ? euros(c.amountCents!) : "")),
       ...(remarks ? [list.remarks[p.studentId] ?? ""] : []),
     ];
   });
   return `\uFEFF${[head, ...rows].map((r) => r.map(field).join(";")).join("\r\n")}\r\n`;
 }
+
