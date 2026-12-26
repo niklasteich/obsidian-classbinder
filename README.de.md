@@ -85,6 +85,8 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - **Nachschreibliste:** im Druckdialog der Noten („Nachschreibliste“): entsteht aus den Eingaben, ohne Pflege: wer bei einer schriftlichen Leistung oder Teilleistung entschuldigt war und noch kein Ergebnis hat, für die Klasse (alle Fächer) oder für alle Klassen. Wer nicht aufs Blatt soll, wählst du ab; die Auswahl wird nicht gespeichert.
 - **Ergebnisse aus einer CSV-Datei:** „Aus CSV füllen“ in der Eingabe einer Leistung füllt die Tabelle aus einer CSV-Datei mit Kürzel oder Name und Wert (das Kürzel ist der eindeutige Weg). Unklare Zeilen werden aufgeführt und von dir entschieden, Vorhandenes wird nie stillschweigend überschrieben, und gespeichert wird erst mit „Ergebnisse speichern“.
 
+![Abhakliste einer Klasse: eine Zeile je Person, Spalten zum Abhaken, überfälliges Fälligkeitsdatum, Schaltflächen zum Bearbeiten, Drucken, Exportieren, Archivieren und Löschen](docs/assets/lists.png)
+
 **Planung**
 - Geplante Zahl der Leistungen je Bereich, je Fach selbst festgelegt (eine Zahl oder ein Bereich wie 2–3); bleibt sie leer, zeigt die Tabelle die gehaltene Zahl ohne „von“.
 - Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.

@@ -85,6 +85,8 @@ The user interface is German or English, following Obsidian's language. Code, id
 - **Make-up list:** in the print dialog of the grades (*Make-up list*): worked out from the entries, with no upkeep: who was excused from a written or partial assessment and has no result yet, for the class (all subjects) or for all classes. You untick people who should not be on the sheet; the choice is not saved.
 - **Results from a file:** *Fill from CSV* in the entry of an assessment fills the table from a CSV file with code or name and value (the code is the unambiguous choice). Unclear lines are listed and decided by you, existing entries are never overwritten silently, and nothing is saved until you press *Save results*.
 
+![Tick list of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export, archive and delete](docs/assets/en/lists.png)
+
 **Planning**
 - Planned number of assessments per category, set per subject (single number or range such as 2–3); left empty, the table shows the number held without "of".
 - Planned but not yet written assessments appear as open columns that can be filled directly.

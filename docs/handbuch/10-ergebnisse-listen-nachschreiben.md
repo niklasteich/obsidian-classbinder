@@ -26,6 +26,8 @@ Wichtig zu wissen:
 
 Eine **Liste** hakt für eine Klasse ab, wer etwas erledigt hat: Zettel abgegeben, Geld für den Ausflug bezahlt, Buch mitgebracht. Du findest sie im Reiter **Listen** (Noten · Notizen · Listen · Verwaltung). Oben wählst du eine **Klasse** oder **Alle Klassen**. Eine Liste hängt nur an ihrer Klasse, nicht an einem Halbjahr oder Schuljahr; ein Datum schreibst du am besten in den Namen.
 
+![Reiter „Listen“: vier Listen, eine davon überfällig, darunter das Archiv; jede Zeile hat Symbole zum Kopieren, Exportieren und Löschen](bilder/lists-overview.png)
+
 ### Eine Liste anlegen
 
 1. Wähle im Reiter **Listen** die Klasse und klicke in der Gruppe **Listen** auf **Neue Liste**. Bei **Alle Klassen** fragt Classbinder zuerst nach der Klasse. Solange es keine Liste gibt, steht dort ein Hinweis.
@@ -35,9 +37,13 @@ Eine **Liste** hakt für eine Klasse ab, wer etwas erledigt hat: Zettel abgegebe
 5. Mit dem Schalter **Bemerkungen** bekommt jede Person ein Textfeld. Er ist zunächst aus; ausschalten blendet die Spalte nur aus, der Text bleibt gespeichert.
 6. Unter **Personen** steht die ganze Klasse. Nimm heraus, wer nicht dabei ist.
 
+![Dialog „Neue Liste“ mit Name, Fälligkeit, Spalten, Bemerkungen und den Personen zum Anhaken](bilder/list-form.png)
+
 Wer später in die Klasse kommt, steht automatisch auf der Liste und gilt als offen. Wer die Klasse verlässt, zählt nicht mehr als offen; steht für ihn schon etwas in der Liste, bleibt er sichtbar, als „ausgetreten“ gekennzeichnet.
 
 ### Abhaken
+
+![Eine geöffnete Liste mit Kreisen vor den Namen, zwei Spalten zum Abhaken und den Symbolen in der Kopfleiste](bilder/list-page.png)
 
 Ein Klick auf ein Kästchen speichert sofort. Unter **Rückgängig** nimmst du den letzten Haken zurück. Die Tabelle lässt sich auch mit der Tastatur bedienen: mit Tab von Kästchen zu Kästchen, mit der Leertaste abhaken. Vor jedem Namen steht ein Kreis. Ein Klick darauf hakt alle Spalten der Person ab; sind schon alle abgehakt, nimmt er alle Haken wieder weg (ein Schritt unter **Rückgängig**). Ist eine Zeile vollständig abgehakt, ist der Kreis grün mit Haken und die Zeile abgesetzt. Mit dem Papierkorb am Zeilenende nimmst du eine Person aus der Liste (mit **Rückgängig** zurück); ihre Haken bleiben gespeichert, und über **Bearbeiten** kommt sie wieder auf die Liste. Ist **Bemerkungen** eingeschaltet, steht rechts ein Textfeld je Person.
 
@@ -57,6 +63,9 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
 
 - **Kopieren:** Das Symbol mit den zwei Blättern („Kopieren (ohne Einträge)“) steht in der Zeile der Übersicht (vor Exportieren und Papierkorb, wie bei den Notenschlüsseln); in der geöffneten Liste gibt es sie nicht. Es öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
+
+  ![Dialog „Liste kopieren“ mit Name, Klasse, Fälligkeit und den Spalten der Vorlage](bilder/list-copy.png)
+
 - **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „Wieder aktivieren“ zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
 - **Als CSV exportieren:** das Symbol mit dem Pfeil nach unten, in der Zeile der Übersicht und oben in der geöffneten Liste, öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:
@@ -64,13 +73,21 @@ Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberf
   - **Spalten:** je Spalte der Liste ein Haken (alle sind angehakt), dazu **Bemerkung**, wenn die Liste Bemerkungen hat. In der Datei steht je Spalte „ja“ oder „nein“; hat eine Spalte einen Betrag, kommt der gezahlte Betrag als eigene Zahlenspalte dazu. Ohne Spalten bleibt eine reine Namensliste.
   - **Zeilen:** **Alle**, **Nur offene** oder **Nur erledigte**. Offen ist, wer noch in der Klasse ist und bei mindestens einer der **gewählten** Spalten keinen Haken hat (wer die Klasse verlassen hat, gilt nie als offen, wie in der Liste selbst).
   Der Dateiname wird mit dem heutigen Datum vorgeschlagen („Ausflug Berlin 2026-12-26.csv“), damit eine ältere Datei nicht versehentlich überschrieben wird. Eine Zeile im Dialog sagt, wie viel in der Datei steht („18 Personen, 4 Spalten“). Gäbe es keine Zeile, ist **Exportieren** ausgeblendet. Personen und Zeilen merkt sich Classbinder für das nächste Mal, die Spalten nicht. Felder, die wie eine Formel beginnen (`=`, `+`, `-`, `@`), werden mit einem Apostroph geschützt.
+
+  ![Dialog „Als CSV exportieren“ mit Personen, Spalten, Zeilen und der Zusammenfassung](bilder/list-csv.png)
+
 - **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: die Liste **mit Haken** (voreingestellt, mit den Summen unter den Spalten), eine **leere** Liste zum Abhaken von Hand oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** lassen sich nur drucken, wenn sie in der Liste eingeschaltet sind, und dann nur auf Wunsch. Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.
+
+  ![Gedruckte Liste „Mit Haken“ mit den Summen unter den Spalten](bilder/list-print.png)
+
 
 Die Listen enthalten **nur Kürzel, nie Namen**; ein Bemerkungstext steht so in der Datei, wie du ihn schreibst, schreibe dort also keine Namen hinein. Sie liegen im Ordner `lists` der Datenablage, werden mit gesichert und mit dem Backup zurückgeholt. Ist ein Name ausgeblendet, siehst du auch in der Liste nur das Kürzel.
 
 ## Nachschreiben
 
 Die Nachschreibliste gehört zu den Noten: Du findest sie im Druckdialog der Notenansicht (**Drucken / PDF**) unter **Nachschreibliste**. Du pflegst nichts: Die Liste entsteht aus deinen Eingaben. Aufgeführt ist, wer bei einer **schriftlichen Leistung oder Teilleistung** als **entschuldigt** eingetragen ist und dafür noch kein Ergebnis hat, in Halbjahren, die nicht abgeschlossen sind, und nur solange die Person noch in der Klasse ist. Die Mitarbeit zählt nicht.
+
+![Druckdialog der Notenansicht mit Nachschreibliste: zwei Personen mit Haken, die Klasse ist gewählt](bilder/makeup-print.png)
 
 - **Für:** die Klasse des geöffneten Fachs (mit allen ihren Fächern, Standard) oder **Alle Klassen**.
 - **Wer auf das Blatt kommt:** Im Dialog steht jede offene Person in einer Zeile mit Name, Klasse, Fach, Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und Datum, alle angehakt. Wer nicht auf diesen Ausdruck soll, wählst du ab. Die Auswahl wird **nicht** gespeichert; beim nächsten Öffnen sind wieder alle angehakt.
