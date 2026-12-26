@@ -2,6 +2,13 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## Unreleased
+
+- New: **results from a file**. In the entry of an assessment *Results from file* reads a CSV file (semicolon, comma or tab; the character set is detected) and fills the table. The person is matched by code or by an unambiguous name; unmatched and ambiguous lines are listed and can be assigned or left out; an `E` means excused; values above the maximum are listed and not taken; existing entries are never overwritten silently (they are listed under *Differs* and taken one by one or all at once). The values count in the unit chosen for the assessment; nothing is converted. Nothing is saved until you save the table.
+- New: **tick lists** in the tab *Notes*, group *Lists*: per class and school year, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, a remark per person, a filter *Open only* and the count at the foot ("22 of 24", "€270 of €360"). A tick is saved at once and can be undone. Students who join later are on the list as open; students who leave stay visible if something was entered. Lists can be edited, archived, deleted and printed as an empty sheet to tick by hand, with ticks, or open only (A4, black and white, up to 30 on one page, remarks only on request). A list with amounts is a tally, not a till.
+- New: **make-up list** (*Make-up* in the group *Lists*): excused students without a result for a written or partial assessment in open terms, worked out from the entries. *Enter* opens the dialog of the person; *Not needed* takes a row out (undoable). It can be printed. Grades are not affected.
+- Data: lists are stored in the new folder `lists/` (codes only, no names); the schema of all other files stays 3, and version 1.5 reads a store that has the folder. Lists are part of the backup and its restoring.
+
 ## 1.5.0 – 2026-12-26
 
 - Changed: an own grade for an area can be set for **participation** only; the final grade stays adjustable in the side panel. An own grade set earlier for another area keeps counting, is marked with a pencil and can only be removed. In the percent way the field shows the calculated grade with its percent, e.g. 2,3 (81 %).

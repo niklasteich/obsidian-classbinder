@@ -10,6 +10,8 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
   courses.json             alle Kurse mit Notenschlüssel
   student-ids.json         Register aller je vergebenen Kürzel (ohne Namen)
   grade-keys/              optional: eigene Notenschlüssel; sonst die mitgelieferten Beispielschlüssel
+  lists/<id>.json          Abhaklisten (seit 1.6): eine Datei je Liste, nur Kürzel, nie Namen
+  lists/makeup.json        Nachschreiben: welche Zeilen „entfallen“ sind (Schlüssel aus Kurs, Kürzel, Bereich, Datum)
   notes/<Kürzel>.json      alte Gesprächsnotizen aus Version 1.2 und früher (werden einmal in die Markdown-Notizen übernommen; die Dateien bleiben)
   classes/
     AX23/
@@ -32,6 +34,7 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
 - **Zugehörigkeit = Kursliste:** Jedes Kürzel der geltenden Liste bekommt eine Zeile, auch vor der ersten Note.
 - **Profile und Schlüssel als Daten:** Gewichtungen, Rundung und Vorhalbjahr stehen in `settings.json` (Grundeinstellung, Kurs- und Schüler-Patches), der Notenschlüssel je Kurs in `courses.json` (neue Fächer übernehmen den der Klasse aus `class.json`), eigene Schlüssel in `grade-keys/`.
 - **Umstellung auf 1.5:** Eine Ablage aus 1.4 wird beim ersten Öffnen umgestellt, nach einer vollständigen Sicherung in `.backups/vor-1-5` (Näheres in `docs/schema.md`).
+- **Listen (seit 1.6):** Der Ordner `lists/` ist neu; Schema 3 der übrigen Dateien bleibt unverändert, und Version 1.5 liest eine Ablage mit diesem Ordner weiter (er wird dort ignoriert; ein Test prüft das). Die Listen werden mit der täglichen Sicherung kopiert und beim Zurückholen wiederhergestellt; geschrieben werden sie mit demselben Überschreibschutz wie die Noten.
 - Formate der Dateien: `docs/schema.md`.
 
 ## Kommandozeile

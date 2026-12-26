@@ -59,4 +59,4 @@ Melde beides gern als [Issue auf GitHub](https://github.com/niklasteich/obsidian
 
 ---
 
-[← 8 Halbjahr abschließen](08-halbjahr-vornoten-sicherungen.md) · [Startseite](README.md)
+[← 8 Halbjahr abschließen](08-halbjahr-vornoten-sicherungen.md) · [Startseite](README.md) · [Weiter: 10 Ergebnisse, Listen, Nachschreiben →](10-ergebnisse-listen-nachschreiben.md)

@@ -24,6 +24,8 @@ Jetzt steht die ganze Klasse untereinander. Tippe die Punkte ein; mit Enter spri
 - **Entschuldigt:** auf **Entschuldigt** klicken oder im Feld E drücken.
 - Zum Schluss **Ergebnisse speichern**. Die Meldung unten nennt, wie viele Ergebnisse gespeichert sind, und bietet **Rückgängig** an.
 
+Liegen die Ergebnisse schon als Tabelle vor, übernimmst du sie mit **Ergebnisse aus Datei** ([Kapitel 10](10-ergebnisse-listen-nachschreiben.md)). Wer entschuldigt war und noch nachschreiben muss, steht im Reiter **Notizen** unter **Nachschreiben**.
+
 Fehlende Ergebnisse, etwa von einer Nachschreibarbeit, trägst du später nach: wieder **Leistung hinzufügen**, dieselbe Leistung unter **Welche** wählen und die fehlenden Felder ausfüllen.
 
 ## Ein Ergebnis später ändern

@@ -6,6 +6,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit Classbinder Noten füh
 
 - Es führt die Noten je Klasse und Fach in einer Tabelle: Klassenarbeiten, Teilleistungen und die Mitarbeit aus jeder Stunde.
 - Es rechnet die Halbjahresnote nach festen Regeln aus und zeigt zu jeder Note den Rechenweg.
+- Es übernimmt Ergebnisse aus einer Tabelle, führt Abhaklisten (Zettel, Geld) und zeigt, wer nachschreiben muss.
 - Es hilft beim Notengespräch mit einer ruhigen Ansicht für eine einzelne Schülerin oder einen einzelnen Schüler und erstellt auf Wunsch eine Benotung als PDF.
 - Es speichert alles in deinem Obsidian-Vault auf deinem Rechner. Namen stehen in einer eigenen Datei, getrennt von den Noten.
 
@@ -26,6 +27,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit Classbinder Noten füh
 7. [Notengespräch, Auswertung und Benotung als PDF](07-gespraech-auswertung-pdf.md): Gesprächsansicht, Überblick über den Kurs, PDF erstellen
 8. [Halbjahr abschließen, Vornoten, Sicherungen](08-halbjahr-vornoten-sicherungen.md): nächstes Halbjahr anlegen, Vornoten nutzen, Daten zurückholen
 9. [Häufige Fragen, Datenschutz, mehrere Geräte](09-fragen-datenschutz-geraete.md)
+10. [Ergebnisse aus einer Datei, Abhaklisten und Nachschreiben](10-ergebnisse-listen-nachschreiben.md): Ergebnisse übernehmen, abhaken, wer etwas abgegeben hat, wer nachschreiben muss
 
 Bevor du echte Noten einträgst, kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Hinweise dazu stehen in [Datenschutz](../datenschutz.md).
 
