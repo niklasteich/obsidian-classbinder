@@ -10,6 +10,7 @@ import { remarkInput } from "./view-panel.js";
 import { sortRows, type Row, type Table } from "./table-model.js";
 import { text, GRADES } from "./view-shared.js";
 import { writeStudentNote } from "./view-notes.js";
+import { inOrder } from "./view-write.js";
 
 type Lesson = { courseId: string; categoryId: string; date: string };
 
@@ -146,10 +147,9 @@ function focusLessonRow(view: GradesView, list: HTMLElement): void {
 }
 
 export async function setMark(view: GradesView, row: Row, lesson: { courseId: string; categoryId: string; date: string }, mark: Mark | null, advance: boolean): Promise<void> {
-  const entries = setLessonMark(view.data!.entries, { ...lesson, studentId: row.studentId, mark });
   if (advance) view.focusIndex = Math.min(view.focusIndex + 1, view.data!.result.students.length - 1);
   const status = mark === null ? text.lessonRemoved(row.label) : text.lessonSaved(markText(mark), row.label);
-  await view.saveEntries(entries, status);
+  await inOrder(view, () => view.saveEntries(setLessonMark(view.data!.entries, { ...lesson, studentId: row.studentId, mark }), status));
 }
 
 export function onLessonKey(view: GradesView, event: KeyboardEvent): void {

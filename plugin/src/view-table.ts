@@ -10,6 +10,7 @@ import { renderFirstStep } from "./view-start.js";
 import { sortRows, type Column, type Row, type Table } from "./table-model.js";
 import { text, SET_APART, PANEL_ID } from "./view-shared.js";
 import { withTopic } from "./topic.js";
+import { inOrder } from "./view-write.js";
 
 function renderHead(view: GradesView, el: HTMLElement, table: Table): void {
   const head = el.createEl("thead").createEl("tr");
@@ -152,10 +153,12 @@ export function previousShare(view: GradesView): string {
 }
 
 async function setRowPreviousIncluded(view: GradesView, row: Row, included: boolean): Promise<void> {
-  const next = setPreviousIncluded(view.store!.settings, view.data!.course.id, row.studentId, included);
   const p = row.previousTerm!;
   const status = included ? text.previous.included(row.label, p.withGrade, p.withoutGrade) : text.previous.excluded(row.label);
-  await view.write([{ path: `${view.store!.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" }], status);
+  await inOrder(view, () => {
+    const next = setPreviousIncluded(view.store!.settings, view.data!.course.id, row.studentId, included);
+    return view.write([{ path: `${view.store!.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" }], status);
+  });
 }
 
 /** Ticks every student whose suggestion the previous term would improve; one undo step. */

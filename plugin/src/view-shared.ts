@@ -21,5 +21,8 @@ export type Mode =
   | { kind: "lists"; listId?: string }
   | { kind: "admin" };
 
-/** One user action can change several files (entries and manual grades); undo restores all of them. Content null removes a file. */
-export type UndoStep = FileChange[];
+/**
+ * One user action can change several files (entries and manual grades); undo restores all of them. Content null removes a file.
+ * `written` is what the action left in the file: a file that holds anything else now was changed by somebody else and is not overwritten.
+ */
+export type UndoStep = (FileChange & { written: string | null })[];

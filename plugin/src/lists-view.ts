@@ -15,6 +15,7 @@ import { setIcon, setTooltip } from "obsidian";
 import { asDate, today } from "./view-helpers.js";
 import { renderStatus, button } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
+import { inOrder } from "./view-write.js";
 
 const t = messages.plugin.lists;
 const ALL = "*";
@@ -208,14 +209,17 @@ function editList(view: GradesView, list: Checklist): void {
   }).open();
 }
 
-async function save(view: GradesView, list: Checklist, status: string): Promise<void> {
-  await view.write([listChange(view.store!.root, list.id, list)], status);
+/** Changes a list as it is saved now, not as it was drawn: ticks set quickly must not undo each other. */
+async function save(view: GradesView, id: string, change: (list: Checklist) => Checklist, status: string): Promise<void> {
+  await inOrder(view, async () => {
+    const list = view.lists.find((l) => l.id === id);
+    if (list) await view.write([listChange(view.store!.root, id, change(list))], status);
+  });
 }
 
 function archiveList(view: GradesView, list: Checklist): void {
-  const { isArchived: _was, ...rest } = list;
-  const next: Checklist = list.isArchived ? rest : { ...list, isArchived: true };
-  void save(view, next, list.isArchived ? t.page.unarchived(list.name) : t.page.archived(list.name)).then(() => leaveListPage(view));
+  const next = ({ isArchived: _was, ...rest }: Checklist): Checklist => (list.isArchived ? rest : { ...rest, isArchived: true });
+  void save(view, list.id, next, list.isArchived ? t.page.unarchived(list.name) : t.page.archived(list.name)).then(() => leaveListPage(view));
 }
 
 function deleteList(view: GradesView, list: Checklist): void {
@@ -296,7 +300,7 @@ function drawRow(view: GradesView, body: HTMLElement, list: Checklist, p: Partic
   setIcon(circle, done ? "check-circle-2" : "circle");
   circle.addEventListener("click", () => {
     view.listFocus = null;
-    void save(view, setRowDone(list, p.studentId, !done), (done ? t.page.rowCleared : t.page.rowAllTicked)(who));
+    void save(view, list.id, (l) => setRowDone(l, p.studentId, !done), (done ? t.page.rowCleared : t.page.rowAllTicked)(who));
   });
   if (done) name.createSpan({ cls: "classbinder-sr-only", text: `${t.page.rowDone}: ` });
   name.createSpan({ text: who });
@@ -306,19 +310,19 @@ function drawRow(view: GradesView, body: HTMLElement, list: Checklist, p: Partic
     box.checked = list.done[p.studentId]?.includes(c.id) ?? false;
     box.addEventListener("change", () => {
       view.listFocus = `${p.studentId}|${c.id}`;
-      void save(view, toggleDone(list, p.studentId, c.id), (box.checked ? t.page.ticked : t.page.unticked)(c.name, who));
+      void save(view, list.id, (l) => toggleDone(l, p.studentId, c.id), (box.checked ? t.page.ticked : t.page.unticked)(c.name, who));
     });
   }
   if (remarks) {
     const remark = row.createEl("td").createEl("input", { type: "text", value: list.remarks[p.studentId] ?? "", attr: { "aria-label": t.page.remarkLabel(who), maxlength: "200" } });
     remark.addEventListener("change", () => {
       view.listFocus = null;
-      void save(view, setRemark(list, p.studentId, remark.value), t.page.remarkSaved(who));
+      void save(view, list.id, (l) => setRemark(l, p.studentId, remark.value), t.page.remarkSaved(who));
     });
   }
   const bin = row.createEl("td", { cls: "classbinder-list-remove" }).createEl("button", { cls: "clickable-icon", attr: { type: "button", "aria-label": t.page.removePerson(who) } });
   setIcon(bin, "trash-2");
-  bin.addEventListener("click", () => void save(view, excludePerson(list, p.studentId), t.page.personRemoved(who)));
+  bin.addEventListener("click", () => void save(view, list.id, (l) => excludePerson(l, p.studentId), t.page.personRemoved(who)));
 }
 
 /** A tick saved redraws the page; the keyboard stays on the box that was used. */

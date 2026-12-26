@@ -1,11 +1,11 @@
 import type { GradesView } from "./view.js";
 import { AssessmentModal, type AssessmentSetup, type Slot } from "./assessment-modal.js";
 import { Notice } from "obsidian";
-import { addAssessment, setOccasionTopic, occasionTemplate, setOccasionResults, PARTICIPATION, type Mark } from "./grade-book.js";
+import { addAssessment, OccasionError, removeResults, setOccasionTopic, occasionTemplate, setOccasionResults, PARTICIPATION, type Mark } from "./grade-book.js";
 import { button, renderStatus } from "./view-widgets.js";
 import { courseScale, inputScalesOf, inputUnit, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
 import { detailLabel, sortRows, type Row, type Table } from "./table-model.js";
-import { formatNumber, resolveProfile } from "../../src/core/index.js";
+import { formatNumber, resolveProfile, type Entries } from "../../src/core/index.js";
 import { shownDate, today } from "./view-helpers.js";
 import { text } from "./view-shared.js";
 import { topicOfEntry } from "./topic.js";
@@ -24,7 +24,8 @@ export function startAssessment(view: GradesView, preselected?: string, studentI
   }
   new AssessmentModal(view.app, categories, inputScalesOf(courseScale(view.store, view.data)), today(), (setup) => {
     view.mode = { kind: "assessment", setup };
-    view.results = setup.occasion === null ? new Map<string, string>() : setupResults(view, setup);
+    view.loadedResults = setup.occasion === null ? new Map<string, string>() : setupResults(view, setup);
+    view.results = new Map(view.loadedResults);
     view.status = null;
     view.render();
     const own = studentId === undefined ? null : view.contentEl.querySelector<HTMLInputElement>(`input[data-student="${studentId}"]`);
@@ -50,13 +51,13 @@ export function slots(view: GradesView): Map<string, Slot[]> {
   return slots;
 }
 
-/** Results already entered for an assessment, shown in the list to complete or change them. */
+/** Results already entered for an assessment, shown in the list to complete or change them. A value stored next to "not graded" does not count, so it is not offered; saving would make it count. */
 function setupResults(view: GradesView, setup: AssessmentSetup): Map<string, string> {
   const results = new Map<string, string>();
   for (const e of view.data!.entries.entries) {
     if (e.courseId !== view.data!.course.id || e.categoryId !== setup.categoryId || (e.date ?? e.id) !== setup.occasion) continue;
     if (e.status === "excused") results.set(e.studentId, "excused");
-    else if (e.value !== undefined) results.set(e.studentId, formatNumber(e.value));
+    else if (e.status !== "notGraded" && e.value !== undefined) results.set(e.studentId, formatNumber(e.value));
   }
   return results;
 }
@@ -162,7 +163,46 @@ export function previewOf(view: GradesView, row: Row, setup: AssessmentSetup, ra
   return { text: resultPreview(value, setup.scale, setup.max, key), isInvalid: false };
 }
 
+/** Not saved: the list comes back with what was typed; a result somebody else changed meanwhile shows its new value unless it was typed over here. */
+function returnToEntry(view: GradesView, setup: AssessmentSetup): void {
+  const now = setup.occasion === null ? new Map<string, string>() : setupResults(view, setup);
+  const isUntouched = (id: string) => view.results.get(id) === view.loadedResults.get(id);
+  for (const id of new Set([...view.loadedResults.keys(), ...now.keys()])) {
+    if (!isUntouched(id)) continue;
+    const value = now.get(id);
+    if (value === undefined) view.results.delete(id);
+    else view.results.set(id, value);
+  }
+  view.loadedResults = now;
+  view.mode = { kind: "assessment", setup };
+  view.render();
+}
+
+/** The entries with these results; a result that stood in the list and was cleared goes. */
+function withResults(view: GradesView, setup: AssessmentSetup, results: ReadonlyMap<string, Mark | number>): Entries {
+  const file = view.data!.entries;
+  const courseId = view.data!.course.id;
+  if (setup.occasion === null) {
+    return addAssessment(file, {
+      courseId,
+      categoryId: setup.categoryId,
+      kind: setup.kind || undefined,
+      addition: setup.addition || undefined,
+      date: setup.date,
+      scale: setup.scale,
+      max: setup.max,
+      results,
+    });
+  }
+  const at = { courseId, categoryId: setup.categoryId, occasion: setup.occasion };
+  const cleared = [...view.loadedResults.keys()].filter((id) => !results.has(id));
+  const changed = removeResults(setOccasionResults(file, at, results), at, cleared);
+  return setOccasionTopic(changed, at, { ...(setup.kind ? { kind: setup.kind } : {}), ...(setup.addition ? { addition: setup.addition } : {}) });
+}
+
 async function saveAssessment(view: GradesView, table: Table, setup: AssessmentSetup): Promise<void> {
+  // A second click while the first one is still saving.
+  if (view.mode.kind !== "assessment") return;
   const results = new Map<string, Mark | number>();
   for (const row of sortRows(table.rows, { column: "name", ascending: true })) {
     const raw = view.results.get(row.studentId);
@@ -185,22 +225,14 @@ async function saveAssessment(view: GradesView, table: Table, setup: AssessmentS
     new Notice(text.nothingEntered);
     return;
   }
-  if (setup.occasion !== null) {
-    const at = { courseId: view.data!.course.id, categoryId: setup.categoryId, occasion: setup.occasion };
+  const saved = text.saved(results.size);
+  try {
+    const entries = withResults(view, setup, results);
     view.mode = { kind: "table" };
-    await view.saveEntries(setOccasionTopic(setOccasionResults(view.data!.entries, at, results), at, { ...(setup.kind ? { kind: setup.kind } : {}), ...(setup.addition ? { addition: setup.addition } : {}) }), `${setup.label}: ${text.saved(results.size)}`);
-    return;
+    if (!(await view.saveEntries(entries, setup.occasion === null ? saved : `${setup.label}: ${saved}`))) returnToEntry(view, setup);
+  } catch (error) {
+    // The assessment is gone, e.g. removed on another device.
+    if (!(error instanceof OccasionError)) throw error;
+    new Notice(error.message);
   }
-  const entries = addAssessment(view.data!.entries, {
-    courseId: view.data!.course.id,
-    categoryId: setup.categoryId,
-    kind: setup.kind || undefined,
-    addition: setup.addition || undefined,
-    date: setup.date,
-    scale: setup.scale,
-    max: setup.max,
-    results,
-  });
-  view.mode = { kind: "table" };
-  await view.saveEntries(entries, text.saved(results.size));
 }

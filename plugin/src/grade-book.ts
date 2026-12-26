@@ -228,6 +228,10 @@ export function setOccasionTopic(file: Entries, at: Occasion, fields: { kind?: s
 /** Takes an assessment out with all its results (undo brings it back). */
 export const removeOccasion = (file: Entries, at: Occasion): Entries => ({ ...file, entries: file.entries.filter((e) => !isAt(e, at)) });
 
+/** Takes the results of some students out of one assessment. */
+export const removeResults = (file: Entries, at: Occasion, studentIds: readonly string[]): Entries =>
+  studentIds.length === 0 ? file : { ...file, entries: file.entries.filter((e) => !(isAt(e, at) && studentIds.includes(e.studentId))) };
+
 /** How many results an assessment has, for the question before removing it. */
 export const resultsAt = (file: Entries, at: Occasion): number => file.entries.filter((e) => isAt(e, at)).length;
 

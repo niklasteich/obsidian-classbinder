@@ -110,7 +110,7 @@ export function renderAdminSection(view: GradesView, root: HTMLElement): void {
     today: today(),
     state: view.adminState,
     shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
-    write: (changes, status) => view.write(changes, status),
+    write: async (changes, status) => void (await view.write(changes, status)),
     courseResult: async (courseId) => (await loadCourse(view.plugin.files, store, courseId)).result,
     files: view.plugin.files,
     rerender: () => view.render(),

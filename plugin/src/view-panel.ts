@@ -13,6 +13,7 @@ import { setRemark, setManualGrade } from "./grade-book.js";
 import { text, MAX_REASON, PANEL_ID } from "./view-shared.js";
 import { withTopic } from "./topic.js";
 import { writeStudentNote } from "./view-notes.js";
+import { inOrder } from "./view-write.js";
 
 function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
   const head = panel.createDiv({ cls: "classbinder-panel-head" });
@@ -200,10 +201,12 @@ export function remarkInput(view: GradesView, target: HTMLElement, row: Row, dat
 }
 
 async function saveRemark(view: GradesView, row: Row, date: string, note: string): Promise<void> {
-  const { course, paths, remarks } = view.data!;
-  const list = setRemark(remarks, { studentId: row.studentId, courseId: course.id, date, note });
   const status = note.trim() === "" ? text.remarkRemoved(row.label) : text.remarkSaved(row.label);
-  await view.write([{ path: paths.remarks, content: json(remarksSchema.parse(list)) }], status);
+  await inOrder(view, () => {
+    const { course, paths, remarks } = view.data!;
+    const list = setRemark(remarks, { studentId: row.studentId, courseId: course.id, date, note });
+    return view.write([{ path: paths.remarks, content: json(remarksSchema.parse(list)) }], status);
+  });
 }
 
 function entryText(view: GradesView, entry: Entry, row: Row): string {
@@ -246,11 +249,9 @@ function renderOwnGrade(view: GradesView, panel: HTMLElement, row: Row): void {
 
   const save = () => {
     const grade = select.value === "" ? null : Number(select.value);
-    const list = setManualGrade(view.data!.manualGrades, {
-      studentId: row.studentId, courseId: course.id, term: course.term, grade, reason: reason.value, setOn: today(),
-    });
+    const change = { studentId: row.studentId, courseId: course.id, term: course.term, grade, reason: reason.value, setOn: today() };
     const status = grade === null ? text.ownGradeRemoved : text.ownGradeSaved(grade);
-    void view.write([{ path: view.data!.paths.manualGrades, content: json(manualGradesSchema.parse(list)) }], status);
+    void inOrder(view, () => view.write([{ path: view.data!.paths.manualGrades, content: json(manualGradesSchema.parse(setManualGrade(view.data!.manualGrades, change))) }], status));
   };
   select.addEventListener("change", save);
   reason.addEventListener("change", save);

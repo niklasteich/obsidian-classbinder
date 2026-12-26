@@ -4,7 +4,7 @@ import { entriesSchema, type Entries } from "../../src/core/index.js";
 import { applyChanges, type FileChange } from "./changes.js";
 import { LISTS_FOLDER } from "./lists.js";
 import { json } from "./view-helpers.js";
-import { text } from "./view-shared.js";
+import { text, type UndoStep } from "./view-shared.js";
 import type { GradesView } from "./view.js";
 
 /** Names the files another device changed in the meantime; the notice stays until it is closed. */
@@ -20,26 +20,53 @@ async function applyAll(view: GradesView, changes: FileChange[]): Promise<FileCh
   }
 }
 
-/** Writes with undo: a closed term is not written, and neither is a file another device has changed. */
-export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<void> {
+/**
+ * One change after the other: each starts only when the one before it is saved and read again. Every change is worked out from
+ * the data of the view, so two at once (grades typed quickly) would both start from the same state, and the later would drop the earlier.
+ * A task must not wait for another one that it puts in line itself.
+ */
+export function inOrder<T>(view: GradesView, task: () => Promise<T>): Promise<T> {
+  const run = view.saving ? view.saving.then(task) : task();
+  const done: Promise<void> = run.then(() => undefined, () => undefined).then(() => {
+    if (view.saving === done) view.saving = null;
+  });
+  view.saving = done;
+  return run;
+}
+
+/** The files that no longer hold what this view knows; a file that cannot be read is said in a notice and gives null. */
+async function changedFiles(paths: () => Promise<string[]>): Promise<string[] | null> {
+  try {
+    return await paths();
+  } catch (error) {
+    new Notice(text.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
+    return null;
+  }
+}
+
+/** Writes with undo: a closed term is not written, and neither is a file another device has changed. Says whether it was saved. */
+export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<boolean> {
   // The lists belong to a class, not to a term: a closed term does not lock them.
   const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${view.store?.root}/${LISTS_FOLDER}/`));
   if (view.isReadOnly && view.mode.kind !== "admin" && !onlyLists) {
     new Notice(text.termClosedNotice);
-    return;
+    return false;
   }
   // Another device may have written these files since they were read; saving this view's state would overwrite that.
-  const changed = await view.plugin.files.changedOutside(changes.map((c) => c.path));
+  const changed = await changedFiles(() => view.plugin.files.changedOutside(changes.map((c) => c.path)));
+  if (changed === null) return false;
   if (changed.length > 0) {
     warnChangedElsewhere(changed);
     await view.reload(false);
-    return;
+    return false;
   }
   const before = await applyAll(view, changes);
-  if (before === null) return;
-  view.undoSteps.push(before);
+  if (before === null) return false;
+  const written = new Map(changes.map((c) => [c.path, c.content]));
+  view.undoSteps.push(before.map((b) => ({ ...b, written: written.get(b.path) ?? null })));
   view.status = { message: status, canUndo: true };
   await view.reloadAfter(changes.map((c) => c.path));
+  return true;
 }
 
 /** Settings and the administration affect the whole store; course files only the open course. */
@@ -62,15 +89,31 @@ export async function reloadKeepingStatus(view: GradesView): Promise<void> {
   view.render();
 }
 
-/** Takes back the last step; a file another device changed in the meantime stops it. */
+/** The files of a step that hold something else than the step left in them, also when the view has read that already. */
+async function changedSince(view: GradesView, step: UndoStep): Promise<string[]> {
+  const changed: string[] = [];
+  for (const { path, written } of step) if ((await view.plugin.files.read(path)) !== written) changed.push(path);
+  return changed;
+}
+
+/** Takes back the last step; a file another device changed in the meantime stops it, and so does a closed term. */
 export async function undoLast(view: GradesView): Promise<void> {
+  const last = view.undoSteps.at(-1);
+  if (last && view.isReadOnly && view.mode.kind !== "admin" && last.some((c) => c.path.startsWith(`${view.store?.root}/courses/`))) {
+    new Notice(text.termClosedNotice);
+    return;
+  }
   const step = view.undoSteps.pop();
   if (!step) {
     view.status = { message: text.nothingToUndo, canUndo: false };
     view.render();
     return;
   }
-  const changed = await view.plugin.files.changedOutside(step.map((c) => c.path));
+  const changed = await changedFiles(() => changedSince(view, step));
+  if (changed === null) {
+    view.undoSteps.push(step);
+    return;
+  }
   if (changed.length > 0) {
     warnChangedElsewhere(changed);
     view.undoSteps = [];
@@ -94,7 +137,7 @@ export async function setTermClosed(view: GradesView, term: string, isClosed: bo
   view.render();
 }
 
-export async function saveEntries(view: GradesView, entries: Entries, status: string): Promise<void> {
+export async function saveEntries(view: GradesView, entries: Entries, status: string): Promise<boolean> {
   const checked = entriesSchema.parse(entries);
-  await view.write([{ path: view.data!.paths.entries, content: json(checked) }], status);
+  return view.write([{ path: view.data!.paths.entries, content: json(checked) }], status);
 }

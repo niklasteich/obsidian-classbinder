@@ -197,7 +197,8 @@ describe("plugin: the page of a list", () => {
     expect(circles.map((c) => c.attrs["aria-pressed"])).toEqual(["true", "false"]);
     circles[1]!.fire("click");
     circles[0]!.fire("click");
-    await Promise.resolve();
+    // One after the other: the second waits until the first is saved.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(JSON.parse(writes[0]![0]!.content!).done).toEqual({ AB123: ["c1"], CD456: ["c1"] });
     expect(JSON.parse(writes[1]![0]!.content!).done).toEqual({});
   });

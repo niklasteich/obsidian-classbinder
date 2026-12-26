@@ -12,6 +12,7 @@ import { improvingStudents, setPreviousIncluded } from "./previous-term.js";
 import { Notice, setIcon, setTooltip } from "obsidian";
 import { startAssessment } from "./view-assessment.js";
 import { text } from "./view-shared.js";
+import { inOrder } from "./view-write.js";
 
 export function editCell(view: GradesView, row: Row, column: Column): void {
   const { course } = view.data!;
@@ -48,7 +49,7 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
         return change.value === undefined ? "" : resultPreview(change.value, change.scale, change.max, key);
       },
     },
-    (changes) => void saveCell(view, row, column, changes),
+    (changes) => void inOrder(view, () => saveCell(view, row, column, changes)),
   ).open();
 }
 

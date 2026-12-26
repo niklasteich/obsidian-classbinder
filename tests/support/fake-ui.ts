@@ -80,8 +80,18 @@ export class FakeEl {
     if (force) this.attrs[name] = "";
     else delete this.attrs[name];
   }
+  removeAttribute(name: string) {
+    delete this.attrs[name];
+  }
   setText(text: string) {
     this.textContent = text;
+  }
+  getText() {
+    return this.textContent;
+  }
+  prepend(child: FakeEl) {
+    child.parent = this;
+    this.children.unshift(child);
   }
   empty() {
     this.children.length = 0;
@@ -259,7 +269,35 @@ export class FakeSetting {
     build(t);
     return this;
   }
-  addExtraButton() {
+  /** Obsidian's ExtraButtonComponent is a div with an icon, not a button element. */
+  addExtraButton(build?: (b: unknown) => void) {
+    const el = this.controlEl.createDiv({ cls: "clickable-icon extra-setting-button" });
+    const b = {
+      extraSettingsEl: el,
+      setIcon() {
+        return b;
+      },
+      setTooltip(tooltip: string) {
+        el.attrs["aria-label"] = tooltip;
+        return b;
+      },
+      setDisabled(v: boolean) {
+        el.disabled = v;
+        return b;
+      },
+      onClick(fn: () => void) {
+        el.addEventListener("click", () => {
+          if (!el.disabled) fn();
+        });
+        return b;
+      },
+    };
+    build?.(b);
+    return this;
+  }
+  /** Disables every control of the row, as Obsidian does. */
+  setDisabled(v: boolean) {
+    for (const el of this.controlEl.all()) el.disabled = v;
     return this;
   }
 }
@@ -274,6 +312,7 @@ export class FakeModal {
   readonly contentEl = new FakeEl("div");
   titleText = "";
   isOpen = false;
+  readonly scope = { register: () => undefined };
   constructor(readonly app: unknown) {}
   setTitle(title: string) {
     this.titleText = title;
@@ -333,8 +372,16 @@ export function fakeObsidianModule(base: Record<string, unknown>) {
       Notice.shown.push(message);
     }
   }
+  class ItemView {
+    readonly contentEl = new FakeEl("div");
+    readonly app: unknown;
+    constructor(readonly leaf: { app: unknown }) {
+      this.app = leaf.app;
+    }
+  }
+  class SuggestModal extends FakeModal {}
   class Scope {}
   class Menu {}
   class AbstractInputSuggest {}
-  return { ...base, Modal: FakeModal, Setting: FakeSetting, Notice, Scope, Menu, AbstractInputSuggest, setIcon: () => undefined, setTooltip: () => undefined, Component };
+  return { ...base, ItemView, SuggestModal, Platform: { isDesktopApp: true, isMobile: false, isMacOS: true }, Modal: FakeModal, Setting: FakeSetting, Notice, Scope, Menu, AbstractInputSuggest, setIcon: () => undefined, setTooltip: () => undefined, Component };
 }

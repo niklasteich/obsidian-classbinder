@@ -10,6 +10,11 @@ import { trackedFiles } from "../../plugin/src/tracked-files.js";
 import { undoLast, writeChanges } from "../../plugin/src/view-write.js";
 import type { GradesView } from "../../plugin/src/view.js";
 import { MemoryFiles } from "./memory-files.js";
+import { renderListsSection } from "../../plugin/src/lists-view.js";
+import { newChecklist } from "../../plugin/src/lists.js";
+import { FakeEl } from "../support/fake-ui.js";
+import { ENTRIES, openGradesView, settle } from "../support/grades-view.js";
+import { setMark } from "../../plugin/src/view-lesson.js";
 
 /** The parts of the grades view the writing needs, over a memory disk. */
 function fakeView(disk: MemoryFiles, closed = false) {
@@ -80,5 +85,61 @@ describe("plugin: writing from the grades view", () => {
     failing = false;
     await undoLast(view);
     expect([...disk.files]).toEqual([["Store/a.json", "1"]]);
+  });
+
+  describe("with the real view", () => {
+    const shown = (Notice as unknown as { shown: string[] }).shown;
+    const lesson = { courseId: "AX23-D", categoryId: "participation", date: "2027-01-11" };
+
+    it("does not take a step back over what another device wrote, also after the view was read again", async () => {
+      const t = await openGradesView();
+      await setMark(t.view, t.row("GV390"), lesson, 1, false);
+      t.elsewhere(ENTRIES, (c) => c.replace(/("id": "e019",[^}]*"value": )4/, "$11"));
+      const theirs = t.disk.files.get(ENTRIES);
+      await t.view.reload(false);
+      shown.length = 0;
+      await t.view.undo();
+      expect(t.disk.files.get(ENTRIES)).toBe(theirs);
+      expect(shown).toHaveLength(1);
+      expect(t.view.undoSteps).toEqual([]);
+    });
+
+    it("does not take a step back in a term that was closed since", async () => {
+      const t = await openGradesView();
+      await setMark(t.view, t.row("GV390"), lesson, 1, false);
+      const saved = t.disk.files.get(ENTRIES);
+      await t.view.setTermClosed("2026/27-1", true);
+      await t.view.undo();
+      expect(t.disk.files.get(ENTRIES)).toBe(saved);
+      await t.view.setTermClosed("2026/27-1", false);
+      await t.view.undo();
+      expect(t.entries().some((e) => e.lessonId === "lesson-2027-01-11")).toBe(false);
+    });
+
+    it("keeps every tick of a list when they are set faster than the disk writes", async () => {
+      const t = await openGradesView();
+      const list = newChecklist({ id: "lquick0001", name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Geld" }, { id: "c2", name: "Zettel" }] });
+      await t.view.write([{ path: "Store/lists/lquick0001.json", content: JSON.stringify(list) }], "x");
+      t.view.mode = { kind: "lists", listId: "lquick0001" };
+      const root = new FakeEl("div");
+      renderListsSection(t.view, root as never);
+      for (const key of ["GV390|c1", "GV390|c2", "TZ547|c1"]) {
+        const box = root.all().find((e) => e.attrs["data-key"] === key)!;
+        box.checked = true;
+        box.fire("change");
+      }
+      await settle();
+      expect(JSON.parse(t.disk.files.get("Store/lists/lquick0001.json")!).done).toEqual({ GV390: ["c1", "c2"], TZ547: ["c1"] });
+    });
+
+    it("says so when the file cannot even be read before saving", async () => {
+      const t = await openGradesView();
+      const before = t.disk.files.get(ENTRIES);
+      shown.length = 0;
+      t.disk.failRead.set(ENTRIES, "Datei nicht geladen");
+      await setMark(t.view, t.row("GV390"), lesson, 1, false);
+      expect(shown.join()).toContain("Datei nicht geladen");
+      expect(t.disk.files.get(ENTRIES)).toBe(before);
+    });
   });
 });

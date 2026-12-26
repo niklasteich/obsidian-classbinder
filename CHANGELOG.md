@@ -10,6 +10,10 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - Fixed: *Fill table* in *Fill from CSV* did nothing after the dialog had checked the file; it now fills the table, also when some lines are invalid, blank, missing or left out, and says so if it ever fails. The choice of a person is sorted like the table, and the summary counts blank cells ("1 empty"), so the numbers add up to the class.
 - Changed: in the overview of lists *Copy (without entries)* and *Export as CSV* are icons in the row before the bin, as with the grading keys; an open list keeps the export icon only. A faint dot above the file name in the file dialogs is gone.
 - Fixed: when a file cannot be saved (disk full, file locked), a notice says so and nothing is changed; taking a step back works the same way (all of it or none, and the step stays for another try).
+- Fixed: grades typed quickly in *Grade a lesson* (or ticks set quickly in a list) could be lost when the next one came before the file was written; every change now waits for the one before it.
+- Fixed: when the results of an assessment cannot be saved, or another device changed the file, the list keeps what was typed instead of being closed.
+- Fixed: in the results of an assessment already held, a cleared field and a switched-off *excused* now remove the result; before, the old one stayed without a word. Saving no longer turns a "not graded" entry that still holds an old value into a grade.
+- Fixed: *Undo* no longer writes over a change of another device that the view had already read, and no longer changes grades of a term that has been closed since.
 - Fixed: the make-up list says so when a course file cannot be read, instead of showing an empty list.
 - Changed: the path fields look for folders and files by walking the vault's folders instead of listing every file of the vault.
 - Fixed: a cell of a results file or a typed result is read as a plain number only; `0x10`, `1e1`, `+5` and `1.000` (a German thousand) are refused instead of being read as 16, 10, 5 and 1.

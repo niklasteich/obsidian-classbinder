@@ -30,7 +30,7 @@ import { renderTabBar, renderToolbar } from "./view-toolbar.js";
 import { renderTable } from "./view-table.js";
 import type { StoreState } from "./store-setup.js";
 import { backUpOncePerDay, isEditingSettings, loadLists, reloadCourse, reloadStore, rememberCourse, selectCourse } from "./view-data.js";
-import { reloadAfter, reloadKeepingStatus, saveEntries, setTermClosed, undoLast, writeChanges } from "./view-write.js";
+import { inOrder, reloadAfter, reloadKeepingStatus, saveEntries, setTermClosed, undoLast, writeChanges } from "./view-write.js";
 import { text, Mode, UndoStep } from "./view-shared.js";
 
 export const VIEW_TYPE = "classbinder-grades";
@@ -76,9 +76,13 @@ export class GradesView extends ItemView {
   focusIndex = 0;
   restoreRowFocus = false;
   undoSteps: UndoStep[] = [];
+  /** The change being saved, with those waiting behind it (inOrder in view-write.ts); null when all is saved. */
+  saving: Promise<void> | null = null;
   /** reveal: a file the status can show in Finder or Explorer (an exported PDF). */
   status: { message: string; canUndo: boolean; reveal?: string } | null = null;
   results = new Map<string, string>();
+  /** The results the entry list was opened with: what is missing in `results` now was cleared. */
+  loadedResults = new Map<string, string>();
   /** Set while the notes of version 1.2 are being taken over (view-notes.ts). */
   takingOver = false;
 
@@ -150,7 +154,7 @@ export class GradesView extends ItemView {
   }
 
   selectCourse(course: Course | undefined): Promise<void> {
-    return selectCourse(this, course);
+    return inOrder(this, () => selectCourse(this, course));
   }
 
   reloadCourse(): Promise<void> {
@@ -162,7 +166,8 @@ export class GradesView extends ItemView {
     return this.data !== null && this.plugin.settings.closedTerms.includes(this.data.course.term);
   }
 
-  write(changes: FileChange[], status: string): Promise<void> {
+  /** Says whether the change was saved. */
+  write(changes: FileChange[], status: string): Promise<boolean> {
     return writeChanges(this, changes, status);
   }
 
@@ -177,14 +182,14 @@ export class GradesView extends ItemView {
   }
 
   undo(): Promise<void> {
-    return undoLast(this);
+    return inOrder(this, () => undoLast(this));
   }
 
   setTermClosed(term: string, isClosed: boolean): Promise<void> {
     return setTermClosed(this, term, isClosed);
   }
 
-  saveEntries(entries: Entries, status: string): Promise<void> {
+  saveEntries(entries: Entries, status: string): Promise<boolean> {
     return saveEntries(this, entries, status);
   }
 
