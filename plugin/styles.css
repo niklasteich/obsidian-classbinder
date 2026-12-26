@@ -1348,6 +1348,19 @@ body.is-mobile .classbinder-conversation button {
   overflow-y: auto;
 }
 
+/* People in even columns, however long their names are. */
+.classbinder-checklist.is-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  width: 100%;
+}
+
+.classbinder-checklist.is-people .classbinder-check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .classbinder-check {
   display: inline-flex;
   align-items: center;
@@ -2288,6 +2301,22 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 
 .classbinder-list-column input.classbinder-list-amount {
   flex: 0 0 9rem;
+}
+
+/* The head of a list page: class, due date and the overdue sign on one line, and the same distance to the table as a group has to the head. */
+.classbinder-list-page .classbinder-admin-head {
+  margin-bottom: var(--size-4-5);
+}
+
+.classbinder-list-page .classbinder-admin-head .classbinder-muted {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-2);
+}
+
+.classbinder-list-page .classbinder-admin-head .classbinder-overdue {
+  margin-inline-start: 0;
 }
 
 /* A list page: the filter, "Edit" and the icon buttons sit in one row at the right of the head. */

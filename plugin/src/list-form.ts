@@ -124,7 +124,7 @@ export class ListFormModal extends Modal {
     this.peopleBox.empty();
     const setting = new Setting(this.peopleBox).setName(t.people).setDesc(this.people.length === 0 ? t.noPeople : t.peopleDescription);
     setting.settingEl.addClass("classbinder-setting-stacked");
-    const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": t.people } });
+    const group = setting.controlEl.createDiv({ cls: "classbinder-checklist is-people", attr: { role: "group", "aria-label": t.people } });
     for (const [id, label] of this.people) {
       const row = group.createEl("label", { cls: "classbinder-check" });
       const box = row.createEl("input", { type: "checkbox" });
