@@ -61,7 +61,7 @@ Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberf
 - **Als CSV exportieren:** speichert die Liste für Excel (Semikolon, UTF-8): Name, Kürzel, je Spalte ja oder nein, bei Geldspalten der gezahlte Betrag, bei eingeschalteten Bemerkungen der Text. Ist ein Name ausgeblendet, enthält die Datei nur Kürzel.
 - **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: die Liste **mit Haken** (voreingestellt, mit den Summen unter den Spalten), eine **leere** Liste zum Abhaken von Hand oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** lassen sich nur drucken, wenn sie in der Liste eingeschaltet sind, und dann nur auf Wunsch. Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.
 
-Die Listen enthalten **nur Kürzel, nie Namen**. Sie liegen im Ordner `lists` der Datenablage, werden mit gesichert und mit dem Backup zurückgeholt. Ist ein Name ausgeblendet, siehst du auch in der Liste nur das Kürzel.
+Die Listen enthalten **nur Kürzel, nie Namen**; ein Bemerkungstext steht so in der Datei, wie du ihn schreibst, schreibe dort also keine Namen hinein. Sie liegen im Ordner `lists` der Datenablage, werden mit gesichert und mit dem Backup zurückgeholt. Ist ein Name ausgeblendet, siehst du auch in der Liste nur das Kürzel.
 
 ## Nachschreiben
 
@@ -69,7 +69,7 @@ Im Reiter **Listen** steht über den Listen die Gruppe **Nachschreiben**, sobald
 
 Die Tabelle nennt Name, Klasse und Fach, die Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und das Datum. Sie folgt der Klasse, die du oben gewählt hast (oder **Alle Klassen**).
 
-- **Eintragen:** öffnet den Dialog der Person für diese Leistung (Seite 5). Sobald ein Ergebnis dasteht, verschwindet die Zeile.
+- **Eintragen:** wechselt in das Fach und öffnet die Eingabe genau dieser Leistung (zum Beispiel „SL 2“), mit dem Cursor bei der Person (Seite 5). Sobald ein Ergebnis dasteht, verschwindet die Zeile.
 - **Entfällt:** nimmt die Zeile aus der Liste, zum Beispiel wenn nicht nachgeschrieben wird. Sie steht dann im Abschnitt **Entfällt (n)** und lässt sich mit **Zurücknehmen** wieder holen. Auf die Note hat das keinen Einfluss.
 - **Drucken / PDF:** druckt die Liste, wie sie gerade angezeigt ist.
 

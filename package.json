@@ -15,7 +15,7 @@
     "demo": "npm run -s dummy && tsx cli/main.ts calculate --data fixtures/dummy --course AX23-D",
     "plugin": "npm run build",
     "test-vault": "node scripts/build-plugin.mjs && tsx scripts/test-vault.ts",
-    "coverage": "vitest run --coverage --coverage.include=src/** --coverage.include=plugin/src/** --coverage.reporter=text"
+    "coverage": "vitest run --coverage --coverage.include=src/** --coverage.include=plugin/src/** --coverage.include=cli/** --coverage.reporter=text"
   },
   "dependencies": {
     "zod": "4.6.7"

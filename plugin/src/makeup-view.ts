@@ -13,7 +13,7 @@ import type { GradesView } from "./view.js";
 const t = messages.plugin.lists.makeup;
 
 /** The rows of the class filter (null: all classes), split into open and fallen away. */
-export function shownRows(view: GradesView, className: string | null): { open: MakeupRow[]; away: MakeupRow[] } {
+function shownRows(view: GradesView, className: string | null): { open: MakeupRow[]; away: MakeupRow[] } {
   const all = makeupRows(view.makeupCourses, new Set(view.plugin.settings.closedTerms), today()).filter((r) => className === null || r.className === className);
   const gone = new Set(view.dismissed.dismissed);
   return { open: all.filter((r) => !gone.has(r.key)), away: all.filter((r) => gone.has(r.key)) };

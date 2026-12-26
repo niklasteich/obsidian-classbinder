@@ -31,6 +31,11 @@ const course = (over: Partial<MakeupCourse> = {}): MakeupCourse => ({
 const today = "2026-12-20";
 
 describe("plugin: the make-up list", () => {
+  it("does not list a student whose result for the same assessment is entered next to the excused entry", () => {
+    const both = course({ entries: [entry("e1", "AB123", "written", "2026-11-16", { status: "excused" }), entry("e2", "AB123", "written", "2026-11-16", { value: 66 })] });
+    expect(makeupRows([both], new Set(), today)).toEqual([]);
+  });
+
   it("lists who is excused from a written or partial assessment and has no result", () => {
     const rows = makeupRows([course()], new Set(), today);
     expect(rows.map((r) => [r.studentId, r.label, r.date])).toEqual([

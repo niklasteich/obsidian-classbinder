@@ -151,7 +151,7 @@ function addList(view: GradesView, className: string | null): void {
   }).open();
 }
 
-export function createList(view: GradesView, className: string): void {
+function createList(view: GradesView, className: string): void {
   const ids = currentIds(view, className);
   new ListFormModal(view.app, {
     list: null,

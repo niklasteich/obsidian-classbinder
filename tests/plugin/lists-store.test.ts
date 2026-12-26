@@ -95,4 +95,15 @@ describe("plugin: lists in the data store", () => {
     await applyChanges(files, [listChange(ROOT, list.id, loaded[0]!)]);
     expect(files.files.get(`${ROOT}/lists/${list.id}.json`)).toContain('"year"');
   });
+
+  it("removes the file of a deleted list, and the undo step writes it back", async () => {
+    const files = vault();
+    const path = `${ROOT}/lists/${list.id}.json`;
+    const undo = await applyChanges(files, [listChange(ROOT, list.id, list)]);
+    expect(files.files.has(path)).toBe(true);
+    const removal = await applyChanges(files, [listChange(ROOT, list.id, null)]);
+    expect(files.files.has(path)).toBe(false);
+    expect(removal).toEqual([{ path, content: expect.stringContaining(list.id) }]);
+    expect(undo).toEqual([{ path, content: null }]);
+  });
 });
