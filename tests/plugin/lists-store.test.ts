@@ -5,6 +5,7 @@ import { listChange, loadLists } from "../../plugin/src/lists-store.js";
 import { newChecklist, toggleDone } from "../../plugin/src/lists.js";
 import { loadClasses, loadCourse, loadStore } from "../../plugin/src/store.js";
 import { migrateStoreIfNeeded } from "../../plugin/src/migrate-store.js";
+import { trackedFiles } from "../../plugin/src/tracked-files.js";
 import { MemoryFiles } from "./memory-files.js";
 
 const ROOT = "Classbinder";
@@ -64,5 +65,34 @@ describe("plugin: lists in the data store", () => {
     await applyChanges(files, [listChange(ROOT, list.id, list)]);
     await applyChanges(files, await restoreChanges(files, ROOT, "2026-12-20"));
     expect((await loadLists(files, ROOT)).lists[0]!.done).toEqual({ AB123: ["c1"] });
+  });
+
+  it("notices that another device changed or removed a list since it was read, so the older state is not saved over it", async () => {
+    const files = vault();
+    await applyChanges(files, [listChange(ROOT, list.id, list)]);
+    const mine = trackedFiles(files);
+    await loadLists(mine, ROOT);
+    const path = `${ROOT}/lists/${list.id}.json`;
+    await files.write(path, JSON.stringify(toggleDone(list, "CD456", "c1")));
+    expect(await mine.changedOutside([path])).toEqual([path]);
+    files.files.delete(path);
+    expect(await mine.changedOutside([path])).toEqual([path]);
+  });
+
+  it("keeps the lists of two devices apart: each writes its own file, and both are read", async () => {
+    const files = vault();
+    const other = newChecklist({ id: "lother0001", name: "Buch", className: "AX23", columns: [{ id: "c1", name: "A" }] });
+    await applyChanges(files, [listChange(ROOT, list.id, list)]);
+    await applyChanges(files, [listChange(ROOT, other.id, other)]);
+    expect((await loadLists(files, ROOT)).lists.map((l) => l.id)).toEqual([list.id, other.id].sort());
+  });
+
+  it("reads a file of a development build that still has a school year; a tick leaves the year alone, only editing the list drops it", async () => {
+    const files = vault();
+    files.files.set(`${ROOT}/lists/${list.id}.json`, JSON.stringify({ ...list, year: "2026-27" }));
+    const loaded = (await loadLists(files, ROOT)).lists;
+    expect(loaded).toHaveLength(1);
+    await applyChanges(files, [listChange(ROOT, list.id, loaded[0]!)]);
+    expect(files.files.get(`${ROOT}/lists/${list.id}.json`)).toContain('"year"');
   });
 });

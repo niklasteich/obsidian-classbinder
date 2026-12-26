@@ -238,7 +238,7 @@ export class GradesView extends ItemView {
   }
 
   async write(changes: FileChange[], status: string): Promise<void> {
-    // The lists belong to a class and school year, not to a term: a closed term does not lock them.
+    // The lists belong to a class, not to a term: a closed term does not lock them.
     const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${this.store?.root}/${LISTS_FOLDER}/`));
     if (this.isReadOnly && this.mode.kind !== "admin" && !onlyLists) {
       new Notice(text.termClosedNotice);

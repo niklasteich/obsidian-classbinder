@@ -2,10 +2,11 @@
 import { messages } from "../../src/core/index.js";
 import { group, groupNote } from "./admin-rows.js";
 import { labelOf } from "./lists-people.js";
-import { openMakeupPrint } from "./lists-print.js";
+import { openMakeupPrint, schoolTermOf } from "./lists-print.js";
 import { makeupRows, setDismissed, type MakeupRow } from "./makeup.js";
 import { makeupPath } from "./makeup-store.js";
-import { editCell } from "./view-details.js";
+import { Notice } from "obsidian";
+import { startAssessment } from "./view-assessment.js";
 import { json, shortDate, today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
 
@@ -26,15 +27,12 @@ async function dismiss(view: GradesView, row: MakeupRow, on: boolean): Promise<v
   await view.write([{ path: makeupPath(view.store!.root), content: json(next) }], on ? t.dismissedStatus(who) : t.restoredStatus(who));
 }
 
-/** Opens the dialog of the grade for this person and assessment; the row is gone once a result stands. */
+/** Opens the entry of that assessment ("SL 2") in the course of the row, at the student: the result lands in this assessment, not in another one of the category. */
 async function enter(view: GradesView, row: MakeupRow): Promise<void> {
   const course = view.store!.courses.courses.find((c) => c.id === row.courseId);
+  if (!course) return void new Notice(t.openCourseFailed);
   await view.selectCourse(course);
-  const table = view.table();
-  const tableRow = table?.rows.find((r) => r.studentId === row.studentId);
-  const column = table?.columns.find((c) => c.id === row.categoryId);
-  if (!tableRow || !column) return void ((view.status = { message: t.openCourseFailed, canUndo: false }), view.render());
-  editCell(view, tableRow, column);
+  startAssessment(view, row.categoryId, row.studentId, row.label);
 }
 
 function drawRows(view: GradesView, box: HTMLElement, rows: readonly MakeupRow[], isAway: boolean): void {
@@ -69,7 +67,7 @@ export function renderMakeupGroup(view: GradesView, main: HTMLElement, className
   const { open, away } = shownRows(view, className);
   if (open.length === 0 && away.length === 0) return;
   const printRows = () => open.map((r) => ({ who: labelOf(view, r.studentId), where: t.where(r.className, r.subject), what: r.label, date: whenOf(r) }));
-  const box = group(main, t.group, { label: messages.plugin.lists.page.print, icon: "printer", isPrimary: false, onClick: () => openMakeupPrint(view, printRows(), scope, `${view.data!.course.term}`, view.data!.course.className) });
+  const box = group(main, t.group, { label: messages.plugin.lists.page.print, icon: "printer", isPrimary: false, onClick: () => openMakeupPrint(view, printRows(), scope, schoolTermOf(today()), scope) });
   groupNote(box, t.description);
   if (open.length > 0) drawRows(view, box.createDiv({ cls: "classbinder-list-scroll is-plain" }), open, false);
   if (away.length > 0) {

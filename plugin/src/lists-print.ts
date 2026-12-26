@@ -7,6 +7,7 @@ import { checklistHtml, makeupHtml, printedPeople, type MakeupPrintRow, type Pri
 import { hasRemarks, type Checklist } from "./lists.js";
 import { environment, printHtml, printPdf } from "./pdf-export.js";
 import { defaultFolders } from "./settings-data.js";
+import { today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
 
 const text = messages.plugin;
@@ -96,7 +97,7 @@ export function openListPrint(view: GradesView, list: Checklist, people: readonl
   openDialog(view, {
     title: t.title(list.name),
     fields,
-    term: view.data!.course.term,
+    term: schoolTermOf(today()),
     className: list.className,
     build: (v) => {
       const what = v.what as PrintWhat;
@@ -108,6 +109,13 @@ export function openListPrint(view: GradesView, list: Checklist, people: readonl
 }
 
 /** The dialog for the make-up list as shown: its rows are printed as they stand. */
+/** The first term of the school year that `day` ("2027-01-15") is in: a school year starts in August. Lists belong to no term, only their export folder needs a year. */
+export function schoolTermOf(day: string): string {
+  const [year, month] = [Number(day.slice(0, 4)), Number(day.slice(5, 7))];
+  const start = month >= 8 ? year : year - 1;
+  return `${start}/${String((start + 1) % 100).padStart(2, "0")}-1`;
+}
+
 export function openMakeupPrint(view: GradesView, rows: readonly MakeupPrintRow[], scope: string, term: string, className: string): void {
   const heads = { who: text.lists.makeup.nameHeader, where: text.lists.makeup.whereHeader, what: text.lists.makeup.whatHeader, date: text.lists.makeup.dateHeader };
   openDialog(view, {

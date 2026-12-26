@@ -54,8 +54,9 @@ export const inputScalesOf = (scale: GradeScale): Entry["scale"][] =>
  * Grades and Notenpunkte take one decimal (2,3; 10,5) where the profile allows decimals (tests and presentations are not whole grades).
  */
 export function resultOf(raw: string, input: Entry["scale"], max: number | undefined, allowsDecimals: boolean): number | null {
+  // Plain digits with at most two decimals: Number() would also take 0x10, 1e1, +5 and read "1.000" (German thousand) as 1.
+  if (!/^(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(raw.trim())) return null;
   const value = Number(raw.trim().replace(",", "."));
-  if (raw.trim() === "" || !Number.isFinite(value)) return null;
   if (input === "points") return max !== undefined && value >= 0 && value <= max ? value : null;
   if (input === "percent") return value >= 0 && value <= 100 ? value : null;
   const scale = input === "mark" ? POINT_SCALE : GRADE_SCALE;

@@ -32,6 +32,11 @@ describe("plugin: what an assessment accepts (part assessments are not whole gra
     expect([resultOf("29,5", "points", 50, false), resultOf("51", "points", 50, false)]).toEqual([29.5, null]);
     expect([resultOf("100", "percent", undefined, false), resultOf("-1", "percent", undefined, false)]).toEqual([100, null]);
   });
+  it("reads only plain numbers: no hexadecimal, exponent, sign or thousands separator (a cell of a spreadsheet may hold such things)", () => {
+    for (const odd of ["0x10", "1e1", "+5", "1.000", "1,000", "5.1.", "1 0", "05.01."]) expect(resultOf(odd, "percent", undefined, true), odd).toBeNull();
+    expect(resultOf("1e1", "points", 50, true)).toBeNull();
+    expect([resultOf(".5", "percent", undefined, true), resultOf("5.", "percent", undefined, true), resultOf("87,25", "percent", undefined, true)]).toEqual([0.5, 5, 87.25]);
+  });
   it("takes a grade with one decimal where the profile allows it, else whole grades", () => {
     expect([resultOf("2,3", "grade", undefined, true), resultOf("2,35", "grade", undefined, true), resultOf("2,3", "grade", undefined, false)]).toEqual([2.3, null, null]);
     expect([resultOf("6", "grade", undefined, false), resultOf("0,9", "grade", undefined, true), resultOf("", "grade", undefined, true)]).toEqual([6, null, null]);

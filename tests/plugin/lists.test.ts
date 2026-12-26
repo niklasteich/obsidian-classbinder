@@ -64,12 +64,19 @@ describe("plugin: checklists", () => {
     expect(progress).toMatchObject({ total: 4, done: 1, open: 3 });
   });
 
-  it("does not count a student who left as open, but counts the work already done for the sums", () => {
+  it("does not count a student who left, neither as open nor in the counts and sums", () => {
     let list = toggleDone(money, "EF789", "c1");
     list = toggleDone(list, "AB123", "c1");
     const progress = progressOf(list, participantsOf(list, members, today));
     expect(progress.open).toBe(3);
     expect(progress.done).toBe(1);
+  });
+
+  it("shows a student once who left the class and came back", () => {
+    const again = [...members, { studentId: "EF789", from: "2026-12-01" }];
+    const people = participantsOf(money, again, today);
+    expect(people.filter((p) => p.studentId === "EF789")).toHaveLength(1);
+    expect(people.find((p) => p.studentId === "EF789")?.isCurrent).toBe(true);
   });
 
   it("is done for a student only when every column is ticked, and toggles back", () => {

@@ -1,5 +1,5 @@
 /**
- * Tick lists of a class and school year ("Zettel abgegeben", "Geld eingesammelt"): columns to tick for every student.
+ * Tick lists of a class ("Zettel abgegeben", "Geld eingesammelt"): columns to tick for every student.
  * One file per list in the store (lists/<id>.json), codes only, never names. Pure functions; the files are read and written elsewhere.
  * A list with an amount is a tally, not a till: whole cents per tick, no part payments, no dates, no receipts.
  */
