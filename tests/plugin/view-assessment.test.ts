@@ -10,7 +10,7 @@ import { messages } from "../../src/core/index.js";
 import { renderAssessment, startAssessment } from "../../plugin/src/view-assessment.js";
 import type { AssessmentSetup } from "../../plugin/src/assessment-modal.js";
 import { click, ENTRIES, openGradesView, pressButton, settle } from "../support/grades-view.js";
-import { FakeEl } from "../support/fake-ui.js";
+import { FakeEl, focused } from "../support/fake-ui.js";
 
 const text = messages.plugin;
 const shown = (Notice as unknown as { shown: string[] }).shown;
@@ -78,6 +78,25 @@ describe("plugin: saving the results of an assessment", () => {
     expect([again.value("GV390"), again.value("TZ547")]).toEqual(["6", "1"]);
     await again.save();
     expect([at(t, "GV390")?.value, at(t, "TZ547")?.value]).toEqual([6, 1]);
+  });
+
+  it("goes on to the next person after E, so that the next result is not typed into nothing", async () => {
+    const t = await openGradesView();
+    t.view.mode = { kind: "assessment", setup: fresh };
+    let root = new FakeEl("div");
+    const draw = () => {
+      root = new FakeEl("div");
+      (t.view as { contentEl: unknown }).contentEl = root;
+      if (t.view.mode.kind === "assessment") renderAssessment(t.view, root as never, t.view.table()!, t.view.mode.setup);
+    };
+    t.view.renderPage = draw;
+    draw();
+    const ids = root.querySelectorAll("input.classbinder-result").map((e) => e.attrs["data-student"]!);
+    focused.el = null;
+    root.querySelectorAll("input.classbinder-result")[0]!.fire("keydown", { key: "e", preventDefault: () => undefined });
+    expect(t.view.results.get(ids[0]!)).toBe("excused");
+    expect(focused.el!.attrs["data-student"]).toBe(ids[1]);
+    expect(root.all().includes(focused.el!)).toBe(true);
   });
 
   it("removes a result whose field was cleared, and only that one", async () => {

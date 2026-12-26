@@ -70,11 +70,28 @@ export class FakeEl {
     for (let el: FakeEl | null = this; el; el = el.parent) if (el.classes.has(selector.slice(1))) return el;
     return null;
   }
+  /** Simple selectors only: tag, .class, [name="value"], :not([name]), and combinations of them on one element. */
+  querySelectorAll(selector: string): FakeEl[] {
+    const not = [...selector.matchAll(/:not\(\[([\w-]+)\]\)/g)].map((m) => m[1]!);
+    const rest = selector.replace(/:not\([^)]*\)/g, "");
+    const tag = /^[a-z]+/.exec(rest)?.[0];
+    const classes = [...rest.matchAll(/\.([\w-]+)/g)].map((m) => m[1]!);
+    const attrs = [...rest.matchAll(/\[([\w-]+)="([^"]*)"\]/g)];
+    return this.all().filter(
+      (e) => (!tag || e.tag === tag) && classes.every((c) => e.classes.has(c)) && attrs.every(([, k, v]) => e.attrs[k!] === v) && not.every((n) => (n === "disabled" ? !e.disabled : !(n in e.attrs))),
+    );
+  }
+  querySelector(selector: string): FakeEl | null {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
   hasClass(c: string) {
     return this.classes.has(c);
   }
   setAttr(name: string, value: string) {
     this.attrs[name] = value;
+  }
+  getAttribute(name: string): string | null {
+    return this.attrs[name] ?? null;
   }
   toggleAttribute(name: string, force: boolean) {
     if (force) this.attrs[name] = "";

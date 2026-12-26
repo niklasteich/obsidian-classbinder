@@ -110,6 +110,8 @@ export function renderLesson(view: GradesView, root: HTMLElement, table: Table, 
   rows.forEach((row, index) => lessonRow(view, list, row, lesson, marks, category, remarks.get(row.studentId) ?? "", index));
   if (!Platform.isMobile) root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.lessonHelp(Platform.isMacOS) });
   renderStatus(view, root);
+  // At once: a grade typed while the list is drawn anew after saving would otherwise reach nobody. And once more after a dialog that gives its focus back.
+  focusLessonRow(view, list);
   window.setTimeout(() => focusLessonRow(view, list), 0);
 }
 

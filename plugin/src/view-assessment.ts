@@ -116,8 +116,12 @@ function bindResultInput(view: GradesView, list: HTMLElement, input: HTMLInputEl
       inputs[inputs.indexOf(input) + 1]?.focus();
     } else if (event.key.toLowerCase() === "e" && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
+      const inputs = [...list.querySelectorAll<HTMLInputElement>("input.classbinder-result:not([disabled])")];
+      const next = inputs[inputs.indexOf(input) + 1]?.getAttribute("data-student");
       view.results.set(row.studentId, "excused");
       view.render();
+      // The list is drawn anew; the keyboard goes on with the next person.
+      if (next) view.contentEl.querySelector<HTMLInputElement>(`input[data-student="${next}"]`)?.focus();
     }
   });
 }

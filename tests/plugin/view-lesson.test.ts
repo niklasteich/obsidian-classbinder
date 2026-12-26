@@ -7,8 +7,9 @@ vi.mock("obsidian", async () => {
 
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { onLessonKey, setMark } from "../../plugin/src/view-lesson.js";
+import { onLessonKey, renderLesson, setMark } from "../../plugin/src/view-lesson.js";
 import type { Mark } from "../../plugin/src/grade-book.js";
+import { FakeEl, focused } from "../support/fake-ui.js";
 import { ENTRIES, openGradesView, settle } from "../support/grades-view.js";
 
 const text = messages.plugin;
@@ -67,6 +68,18 @@ describe("plugin: saving in \"grade a lesson\"", () => {
     await settle();
     expect(t.disk.files.get(ENTRIES)).toBe(before);
     expect(t.shown("GV390", "participation")).toBe("2,80");
+  });
+
+  // Saving draws the list anew; a key pressed before the focus is back would reach nobody.
+  it("has the keyboard in the row again at once when the list is drawn, not a moment later", async () => {
+    const t = await open();
+    t.view.focusIndex = 2;
+    (globalThis as unknown as { window: { setTimeout: () => number } }).window.setTimeout = () => 0;
+    focused.el = null;
+    const root = new FakeEl("div");
+    renderLesson(t.view, root as never, t.view.table()!, lesson.date, t.view.lessonCategory()!);
+    expect(root.all().includes(focused.el!)).toBe(true);
+    expect(focused.el!.closest(".classbinder-entry-row") === root.querySelectorAll(".classbinder-entry-row")[2]).toBe(true);
   });
 
   it("goes on saving after a write that failed, and says that it failed", async () => {
