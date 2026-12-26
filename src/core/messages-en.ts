@@ -575,6 +575,9 @@ export const en: Messages = {
       allClasses: "All classes",
       rowClass: (name: string) => `Class ${name}`,
       rowDelete: (name: string) => `Delete list: ${name}`,
+      rowCopy: (name: string) => `Copy (without entries): ${name}`,
+      rowCopyTooltip: "Copy (without entries)",
+      rowExport: (name: string) => `Export as CSV: ${name}`,
       chooseClass: { title: "New list", label: "Class", create: "Next" },
       form: {
         newTitle: "New list",
@@ -629,7 +632,6 @@ export const en: Messages = {
         delete: "Delete",
         print: "Print / PDF",
         exportCsv: "Export as CSV",
-        copy: "Copy list",
         csvDone: (path: string) => `List exported: ${path}`,
         csvDesktopOnly: "Export works only on a computer.",
         removePerson: (who: string) => `Take off the list: ${who}`,

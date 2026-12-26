@@ -591,6 +591,9 @@ const de = {
       allClasses: "Alle Klassen",
       rowClass: (name: string) => `Klasse ${name}`,
       rowDelete: (name: string) => `Liste löschen: ${name}`,
+      rowCopy: (name: string) => `Kopieren (ohne Einträge): ${name}`,
+      rowCopyTooltip: "Kopieren (ohne Einträge)",
+      rowExport: (name: string) => `Als CSV exportieren: ${name}`,
       chooseClass: { title: "Neue Liste", label: "Klasse", create: "Weiter" },
       form: {
         newTitle: "Neue Liste",
@@ -645,7 +648,6 @@ const de = {
         delete: "Löschen",
         print: "Drucken / PDF",
         exportCsv: "Als CSV exportieren",
-        copy: "Liste kopieren",
         csvDone: (path: string) => `Liste exportiert: ${path}`,
         csvDesktopOnly: "Der Export geht nur am Computer.",
         removePerson: (who: string) => `Aus der Liste nehmen: ${who}`,

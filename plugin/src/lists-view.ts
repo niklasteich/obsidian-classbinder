@@ -11,7 +11,7 @@ import { openListPrint } from "./lists-print.js";
 import { listChange } from "./lists-store.js";
 import { loadClasses } from "./store.js";
 import { selectField } from "./select-field.js";
-import { setIcon } from "obsidian";
+import { setIcon, setTooltip } from "obsidian";
 import { asDate, today } from "./view-helpers.js";
 import { renderStatus, button } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
@@ -119,11 +119,19 @@ function listRow(view: GradesView, box: HTMLElement, list: Checklist, showClass:
     onOpen: () => openList(view, list.id),
     extras: (control) => {
       overdueSign(control, standing);
-      const bin = control.createEl("button", { cls: "clickable-icon classbinder-row-extra", attr: { type: "button", "aria-label": t.rowDelete(list.name) } });
-      setIcon(bin, "trash-2");
-      bin.addEventListener("click", () => deleteList(view, list));
+      rowIcon(control, "copy", t.rowCopy(list.name), t.rowCopyTooltip, () => copyList(view, list));
+      rowIcon(control, "download", t.rowExport(list.name), t.page.exportCsv, () => exportList(view, list));
+      rowIcon(control, "trash-2", t.rowDelete(list.name), t.page.delete, () => deleteList(view, list));
     },
   });
+}
+
+/** An icon button in the row of a list; its click does not open the row (see navRow). */
+function rowIcon(control: HTMLElement, icon: string, label: string, tooltip: string, onClick: () => void): void {
+  const button = control.createEl("button", { cls: "clickable-icon classbinder-row-extra", attr: { type: "button", "aria-label": label } });
+  setIcon(button, icon);
+  setTooltip(button, tooltip);
+  button.addEventListener("click", onClick);
 }
 
 function openList(view: GradesView, id: string): void {
@@ -217,6 +225,7 @@ function deleteList(view: GradesView, list: Checklist): void {
   }).open();
 }
 
+const exportList = (view: GradesView, list: Checklist) => openCsvExport(view, list, printPeople(view, list), namesShown(view));
 const printPeople = (view: GradesView, list: Checklist) => peopleOf(view, list).map((p) => ({ studentId: p.studentId, label: labelOf(view, p.studentId), isCurrent: p.isCurrent }));
 const namesShown = (view: GradesView) => view.plugin.settings.showNames && view.names.size > 0;
 
@@ -236,8 +245,7 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   actionButton(actions, { label: t.page.edit, icon: "pencil", isPrimary: false, onClick: () => editList(view, list) });
   const icon = (label: string, name: string, onClick: () => void) => button(view, actions, { label, icon: name, square: true, tooltip: label, onClick });
   icon(t.page.print, "printer", () => openListPrint(view, list, printPeople(view, list), namesShown(view)));
-  icon(t.page.copy, "copy", () => copyList(view, list));
-  icon(t.page.exportCsv, "download", () => openCsvExport(view, list, printPeople(view, list), namesShown(view)));
+  icon(t.page.exportCsv, "download", () => exportList(view, list));
   icon(list.isArchived ? t.page.unarchive : t.page.archive, list.isArchived ? "archive-restore" : "archive", () => archiveList(view, list));
   icon(t.page.delete, "trash-2", () => deleteList(view, list));
   const people = peopleOf(view, list);
