@@ -81,7 +81,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Lists and make-up**
 
-- **Tick lists** (tab *Notes*, group *Lists*): per class and school year, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, a remark per person, the filter *Open only* and the count at the foot ("22 of 24", "€270 of €360"). Lists can be printed empty to tick by hand, with ticks, or open only (A4, black and white, up to 30 on one page). They hold codes, never names. A list with amounts is a tally, not a till; check with your school first.
+- **Tick lists** (own tab *Lists*): per class, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, an optional remark per person, the filter *Open only* and a totals row ("22 of 24", "€270 of €360"). Lists can be exported as CSV and printed with ticks, empty to tick by hand, or open only (A4, black and white, up to 30 on one page). They hold codes, never names. A list with amounts is a tally, not a till; check with your school first.
 - **Make-up list:** worked out from the entries, with no upkeep: who was excused from a written or partial assessment and has no result yet, per class or for all classes, with *Enter* (opens the dialog of the person) and *Not needed*. Printable.
 - **Results from a file:** *Results from file* in the entry of an assessment fills the table from a CSV file with abbreviation or name and value. Unclear lines are listed and decided by you, existing entries are never overwritten silently, and nothing is saved until you save the table.
 

@@ -24,22 +24,23 @@ Wichtig zu wissen:
 
 ## Abhaklisten
 
-Eine **Liste** hakt für eine Klasse und ein Schuljahr ab, wer etwas erledigt hat: Zettel abgegeben, Geld für den Ausflug bezahlt, Buch mitgebracht. Du findest sie im Reiter **Notizen** in der Gruppe **Listen**, zwischen der Klasse und den Fächern.
+Eine **Liste** hakt für eine Klasse ab, wer etwas erledigt hat: Zettel abgegeben, Geld für den Ausflug bezahlt, Buch mitgebracht. Du findest sie im Reiter **Listen** (Noten · Notizen · Listen · Verwaltung). Oben wählst du eine **Klasse** oder **Alle Klassen**. Eine Liste hängt nur an ihrer Klasse, nicht an einem Halbjahr oder Schuljahr; ein Datum schreibst du am besten in den Namen.
 
 ### Eine Liste anlegen
 
-1. Wähle im Reiter **Notizen** die Klasse und klicke auf **Neue Liste** (neben **Neue Klassennotiz**).
+1. Wähle im Reiter **Listen** die Klasse und klicke in der Gruppe **Listen** auf **Neue Liste**. Bei **Alle Klassen** fragt Classbinder zuerst nach der Klasse. Solange es keine Liste gibt, steht dort ein Hinweis.
 2. Gib der Liste einen **Namen**, zum Beispiel „Ausflug Berlin“.
 3. Lege die **Spalten** an: Jede Spalte ist etwas, das für jede Person abgehakt wird („Zettel abgegeben“, „Geld bezahlt“). Mit **Spalte hinzufügen** kommen weitere dazu, mit dem ✕ geht eine weg. Bei einer Geldspalte trägst du den **Betrag je Person** ein, zum Beispiel 15 oder 12,50. Ein Betrag ist freiwillig.
-4. Unter **Personen** steht die ganze Klasse. Nimm heraus, wer nicht dabei ist.
+4. Mit dem Schalter **Bemerkungen** bekommt jede Person ein Textfeld. Er ist zunächst aus; ausschalten blendet die Spalte nur aus, der Text bleibt gespeichert.
+5. Unter **Personen** steht die ganze Klasse. Nimm heraus, wer nicht dabei ist.
 
-Die Liste gehört zu dieser Klasse und diesem Schuljahr. Wer später in die Klasse kommt, steht automatisch auf der Liste und gilt als offen. Wer die Klasse verlässt, zählt nicht mehr als offen; steht für ihn schon etwas in der Liste, bleibt er sichtbar, als „ausgetreten“ gekennzeichnet.
+Wer später in die Klasse kommt, steht automatisch auf der Liste und gilt als offen. Wer die Klasse verlässt, zählt nicht mehr als offen; steht für ihn schon etwas in der Liste, bleibt er sichtbar, als „ausgetreten“ gekennzeichnet.
 
 ### Abhaken
 
-Ein Klick auf ein Kästchen speichert sofort. Unter **Rückgängig** nimmst du den letzten Haken zurück. Die Tabelle lässt sich auch mit der Tastatur bedienen: mit Tab von Kästchen zu Kästchen, mit der Leertaste abhaken. Rechts steht für jede Person eine **Bemerkung**, die du frei beschreibst.
+Ein Klick auf ein Kästchen speichert sofort. Unter **Rückgängig** nimmst du den letzten Haken zurück. Die Tabelle lässt sich auch mit der Tastatur bedienen: mit Tab von Kästchen zu Kästchen, mit der Leertaste abhaken. Ist eine Zeile vollständig abgehakt, steht vor dem Namen ein Haken-Symbol und die Zeile ist abgesetzt. Mit dem Papierkorb am Zeilenende nimmst du eine Person aus der Liste (mit **Rückgängig** zurück); ihre Haken bleiben gespeichert, und über **Bearbeiten** kommt sie wieder auf die Liste. Ist **Bemerkungen** eingeschaltet, steht rechts ein Textfeld je Person.
 
-Mit **Alle / Nur offene** blendest du ab, wer schon fertig ist. Unten steht, wie weit die Liste ist: „22 von 24“. Hat eine Spalte einen Betrag, steht dort auch, wie viel schon da ist: „270 € von 360 €“.
+Mit **Alle / Nur offene** oben rechts blendest du ab, wer schon fertig ist. Die letzte Zeile der Tabelle zeigt unter jeder Spalte, wie weit sie ist: „22 von 24“. Hat eine Spalte einen Betrag, steht darunter, wie viel schon da ist: „270 € von 360 €“. Die Summen gelten immer für die ganze Liste, auch bei **Nur offene**. Mit **‹ Listen** oben links oder der Escape-Taste kommst du zurück; ein Schließen-Knopf ist nicht nötig, weil jeder Haken sofort gespeichert wird.
 
 ### Wichtig bei Geld
 
@@ -47,18 +48,21 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 
 ### Bearbeiten, archivieren, löschen, drucken
 
-- **Bearbeiten:** Name, Spalten und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
+- **Bearbeiten:** Name, Spalten, Bemerkungen und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
+Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
+
 - **Archivieren:** Die Liste verschwindet aus der Gruppe in den eingeklappten Abschnitt **Archiviert (n)** und lässt sich wieder aktivieren.
-- **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück.
-- **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: eine **leere** Liste zum Abhaken von Hand, die Liste **mit Haken** oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** werden nur auf Wunsch gedruckt (voreingestellt aus). Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.
+- **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
+- **Als CSV exportieren:** speichert die Liste für Excel (Semikolon, UTF-8): Name, Kürzel, je Spalte ja oder nein, bei Geldspalten der gezahlte Betrag, bei eingeschalteten Bemerkungen der Text. Ist ein Name ausgeblendet, enthält die Datei nur Kürzel.
+- **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: die Liste **mit Haken** (voreingestellt, mit den Summen unter den Spalten), eine **leere** Liste zum Abhaken von Hand oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** lassen sich nur drucken, wenn sie in der Liste eingeschaltet sind, und dann nur auf Wunsch. Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.
 
 Die Listen enthalten **nur Kürzel, nie Namen**. Sie liegen im Ordner `lists` der Datenablage, werden mit gesichert und mit dem Backup zurückgeholt. Ist ein Name ausgeblendet, siehst du auch in der Liste nur das Kürzel.
 
 ## Nachschreiben
 
-Im Reiter **Notizen** steht in der Gruppe **Listen** ganz oben die Zeile **Nachschreiben**, sobald jemand nachschreiben muss („3 offen“). Du pflegst nichts: Die Liste entsteht aus deinen Eingaben. Aufgeführt ist, wer bei einer **schriftlichen Leistung oder Teilleistung** als **entschuldigt** eingetragen ist und dafür noch kein Ergebnis hat, in Halbjahren, die nicht abgeschlossen sind, und nur solange die Person noch in der Klasse ist. Die Mitarbeit zählt nicht.
+Im Reiter **Listen** steht über den Listen die Gruppe **Nachschreiben**, sobald jemand nachschreiben muss („3 offen“). Du pflegst nichts: Die Liste entsteht aus deinen Eingaben. Aufgeführt ist, wer bei einer **schriftlichen Leistung oder Teilleistung** als **entschuldigt** eingetragen ist und dafür noch kein Ergebnis hat, in Halbjahren, die nicht abgeschlossen sind, und nur solange die Person noch in der Klasse ist. Die Mitarbeit zählt nicht.
 
-Die Tabelle nennt Name, Klasse und Fach, die Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und das Datum. Oben wählst du **diese Klasse** oder **alle Klassen**.
+Die Tabelle nennt Name, Klasse und Fach, die Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und das Datum. Sie folgt der Klasse, die du oben gewählt hast (oder **Alle Klassen**).
 
 - **Eintragen:** öffnet den Dialog der Person für diese Leistung (Seite 5). Sobald ein Ergebnis dasteht, verschwindet die Zeile.
 - **Entfällt:** nimmt die Zeile aus der Liste, zum Beispiel wenn nicht nachgeschrieben wird. Sie steht dann im Abschnitt **Entfällt (n)** und lässt sich mit **Zurücknehmen** wieder holen. Auf die Note hat das keinen Einfluss.
