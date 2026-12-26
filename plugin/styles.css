@@ -834,7 +834,7 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   /* Words in the column heads break instead of being cut off; the name column stays narrow so the grades fit beside it. */
   .classbinder-table thead th {
     min-width: 4.5rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .classbinder-table thead th:first-child,
@@ -896,7 +896,7 @@ th[aria-sort="descending"] .classbinder-column-name::after {
     display: block;
     width: 100%;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   /* Column heads wrap between words only; a head that cannot fit is wider, not broken in the middle of a word. */
@@ -1736,7 +1736,7 @@ body.theme-dark {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   hyphens: auto;
   line-height: var(--line-height-tight);
   font-size: var(--font-ui-smaller);
@@ -2212,7 +2212,10 @@ body.is-mobile .classbinder-note-row .clickable-icon {
 .classbinder-list-table thead th {
   font-size: var(--font-ui-smaller);
   font-weight: var(--font-semibold);
-  white-space: nowrap;
+}
+
+.classbinder-list-table thead th.classbinder-list-tick {
+  min-width: 4.5rem;
 }
 
 .classbinder-list-table tbody tr:last-child > * {
@@ -2225,6 +2228,10 @@ body.is-mobile .classbinder-note-row .clickable-icon {
 
 .classbinder-list-table .classbinder-list-tick {
   text-align: center;
+}
+
+.classbinder-list-table tbody .classbinder-list-tick,
+.classbinder-list-table tfoot .classbinder-list-tick {
   white-space: nowrap;
 }
 
@@ -2301,8 +2308,7 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 
 .classbinder-list-circle {
   color: var(--text-faint);
-  margin-inline-end: var(--size-4-2);
-  vertical-align: middle;
+  flex: none;
 }
 
 .classbinder-list-table tr.is-done .classbinder-list-circle {
@@ -2310,7 +2316,19 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 }
 
 .classbinder-list-name {
-  white-space: nowrap;
+  min-width: 7rem;
+}
+
+/* The circle and the name side by side, vertically centred; a long name wraps next to the circle, never below it. */
+.classbinder-list-who {
+  align-items: center;
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.classbinder-list-who > :not(.classbinder-list-circle, .classbinder-list-circle-gap) {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* The totals are the last row of the table. */
@@ -2348,8 +2366,7 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 }
 
 .classbinder-list-circle-gap {
-  display: inline-block;
-  margin-inline-end: var(--size-4-2);
+  flex: none;
   width: var(--icon-m);
 }
 
@@ -2379,4 +2396,46 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 .classbinder-tab-warning svg {
   height: var(--icon-xs);
   width: var(--icon-xs);
+}
+
+/* Phone width: tighter cells so the columns and the bin fit without side scrolling. */
+@container (max-width: 480px) {
+  .classbinder-list-table th,
+  .classbinder-list-table td {
+    padding-inline: var(--size-4-2);
+  }
+
+  .classbinder-list-table thead th.classbinder-list-tick {
+    min-width: 4rem;
+  }
+
+  .classbinder-list-name {
+    min-width: 6rem;
+  }
+}
+
+/* The tables of the make-up group sit in the card of the group: no second frame, and the names as large as the rows of the other groups. */
+.classbinder-group-box .classbinder-list-scroll.is-plain {
+  border: none;
+  border-radius: 0;
+}
+
+.classbinder-makeup-table td {
+  font-size: var(--font-ui-medium);
+}
+
+/* The lines of the import check: the text keeps its room, the person list does not take the row. */
+.classbinder-import-list .setting-item-info {
+  flex: 1 1 14rem;
+  min-width: 10rem;
+}
+
+.classbinder-import-list .setting-item-control {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.classbinder-import-list select.dropdown {
+  max-width: 12rem;
 }

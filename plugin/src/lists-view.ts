@@ -241,7 +241,7 @@ function drawTable(view: GradesView, main: HTMLElement, list: Checklist, shown: 
   const table = wrap.createEl("table", { cls: "classbinder-list-table" });
   table.createEl("caption", { cls: "classbinder-sr-only", text: list.name });
   const header = table.createEl("thead").createEl("tr");
-  const nameHead = header.createEl("th", { attr: { scope: "col" } });
+  const nameHead = header.createEl("th", { attr: { scope: "col" } }).createDiv({ cls: "classbinder-list-who" });
   nameHead.createSpan({ cls: "classbinder-list-circle-gap", attr: { "aria-hidden": "true" } });
   nameHead.createSpan({ text: t.page.nameHeader });
   for (const c of list.columns) {
@@ -250,11 +250,11 @@ function drawTable(view: GradesView, main: HTMLElement, list: Checklist, shown: 
     if (c.amountCents !== undefined) th.createDiv({ cls: "classbinder-muted", text: formatAmount(c.amountCents, messages.format.locale) });
   }
   if (remarks) header.createEl("th", { text: t.page.remarkHeader, attr: { scope: "col" } });
-  header.createEl("th", { cls: "classbinder-sr-only", text: "" });
+  header.createEl("th");
   const body = table.createEl("tbody");
   for (const p of shown) drawRow(view, body, list, p, remarks);
   const foot = table.createEl("tfoot").createEl("tr");
-  const totalHead = foot.createEl("th", { attr: { scope: "row" } });
+  const totalHead = foot.createEl("th", { attr: { scope: "row" } }).createDiv({ cls: "classbinder-list-who" });
   totalHead.createSpan({ cls: "classbinder-list-circle-gap", attr: { "aria-hidden": "true" } });
   totalHead.createSpan({ text: t.page.total });
   for (const c of columnTotals(list, all)) {
@@ -269,7 +269,7 @@ function drawRow(view: GradesView, body: HTMLElement, list: Checklist, p: Partic
   const who = labelOf(view, p.studentId);
   const done = p.isCurrent && isDone(list, p.studentId);
   const row = body.createEl("tr", { cls: [done ? "is-done" : "", p.isCurrent ? "" : "is-left"].filter(Boolean).join(" ") });
-  const name = row.createEl("th", { cls: "classbinder-list-name", attr: { scope: "row" } });
+  const name = row.createEl("th", { cls: "classbinder-list-name", attr: { scope: "row" } }).createDiv({ cls: "classbinder-list-who" });
   // A circle in front of everybody, the same size ticked or not, so the names stay in line; a click completes or resets the row.
   const circle = name.createEl("button", { cls: ["classbinder-list-circle", "clickable-icon"], attr: { type: "button", "aria-pressed": String(done), "aria-label": done ? t.page.rowResetLabel(who) : t.page.rowCompleteLabel(who), title: done ? t.page.rowResetLabel(who) : t.page.rowCompleteLabel(who) } });
   setIcon(circle, done ? "check-circle-2" : "circle");

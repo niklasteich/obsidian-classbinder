@@ -22,6 +22,7 @@ import { renderAdminSection, renderFirstStep, renderNoCourses, renderSetup, star
 import { renderAssessment, startAssessment } from "./view-assessment.js";
 import { renderError, renderMessage, renderStatus } from "./view-widgets.js";
 import { leaveListPage, renderListsSection } from "./lists-view.js";
+import { redrawForNewDay } from "./new-day.js";
 import { loadLists } from "./lists-store.js";
 import { loadDismissed } from "./makeup-store.js";
 import { LISTS_FOLDER, type Checklist } from "./lists.js";
@@ -58,7 +59,7 @@ export class GradesView extends ItemView {
   /** The classes with their students, for the tab "Notizen". */
   notesClasses: AdminClass[] = [];
   /** The day the page was drawn for; a new day (after midnight, or when the window is used again) draws it again, as due dates move. */
-  private shownDay = today();
+  shownDay = today();
   /** The tick lists of the store and the sentences about files that could not be read; what fell away from the make-up list. */
   lists: Checklist[] = [];
   listProblems: string[] = [];
@@ -108,7 +109,11 @@ export class GradesView extends ItemView {
       if (this.mode.kind === "notes") this.render();
     };
     const newDay = () => {
-      if (today() !== this.shownDay && this.store) this.render();
+      if (!this.store) return;
+      const active = activeDocument.activeElement;
+      const inView = active !== null && this.contentEl.contains(active);
+      const typing = inView && ((isNodeOf(active, "HTMLInputElement") && !["checkbox", "button"].includes(active.type)) || isNodeOf(active, "HTMLTextAreaElement") || active.tagName === "SELECT");
+      redrawForNewDay(this, today(), { typing, focusKey: inView ? (active.getAttribute("data-key") ?? null) : null });
     };
     this.registerDomEvent(window, "focus", newDay);
     this.registerInterval(window.setInterval(newDay, 60_000));

@@ -42,7 +42,7 @@ function drawRows(view: GradesView, box: HTMLElement, rows: readonly MakeupRow[]
   table.createEl("caption", { cls: "classbinder-sr-only", text: t.group });
   const header = table.createEl("thead").createEl("tr");
   for (const name of [t.nameHeader, t.whereHeader, t.whatHeader, t.dateHeader]) header.createEl("th", { text: name, attr: { scope: "col" } });
-  header.createEl("th", { cls: "classbinder-sr-only", text: "" });
+  header.createEl("th");
   const body = table.createEl("tbody");
   for (const row of rows) {
     const who = labelOf(view, row.studentId);
@@ -71,7 +71,7 @@ export function renderMakeupGroup(view: GradesView, main: HTMLElement, className
   const printRows = () => open.map((r) => ({ who: labelOf(view, r.studentId), where: t.where(r.className, r.subject), what: r.label, date: whenOf(r) }));
   const box = group(main, t.group, { label: messages.plugin.lists.page.print, icon: "printer", isPrimary: false, onClick: () => openMakeupPrint(view, printRows(), scope, `${view.data!.course.term}`, view.data!.course.className) });
   groupNote(box, t.description);
-  if (open.length > 0) drawRows(view, box.createDiv({ cls: "classbinder-list-scroll" }), open, false);
+  if (open.length > 0) drawRows(view, box.createDiv({ cls: "classbinder-list-scroll is-plain" }), open, false);
   if (away.length > 0) {
     const details = box.createEl("details", { cls: "classbinder-archived-lists" });
     details.createEl("summary", { text: t.dismissedGroup(away.length) });
