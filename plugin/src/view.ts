@@ -20,6 +20,10 @@ import { type PrintWhat } from "./view-export.js";
 import { renderAdminSection, renderFirstStep, renderNoCourses, renderSetup, startAdmin } from "./view-start.js";
 import { renderAssessment, startAssessment } from "./view-assessment.js";
 import { renderError, renderMessage, renderStatus } from "./view-widgets.js";
+import { loadLists } from "./lists-store.js";
+import { loadDismissed } from "./makeup-store.js";
+import { LISTS_FOLDER, type Checklist } from "./lists.js";
+import type { Dismissed, MakeupCourse } from "./makeup.js";
 import { renderNotesSection, takeOverOldNotes, writeNote, writeStudentNote } from "./view-notes.js";
 import { renderPanel } from "./view-panel.js";
 import { renderStats } from "./view-stats.js";
@@ -51,6 +55,17 @@ export class GradesView extends ItemView {
   archivedClasses: ReadonlySet<string> = new Set();
   /** The classes with their students, for the tab "Notizen". */
   notesClasses: AdminClass[] = [];
+  /** The tick lists of the store and the sentences about files that could not be read; what fell away from the make-up list. */
+  lists: Checklist[] = [];
+  listProblems: string[] = [];
+  dismissed: Dismissed = { version: 1, dismissed: [] };
+  /** Read when the tab "Notizen" opens: the courses the make-up list is worked out from. */
+  makeupCourses: MakeupCourse[] = [];
+  /** The filter of the open list page and the scope of the make-up page; kept while the page is drawn again. */
+  listFilter: "all" | "open" = "all";
+  makeupScope: "class" | "all" = "class";
+  /** The box of a list page that takes the focus when the page is drawn again after a tick. */
+  listFocus: string | null = null;
   selectedId: string | null = null;
   sort: Sort = { column: "name", ascending: true };
   /** Detail columns per category, by course and category; unset: open when there is more than one assessment. */
@@ -108,6 +123,7 @@ export class GradesView extends ItemView {
       const migration = await migrateStoreIfNeeded(this.plugin.files, storeFolder);
       if (migration.migrated) new Notice(text.migration.done(migration.backup!), MIGRATION_NOTICE_MS);
       this.store = await loadStore(this.plugin.files, storeFolder);
+      await this.loadLists();
       await this.backUpOncePerDay();
       const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);
       this.people = keyContent === null ? new Map<string, Person>() : parseKeyFilePeople(keyContent);
@@ -131,6 +147,15 @@ export class GradesView extends ItemView {
     }
     // A field of the settings keeps its focus while its value is saved and loaded; the page is drawn again when the field is left.
     if (!this.isEditingSettings()) this.render();
+  }
+
+  /** The lists and what fell away; a list that cannot be read is named and left as it is. */
+  async loadLists(): Promise<void> {
+    const root = this.store!.root;
+    const loaded = await loadLists(this.plugin.files, root);
+    this.lists = loaded.lists;
+    this.listProblems = loaded.problems;
+    this.dismissed = await loadDismissed(this.plugin.files, root);
   }
 
   isEditingSettings(): boolean {
@@ -198,7 +223,9 @@ export class GradesView extends ItemView {
   }
 
   async write(changes: FileChange[], status: string): Promise<void> {
-    if (this.isReadOnly && this.mode.kind !== "admin") {
+    // The lists belong to a class and school year, not to a term: a closed term does not lock them.
+    const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${this.store?.root}/${LISTS_FOLDER}/`));
+    if (this.isReadOnly && this.mode.kind !== "admin" && !onlyLists) {
       new Notice(text.termClosedNotice);
       return;
     }
@@ -216,6 +243,11 @@ export class GradesView extends ItemView {
 
   /** Settings and the administration affect the whole store; course files only the open course. */
   async reloadAfter(paths: string[]): Promise<void> {
+    const lists = paths.filter((p) => p.startsWith(`${this.store?.root}/${LISTS_FOLDER}/`));
+    if (lists.length > 0) {
+      await this.loadLists();
+      if (lists.length === paths.length) return this.render();
+    }
     const touchesStore = this.mode.kind === "admin" || paths.some((p) => p === `${this.store?.root}/settings.json`);
     if (touchesStore) await this.reloadKeepingStatus();
     else await this.reloadCourse();

@@ -34,8 +34,9 @@ const key = (text: string) => text.normalize("NFC").replace(/\s+/g, " ").trim().
 export const nameKeys = (person: { firstName: string; lastName: string }): string[] =>
   [`${person.firstName} ${person.lastName}`, `${person.lastName}, ${person.firstName}`, `${person.lastName} ${person.firstName}`].map(key);
 
-const CODE_NAMES = ["kürzel", "kuerzel", "kennung", "id", "studentid", "code"];
-const NAME_NAMES = ["name", "nachname", "langname", "schüler", "schülerin", "schueler", "student"];
+/** Header words of the files to read (data, not display texts); umlauts are written as escapes. */
+const CODE_NAMES = ["k\u00fcrzel", "kuerzel", "kennung", "id", "studentid", "code"];
+const NAME_NAMES = ["name", "nachname", "langname", "sch\u00fcler", "sch\u00fclerin", "schueler", "student"];
 const VALUE_NAMES = ["wert", "ergebnis", "note", "punkte", "prozent", "value", "result", "grade", "points", "percent"];
 
 /** The columns by their names (a code column wins over a name column); without a name that tells, the first two. */

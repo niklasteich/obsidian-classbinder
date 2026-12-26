@@ -136,7 +136,11 @@ export function removedTicks(list: Checklist, edit: ChecklistEdit): { name: stri
 
 export function editChecklist(list: Checklist, edit: ChecklistEdit): Checklist {
   const kept = new Set(edit.columns.map((c) => c.id));
-  const done = Object.fromEntries(Object.entries(list.done).map(([id, ids]) => [id, ids.filter((c) => kept.has(c))]).filter(([, ids]) => (ids as string[]).length > 0));
+  const done: Record<string, string[]> = {};
+  for (const [id, ids] of Object.entries(list.done)) {
+    const left = ids.filter((c) => kept.has(c));
+    if (left.length > 0) done[id] = left;
+  }
   return { ...list, name: edit.name, columns: edit.columns, excluded: edit.excluded, done };
 }
 

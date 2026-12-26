@@ -12,12 +12,15 @@ export const SET_APART = "is-set-apart";
 export const GRADES = [1, 2, 3, 4, 5, 6] as const;
 export const MAX_REASON = 200;
 
+/** A page inside the tab "Notizen": one tick list, or the make-up list. */
+export type NotesPage = { kind: "list"; id: string } | { kind: "makeup" };
+
 export type Mode =
   | { kind: "table" }
   | { kind: "lesson"; date: string; category: Category }
   | { kind: "assessment"; setup: AssessmentSetup }
   | { kind: "stats" }
-  | { kind: "notes" }
+  | { kind: "notes"; page?: NotesPage }
   | { kind: "admin" };
 
 /** One user action can change several files (entries and manual grades); undo restores all of them. Content null removes a file. */

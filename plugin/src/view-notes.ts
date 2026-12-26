@@ -9,13 +9,20 @@ import { messages, translations } from "../../src/core/index.js";
 import { noteSections, type NoteListing, type NoteSections } from "./notes-targets.js";
 import { renderEmptyStart } from "./view-start.js";
 import { renderNotesPage } from "./notes-view.js";
+import { createList, renderListPage, renderListsGroup } from "./lists-view.js";
+import { renderMakeupPage } from "./makeup-view.js";
+import { loadMakeupCourses } from "./makeup-store.js";
 import { renderStatus } from "./view-widgets.js";
 import { shownDate, today } from "./view-helpers.js";
 import { text } from "./view-shared.js";
 
 /** Opens the tab "Notizen". */
 export async function startNotes(view: GradesView): Promise<void> {
-  if (view.store) view.notesClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
+  if (view.store) {
+    view.notesClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
+    await view.loadLists();
+    view.makeupCourses = await loadMakeupCourses(view.plugin.files, view.store, new Set(view.plugin.settings.closedTerms), view.archivedClasses);
+  }
   view.mode = { kind: "notes" };
   view.status = null;
   view.render();
@@ -75,6 +82,9 @@ export async function writeTo(view: GradesView, listing: NoteListing): Promise<v
 }
 
 export function renderNotesSection(view: GradesView, root: HTMLElement): void {
+  const page = view.mode.kind === "notes" ? view.mode.page : undefined;
+  if (page?.kind === "list") return renderListPage(view, root, page.id);
+  if (page?.kind === "makeup") return renderMakeupPage(view, root);
   const { course } = view.data!;
   const courses = view.store!.courses;
   const settings = view.plugin.settings;
@@ -92,6 +102,8 @@ export function renderNotesSection(view: GradesView, root: HTMLElement): void {
     emptyStart: (box, fallback) => renderEmptyStart(view, box, async () => view.notesClasses, fallback),
     chooseTerm: (term) => void chooseNotesClass(view, term, course.className),
     chooseClass: (className) => void chooseNotesClass(view, course.term, className),
+    addList: () => createList(view),
+    renderLists: (main) => renderListsGroup(view, main),
     say: (message) => {
       view.status = { message, canUndo: false };
       renderStatus(view, root);
