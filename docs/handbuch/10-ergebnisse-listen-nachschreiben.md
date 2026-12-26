@@ -10,8 +10,16 @@ Hast du die Ergebnisse einer Leistung schon in einer Tabelle (zum Beispiel aus e
 2. Klicke oben auf **Aus CSV füllen**.
 3. Wähle die CSV-Datei. Excel und LibreOffice speichern sie unter *Speichern unter › CSV*. Trennzeichen (Semikolon, Komma, Tabulator) und Zeichensatz erkennt Classbinder selbst.
 4. Prüfe oben, welche Spalte die Person nennt (Kürzel oder Name) und welche das Ergebnis. Classbinder rät beides (hat die Datei eine Kürzel- und eine Namensspalte, wählt es das Kürzel vor); du kannst es ändern.
+
+   ![Dialog „Aus CSV füllen“ mit der gewählten Datei, den beiden Spalten, der Zusammenfassung und den nicht zugeordneten Zeilen](bilder/results-import.png)
+
 5. Lies die Zusammenfassung („18 von 24 übernommen, 3 nicht zugeordnet, 2 ungültig, 1 leer, 2 fehlen in der Datei“; die Zahlen der Personen ergeben zusammen die Klasse) und kläre, was markiert ist. Dann klickst du auf **Tabelle füllen**. Ungültige, leere und fehlende Zeilen und die, die du weglässt, bleiben einfach leer und blockieren das Füllen nicht.
+
+   ![Unterer Teil des Dialogs: nicht übernommene Werte, Abweichungen von der Tabelle mit „Übernehmen“, fehlende Personen und der Knopf „Tabelle füllen“](bilder/results-import-conflicts.png)
+
 6. Die Werte stehen jetzt in der Eingabe, **noch nicht gespeichert**. Sieh sie dir an und speichere wie gewohnt.
+
+   ![Gefüllte Eingabeliste, darunter die Meldung „17 Ergebnisse in die Tabelle eingetragen“](bilder/results-import-fill.png)
 
 Wichtig zu wissen:
 
