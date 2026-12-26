@@ -57,6 +57,6 @@ export function renderTabs<Id extends string>(
     });
     buttons.set(tab.id, button);
   }
-  // display: contents (see styles): the panel only names the content for assistive technology, the layout stays.
+  // The panel names the content for assistive technology; its style gives it the same column layout as the view (see styles).
   return parent.createDiv({ cls: "classbinder-tabpanel", attr: { role: "tabpanel", id: `${options.idPrefix}-panel`, "aria-labelledby": `${options.idPrefix}-tab-${options.active}` } });
 }
