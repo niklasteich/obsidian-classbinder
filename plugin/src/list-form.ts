@@ -15,8 +15,12 @@ export interface ListFormOptions {
   people: readonly (readonly [string, string])[];
   /** The people left out so far. */
   excluded: ReadonlySet<string>;
-  /** Called with the edit; the answer is a sentence that says why it was refused, or null. */
-  onSubmit: (edit: ChecklistEdit, old: Checklist | null) => Promise<string | null>;
+  /** A list to copy from: its name, columns with amounts and remark setting fill the new list's form. Nothing else of it (no ticks, remarks, due date, archive status). */
+  template?: Checklist;
+  /** Where the class can be chosen (a copy): the classes, the one to start with, and who is in a class. `people` and `excluded` then hold the people of the starting class. */
+  classes?: { names: readonly string[]; selected: string; peopleOf: (className: string) => readonly (readonly [string, string])[] };
+  /** Called with the edit and the class chosen (the starting class where there is no choice); the answer is a sentence that says why it was refused, or null. */
+  onSubmit: (edit: ChecklistEdit, old: Checklist | null, className?: string) => Promise<string | null>;
 }
 
 export class ListFormModal extends Modal {
@@ -24,23 +28,30 @@ export class ListFormModal extends Modal {
   private hasRemarks: boolean;
   private due: string;
   private columns: FormColumn[];
-  private readonly chosen: Set<string>;
+  private chosen: Set<string>;
+  private people: readonly (readonly [string, string])[];
+  private className: string | undefined;
+  private peopleBox!: HTMLElement;
   private columnsBox!: HTMLElement;
   private error!: HTMLElement;
 
   constructor(app: App, private readonly options: ListFormOptions) {
     super(app);
     const list = options.list;
-    this.name = list?.name ?? "";
-    this.hasRemarks = list ? hasRemarks(list) : false;
+    const source = list ?? options.template ?? null;
+    this.name = source?.name ?? "";
+    this.hasRemarks = source ? hasRemarks(source) : false;
     this.due = list?.due ?? "";
-    this.columns = list ? list.columns.map((c) => ({ id: c.id, name: c.name, amount: c.amountCents === undefined ? "" : typedAmount(c.amountCents, messages.format.decimalSeparator) })) : [{ name: "", amount: "" }];
+    this.people = options.people;
+    this.className = options.classes?.selected;
+    // A column taken from a template has no id: the new list gets ids of its own.
+    this.columns = source ? source.columns.map((c) => ({ ...(list ? { id: c.id } : {}), name: c.name, amount: c.amountCents === undefined ? "" : typedAmount(c.amountCents, messages.format.decimalSeparator) })) : [{ name: "", amount: "" }];
     this.chosen = new Set(options.people.map(([id]) => id).filter((id) => !options.excluded.has(id)));
   }
 
   onOpen(): void {
     const { contentEl } = this;
-    this.setTitle(this.options.list ? t.editTitle : t.newTitle);
+    this.setTitle(this.options.list ? t.editTitle : this.options.template ? t.copyTitle : t.newTitle);
     contentEl.addClass("classbinder-modal");
     let first: HTMLElement | null = null;
     new Setting(contentEl).setName(t.name).addText((input) => {
@@ -48,6 +59,7 @@ export class ListFormModal extends Modal {
       input.inputEl.setAttr("aria-label", t.name);
       first = input.inputEl;
     });
+    if (this.options.classes) this.drawClassChoice(this.options.classes);
     new Setting(contentEl).setName(t.due).setDesc(t.dueDescription).addText((input) => {
       input.inputEl.type = "date";
       input.setValue(this.due).onChange((v) => (this.due = v));
@@ -58,6 +70,7 @@ export class ListFormModal extends Modal {
     this.columnsBox = columnsSetting.controlEl.createDiv({ cls: "classbinder-list-columns" });
     this.drawColumns();
     new Setting(contentEl).setName(t.remarks).setDesc(t.remarksDescription).addToggle((toggle) => toggle.setValue(this.hasRemarks).onChange((on) => (this.hasRemarks = on)));
+    this.peopleBox = contentEl.createDiv();
     this.drawPeople();
     this.error = contentEl.createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     new Setting(contentEl)
@@ -93,11 +106,26 @@ export class ListFormModal extends Modal {
     });
   }
 
+  /** The class of a copy; another class shows its people, all of them chosen. */
+  private drawClassChoice(classes: NonNullable<ListFormOptions["classes"]>): void {
+    new Setting(this.contentEl).setName(messages.plugin.lists.chooseClass.label).addDropdown((d) => {
+      for (const name of classes.names) d.addOption(name, name);
+      d.setValue(classes.selected).onChange((name) => {
+        this.className = name;
+        this.people = classes.peopleOf(name);
+        this.chosen = new Set(this.people.map(([id]) => id));
+        this.drawPeople();
+      });
+      d.selectEl.setAttr("aria-label", messages.plugin.lists.chooseClass.label);
+    });
+  }
+
   private drawPeople(): void {
-    const setting = new Setting(this.contentEl).setName(t.people).setDesc(this.options.people.length === 0 ? t.noPeople : t.peopleDescription);
+    this.peopleBox.empty();
+    const setting = new Setting(this.peopleBox).setName(t.people).setDesc(this.people.length === 0 ? t.noPeople : t.peopleDescription);
     setting.settingEl.addClass("classbinder-setting-stacked");
     const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": t.people } });
-    for (const [id, label] of this.options.people) {
+    for (const [id, label] of this.people) {
       const row = group.createEl("label", { cls: "classbinder-check" });
       const box = row.createEl("input", { type: "checkbox" });
       box.checked = this.chosen.has(id);
@@ -107,7 +135,7 @@ export class ListFormModal extends Modal {
   }
 
   private async submit(): Promise<void> {
-    const everybody = this.options.people.map(([id]) => id);
+    const everybody = this.people.map(([id]) => id);
     const edit = checkListForm({ name: this.name, hasRemarks: this.hasRemarks, due: this.due, columns: this.columns, chosen: [...this.chosen], everybody }, this.options.list);
     if ("problem" in edit) return void this.error.setText(edit.problem);
     const lost = this.options.list ? removedTicks(this.options.list, edit) : [];
@@ -118,7 +146,7 @@ export class ListFormModal extends Modal {
   }
 
   private async save(edit: ChecklistEdit): Promise<void> {
-    const problem = await this.options.onSubmit(edit, this.options.list);
+    const problem = await this.options.onSubmit(edit, this.options.list, this.className);
     if (problem === null) this.close();
     else this.error.setText(problem);
   }

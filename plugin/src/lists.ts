@@ -53,8 +53,8 @@ export const nextColumnId = (columns: readonly { id: string }[]): string => {
   for (let n = 1; ; n++) if (!used.has(`c${n}`)) return `c${n}`;
 };
 
-export function newChecklist(input: { id: string; name: string; className: string; hasRemarks?: boolean; columns: ChecklistColumn[]; excluded?: string[] }): Checklist {
-  return { version: 1, id: input.id, name: input.name, className: input.className, ...(input.hasRemarks === undefined ? {} : { hasRemarks: input.hasRemarks }), columns: input.columns, excluded: input.excluded ?? [], done: {}, remarks: {} };
+export function newChecklist(input: { id: string; name: string; className: string; hasRemarks?: boolean; due?: string | undefined; columns: ChecklistColumn[]; excluded?: string[] }): Checklist {
+  return { version: 1, id: input.id, name: input.name, className: input.className, ...(input.due ? { due: input.due } : {}), ...(input.hasRemarks === undefined ? {} : { hasRemarks: input.hasRemarks }), columns: input.columns, excluded: input.excluded ?? [], done: {}, remarks: {} };
 }
 
 export interface Member {

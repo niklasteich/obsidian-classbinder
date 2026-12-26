@@ -593,6 +593,7 @@ const de = {
       form: {
         newTitle: "Neue Liste",
         editTitle: "Liste bearbeiten",
+        copyTitle: "Liste kopieren",
         name: "Name",
         namePlaceholder: "Ausflug Berlin 2027",
         nameEmpty: "Bitte gib der Liste einen Namen.",
@@ -642,6 +643,7 @@ const de = {
         delete: "Löschen",
         print: "Drucken / PDF",
         exportCsv: "Als CSV exportieren",
+        copy: "Liste kopieren",
         csvDone: (path: string) => `Liste exportiert: ${path}`,
         csvDesktopOnly: "Der Export geht nur am Computer.",
         removePerson: (who: string) => `Aus der Liste nehmen: ${who}`,

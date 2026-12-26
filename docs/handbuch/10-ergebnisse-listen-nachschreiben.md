@@ -56,6 +56,7 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 - **Bearbeiten:** Name, Spalten, Bemerkungen und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
 Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
 
+- **Kopieren:** Das Symbol mit den zwei Blättern öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
 - **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „aus dem Archiv holen“ zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
 - **Als CSV exportieren:** öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:

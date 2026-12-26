@@ -8,7 +8,7 @@ vi.mock("obsidian", async () => {
 import { messages } from "../../src/core/index.js";
 import { overdueCount, renderListsSection } from "../../plugin/src/lists-view.js";
 import { editChecklist, newChecklist, setRemark, toggleDone } from "../../plugin/src/lists.js";
-import { FakeEl, installGlobals, settingsOf } from "../support/fake-ui.js";
+import { FakeEl, FakeModal, installGlobals, settingsOf } from "../support/fake-ui.js";
 
 const t = messages.plugin.lists;
 const dayFromToday = (offset: number) => {
@@ -198,8 +198,55 @@ describe("plugin: the page of a list", () => {
     const root = new FakeEl("div");
     renderListsSection(page().view, root as never);
     const names = root.all().map((e) => e.attrs["aria-label"]);
-    for (const label of [t.page.print, t.page.exportCsv, t.page.archive, t.page.delete]) expect(names).toContain(label);
+    for (const label of [t.page.print, t.page.copy, t.page.exportCsv, t.page.archive, t.page.delete]) expect(names).toContain(label);
     expect(root.all().find((e) => e.classes.has("classbinder-back"))!.all().map((e) => e.textContent)).toContain(t.back);
+  });
+
+  describe("copying a list", () => {
+    const copyButton = (root: FakeEl) => root.all().find((e) => e.attrs["aria-label"] === t.page.copy)!;
+    const clickLabel = (modal: FakeModal, label: string) => modal.contentEl.all().find((e) => e.tag === "button" && e.textContent === label)!.listeners.get("click")![0]!({});
+
+    it("has the icon on the page of an active and of an archived list", () => {
+      for (const l of [toggleDone(list, "AB123", "c1"), { ...list, isArchived: true }]) {
+        const root = new FakeEl("div");
+        renderListsSection(page([l]).view, root as never);
+        expect(copyButton(root)).toBeDefined();
+      }
+    });
+
+    it("opens the form filled from the list, and saves nothing before Create", () => {
+      const { view, writes } = page([toggleDone({ ...list, due: dayFromToday(3) }, "AB123", "c1")]);
+      const root = new FakeEl("div");
+      renderListsSection(view, root as never);
+      FakeModal.opened.length = 0;
+      copyButton(root).fire("click");
+      const modal = FakeModal.opened[0]!;
+      expect(modal.titleText).toBe(t.form.copyTitle);
+      expect(modal.contentEl.all().some((e) => e.type === "text" && e.value === "Ausflug")).toBe(true);
+      clickLabel(modal, messages.plugin.cancel);
+      expect(writes).toEqual([]);
+    });
+
+    it("creates a new list without ticks and remarks, leaves the original alone and opens the copy", async () => {
+      const original = setRemark(toggleDone({ ...list, due: dayFromToday(-2) }, "AB123", "c1"), "AB123", "Montag");
+      const { view, writes, raw } = page([original]);
+      const root = new FakeEl("div");
+      renderListsSection(view, root as never);
+      FakeModal.opened.length = 0;
+      copyButton(root).fire("click");
+      clickLabel(FakeModal.opened[0]!, t.form.create);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(writes).toHaveLength(1);
+      const change = writes[0]![0]!;
+      const copy = JSON.parse(change.content!);
+      expect(change.path).not.toBe("Classbinder/lists/lview0001.json");
+      expect(copy).toMatchObject({ name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Geld", amountCents: 1500 }], done: {}, remarks: {} });
+      expect(copy).not.toHaveProperty("due");
+      expect(copy).not.toHaveProperty("isArchived");
+      expect(copy.id).not.toBe("lview0001");
+      expect(raw.mode).toEqual({ kind: "lists", listId: copy.id });
+      expect(raw.lists[0]).toBe(original);
+    });
   });
 
   it("shows codes instead of names while names are hidden", () => {

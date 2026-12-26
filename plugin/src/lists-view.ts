@@ -146,15 +146,41 @@ function addList(view: GradesView, className: string | null): void {
   }).open();
 }
 
+const peopleOfClass = (view: GradesView, className: string) => currentIds(view, className).map((id) => [id, labelOf(view, id)] as const);
+
+/** A list of its own from what the form made: new id, no ticks, no remarks. */
+async function addNewList(view: GradesView, edit: ChecklistEdit, className: string): Promise<Checklist> {
+  const list = newChecklist({ id: newListId(Date.now(), Math.random()), name: edit.name, className, hasRemarks: edit.hasRemarks, due: edit.due, columns: edit.columns, excluded: edit.excluded });
+  await view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name));
+  return list;
+}
+
 function createList(view: GradesView, className: string): void {
-  const ids = currentIds(view, className);
   new ListFormModal(view.app, {
     list: null,
-    people: ids.map((id) => [id, labelOf(view, id)] as const),
+    people: peopleOfClass(view, className),
     excluded: new Set(),
     onSubmit: async (edit) => {
-      const list = newChecklist({ id: newListId(Date.now(), Math.random()), name: edit.name, className, hasRemarks: edit.hasRemarks, columns: edit.columns, excluded: edit.excluded });
-      await view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name));
+      await addNewList(view, edit, className);
+      return null;
+    },
+  }).open();
+}
+
+/** The form "New list", filled from a list; the class can be chosen. Only "Create" saves, and the new list opens. */
+function copyList(view: GradesView, list: Checklist): void {
+  const names = classNames(view).filter((n) => !view.archivedClasses.has(n));
+  const selected = names.includes(list.className) ? list.className : names[0];
+  if (selected === undefined) return void new Notice(t.noClasses);
+  new ListFormModal(view.app, {
+    list: null,
+    template: list,
+    people: peopleOfClass(view, selected),
+    excluded: new Set(),
+    classes: { names, selected, peopleOf: (name) => peopleOfClass(view, name) },
+    onSubmit: async (edit, _old, className) => {
+      const copy = await addNewList(view, edit, className ?? selected);
+      openList(view, copy.id);
       return null;
     },
   }).open();
@@ -210,6 +236,7 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   actionButton(actions, { label: t.page.edit, icon: "pencil", isPrimary: false, onClick: () => editList(view, list) });
   const icon = (label: string, name: string, onClick: () => void) => button(view, actions, { label, icon: name, square: true, tooltip: label, onClick });
   icon(t.page.print, "printer", () => openListPrint(view, list, printPeople(view, list), namesShown(view)));
+  icon(t.page.copy, "copy", () => copyList(view, list));
   icon(t.page.exportCsv, "download", () => openCsvExport(view, list, printPeople(view, list), namesShown(view)));
   icon(list.isArchived ? t.page.unarchive : t.page.archive, list.isArchived ? "archive-restore" : "archive", () => archiveList(view, list));
   icon(t.page.delete, "trash-2", () => deleteList(view, list));

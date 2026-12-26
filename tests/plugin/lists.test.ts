@@ -79,6 +79,11 @@ describe("plugin: checklists", () => {
     expect(people.find((p) => p.studentId === "EF789")?.isCurrent).toBe(true);
   });
 
+  it("keeps the due date of a new list", () => {
+    expect(newChecklist({ id: "ldue00001", name: "A", className: "AX23", columns: [{ id: "c1", name: "A" }], due: "2027-01-15" }).due).toBe("2027-01-15");
+    expect("due" in newChecklist({ id: "ldue00002", name: "A", className: "AX23", columns: [{ id: "c1", name: "A" }] })).toBe(false);
+  });
+
   it("is done for a student only when every column is ticked, and toggles back", () => {
     const two = editChecklist(money, { name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Anmeldung" }, { id: "c2", name: "Geld" }], excluded: [] });
     const once = toggleDone(two, "AB123", "c1");

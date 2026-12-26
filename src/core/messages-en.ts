@@ -577,6 +577,7 @@ export const en: Messages = {
       form: {
         newTitle: "New list",
         editTitle: "Edit list",
+        copyTitle: "Copy list",
         name: "Name",
         namePlaceholder: "Trip to Berlin 2027",
         nameEmpty: "Please give the list a name.",
@@ -626,6 +627,7 @@ export const en: Messages = {
         delete: "Delete",
         print: "Print / PDF",
         exportCsv: "Export as CSV",
+        copy: "Copy list",
         csvDone: (path: string) => `List exported: ${path}`,
         csvDesktopOnly: "Export works only on a computer.",
         removePerson: (who: string) => `Take off the list: ${who}`,
