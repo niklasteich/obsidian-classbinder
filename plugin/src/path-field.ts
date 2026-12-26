@@ -1,7 +1,8 @@
-import { Notice, Setting, TFolder, type App, type TextComponent } from "obsidian";
+import { Notice, Setting, type App, type TextComponent } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { toSettingsPath } from "./file-access.js";
 import { attachPathSuggest } from "./path-suggest.js";
+import { vaultFilePaths, vaultFolderPaths } from "./path-vault.js";
 import { styleButton } from "./admin-rows.js";
 
 const text = messages.plugin.settings;
@@ -54,7 +55,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
       const isFolder = options.kind === "folder";
       reveal = attachPathSuggest(input.inputEl, {
         app,
-        entries: () => (isFolder ? vaultFolders(app) : vaultFiles(app, options.extensions ?? [])),
+        entries: () => (isFolder ? vaultFolderPaths(app.vault.getRoot()) : vaultFilePaths(app.vault.getRoot(), options.extensions ?? [])),
         emptyText: isFolder ? text.noFolders : text.noCsvFiles,
       }).reveal;
     }
@@ -86,24 +87,6 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
     });
   }
   return { setValue: (value) => void field?.setValue(value), inputEl: inputEl! };
-}
-
-/** The folders of the vault, not the hidden ones. */
-function vaultFolders(app: App): string[] {
-  return app.vault
-    .getAllLoadedFiles()
-    .filter((f): f is TFolder => f instanceof TFolder && !f.isRoot() && !f.path.split("/").some((part) => part.startsWith(".")))
-    .map((f) => f.path)
-    .sort((a, b) => a.localeCompare(b, "de"));
-}
-
-/** The files of the vault with one of the extensions. */
-function vaultFiles(app: App, extensions: readonly string[]): string[] {
-  return app.vault
-    .getFiles()
-    .filter((f) => extensions.includes(f.extension.toLowerCase()))
-    .map((f) => f.path)
-    .sort((a, b) => a.localeCompare(b, "de"));
 }
 
 /** A vault path made absolute; a full path (/… or ~/…) and an empty field stay as they are. */
