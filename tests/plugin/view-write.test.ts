@@ -141,5 +141,16 @@ describe("plugin: writing from the grades view", () => {
       expect(shown.join()).toContain("Datei nicht geladen");
       expect(t.disk.files.get(ENTRIES)).toBe(before);
     });
+
+    it("keeps the step for another try when the file cannot be read while taking it back", async () => {
+      const t = await openGradesView();
+      const before = t.disk.files.get(ENTRIES);
+      await setMark(t.view, t.row("GV390"), lesson, 1, false);
+      t.disk.failRead.set(ENTRIES, "Datei nicht geladen");
+      await t.view.undo();
+      t.disk.failRead.clear();
+      await t.view.undo();
+      expect(t.disk.files.get(ENTRIES)).toBe(before);
+    });
   });
 });
