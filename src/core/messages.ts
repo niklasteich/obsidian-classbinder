@@ -197,6 +197,7 @@ const de = {
       notRegistered: (id: string, where: string) => `${id} steht in ${where}, aber nicht im Register student-ids.json`,
       checkDigit: (id: string, where: string) => `${id} in ${where} hat eine falsche Prüfziffer`,
     },
+    writeFailed: (reason: string) => `Das Speichern hat nicht geklappt, nichts wurde geändert: ${reason}`,
     backup: {
       failed: (reason: string) => `Die tägliche Sicherung der Datenablage hat nicht geklappt: ${reason}`,
       unknownSnapshot: (name: string) => `Die Sicherung „${name}“ gibt es nicht oder sie ist leer.`,

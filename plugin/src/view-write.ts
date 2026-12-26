@@ -10,6 +10,16 @@ import type { GradesView } from "./view.js";
 /** Names the files another device changed in the meantime; the notice stays until it is closed. */
 const warnChangedElsewhere = (changed: readonly string[]): void => void new Notice(text.changedElsewhere(changed.map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ")), 0);
 
+/** All the changes or none; a failed write is said in a notice (the files stand as they were) and gives null. */
+async function applyAll(view: GradesView, changes: FileChange[]): Promise<FileChange[] | null> {
+  try {
+    return await applyChanges(view.plugin.files, changes);
+  } catch (error) {
+    new Notice(text.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
+    return null;
+  }
+}
+
 /** Writes with undo: a closed term is not written, and neither is a file another device has changed. */
 export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<void> {
   // The lists belong to a class, not to a term: a closed term does not lock them.
@@ -25,7 +35,9 @@ export async function writeChanges(view: GradesView, changes: FileChange[], stat
     await view.reload(false);
     return;
   }
-  view.undoSteps.push(await applyChanges(view.plugin.files, changes));
+  const before = await applyAll(view, changes);
+  if (before === null) return;
+  view.undoSteps.push(before);
   view.status = { message: status, canUndo: true };
   await view.reloadAfter(changes.map((c) => c.path));
 }
@@ -65,9 +77,10 @@ export async function undoLast(view: GradesView): Promise<void> {
     await view.reload(false);
     return;
   }
-  for (const { path, content } of step) {
-    if (content === null) await view.plugin.files.remove(path);
-    else await view.plugin.files.write(path, content);
+  // As every other write: all of it or nothing, and a step that failed stays for another try.
+  if ((await applyAll(view, step)) === null) {
+    view.undoSteps.push(step);
+    return;
   }
   view.status = { message: text.undone, canUndo: view.undoSteps.length > 0 };
   await view.reloadAfter(step.map((c) => c.path));

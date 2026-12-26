@@ -180,6 +180,7 @@ export const en: Messages = {
       notRegistered: (id: string, where: string) => `${id} is in ${where} but not in the register student-ids.json`,
       checkDigit: (id: string, where: string) => `${id} in ${where} has a wrong check digit`,
     },
+    writeFailed: (reason: string) => `Saving did not work, nothing was changed: ${reason}`,
     backup: {
       failed: (reason: string) => `The daily backup of the data store did not work: ${reason}`,
       unknownSnapshot: (name: string) => `The backup "${name}" does not exist or is empty.`,
