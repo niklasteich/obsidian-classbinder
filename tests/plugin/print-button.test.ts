@@ -101,3 +101,11 @@ describe("plugin: printer and window buttons in conversation view and Grade less
     expect(conversation + view).not.toMatch(/c\.pdf|participationList\.lessonButton/);
   });
 });
+
+describe("plugin: the make-up list when a course file cannot be read", () => {
+  it("says so instead of showing an empty list that reads as nobody being open", () => {
+    const source = readFileSync("plugin/src/view-print.ts", "utf8");
+    expect(source).toContain("messages.plugin.printDialog.makeup.unreadable(");
+    expect(source).not.toContain(".catch(() => [])");
+  });
+});

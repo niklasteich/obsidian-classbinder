@@ -853,6 +853,7 @@ export const en: Messages = {
         allClasses: "All classes",
         people: "Who goes on the sheet",
         peopleDescription: "People you untick are left off this printout only; the choice is not saved.",
+        unreadable: (reason: string) => `The make-up list cannot be worked out because a file cannot be read: ${reason}`,
         nothingOpen: "Nobody is open: everybody has a result or was not excused.",
         noneChosen: "Nobody is chosen.",
         row: (who: string, className: string, subject: string, what: string, date: string) => `${who} · ${className} · ${subject} · ${what} · ${date}`,

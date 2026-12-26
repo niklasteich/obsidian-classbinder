@@ -1,3 +1,5 @@
+import { Notice } from "obsidian";
+import { messages } from "../../src/core/index.js";
 import type { DataSheet } from "./data-sheet.js";
 import type { GradesView } from "./view.js";
 import { conversationData, type ConversationData } from "./conversation.js";
@@ -34,9 +36,13 @@ function exportHost(view: GradesView): ExportHost {
 /** The one dialog for paper and PDF, with the choice the entry point stands for. */
 export function openPrint(view: GradesView, what: PrintWhat, studentId: string | null = null): void {
   void (async () => {
-    // The make-up list is worked out from the entries of every open course; a store that cannot be read gives an empty list and leaves the other printouts alone.
+    // The make-up list is worked out from the entries of every open course; a store that cannot be read is said in a notice and leaves the other printouts alone.
     if (view.store && studentId === null) {
-      view.makeupCourses = await loadMakeupCourses(view.plugin.files, view.store, new Set(view.plugin.settings.closedTerms), view.archivedClasses).catch(() => []);
+      view.makeupCourses = await loadMakeupCourses(view.plugin.files, view.store, new Set(view.plugin.settings.closedTerms), view.archivedClasses).catch((error: unknown) => {
+        // An empty list would read as "nobody is open": say that the files could not be read instead.
+        new Notice(messages.plugin.printDialog.makeup.unreadable(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
+        return [];
+      });
     }
     openPrintDialog(exportHost(view), what, studentId);
   })();

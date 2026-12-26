@@ -870,6 +870,7 @@ const de = {
         allClasses: "Alle Klassen",
         people: "Wer auf das Blatt kommt",
         peopleDescription: "Abgewählte Personen fehlen nur auf diesem Ausdruck; die Auswahl wird nicht gespeichert.",
+        unreadable: (reason: string) => `Die Nachschreibliste lässt sich nicht berechnen, weil eine Datei nicht lesbar ist: ${reason}`,
         nothingOpen: "Es ist niemand offen: Alle haben ein Ergebnis oder waren nicht entschuldigt.",
         noneChosen: "Es ist niemand ausgewählt.",
         row: (who: string, className: string, subject: string, what: string, date: string) => `${who} · ${className} · ${subject} · ${what} · ${date}`,
