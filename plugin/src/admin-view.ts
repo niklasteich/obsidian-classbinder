@@ -51,6 +51,7 @@ export interface AdminContext {
   today: string;
   state: AdminState;
   shownDate: (iso: string) => string;
+  /** Throws NotSavedError when nothing was saved: a dialog then stays open, and nothing that follows is done. */
   write: (changes: FileChange[], status: string) => Promise<void>;
   /** Calculated result of a course, for taking its final grades into the next term. */
   courseResult: (courseId: string) => Promise<CourseResult>;

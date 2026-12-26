@@ -1,3 +1,4 @@
+import { withoutDialog } from "./dialog-save.js";
 import type { FileChange } from "./changes.js";
 import type { AdminContext } from "./admin-view.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
@@ -25,9 +26,9 @@ export function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
       .setName(label)
       .setDesc(`${admin.keyKinds[key.type]} · ${admin.keyCalcShort[key.type === "pointSteps" ? "points" : usesPercent(key) ? "percent" : "marks"]} · ${users.length === 0 ? admin.keyUnused : admin.keyUsedBy(users.join(", "))}`)
       .addExtraButton((b) => b.setIcon("pencil").setTooltip(admin.editKey(label)).onClick(() => keyForm(ctx, key)))
-      .addExtraButton((b) => b.setIcon("copy").setTooltip(admin.copyKey(label)).onClick(() => void copyGradeKey(ctx, key)))
+      .addExtraButton((b) => b.setIcon("copy").setTooltip(admin.copyKey(label)).onClick(() => void withoutDialog(copyGradeKey(ctx, key))))
       .addExtraButton((b) => b.setIcon("download").setTooltip(admin.exportKey(label)).onClick(() => void exportGradeKey(ctx, key)))
-      .addExtraButton((b) => b.setIcon("trash-2").setTooltip(admin.deleteKey(label)).onClick(() => void deleteGradeKey(ctx, key)));
+      .addExtraButton((b) => b.setIcon("trash-2").setTooltip(admin.deleteKey(label)).onClick(() => void withoutDialog(deleteGradeKey(ctx, key))));
   }
 }
 

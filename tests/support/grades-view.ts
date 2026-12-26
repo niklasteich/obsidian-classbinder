@@ -39,7 +39,7 @@ export async function openGradesView(over: Partial<PluginSettings> = {}) {
   const files = trackedFiles(disk as FileAccess);
   const settings = { ...DEFAULT_SETTINGS, storeFolder: "Store", lastTerm: "2026/27-1", lastClass: "AX23", lastCourse: "AX23-D", ...over };
   const app = { workspace: { getLeavesOfType: () => [] } };
-  const plugin = { files, settings, saveData: async () => undefined, notes: { onCleared: null } };
+  const plugin = { manifest: { version: "0.0.0" }, files, settings, saveData: async () => undefined, notes: { onCleared: null } };
   class QuietView extends GradesView {
     drawn = 0;
     override renderPage(): void {

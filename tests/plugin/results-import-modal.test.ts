@@ -7,6 +7,7 @@ vi.mock("obsidian", async () => {
 
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
+import { en } from "../../src/core/messages-en.js";
 import { nameKeys, type PlanStudent } from "../../plugin/src/results-import.js";
 import { ResultsImportModal, type ResultsImportContext } from "../../plugin/src/results-import-modal.js";
 import { startResultsImport } from "../../plugin/src/view-results-import.js";
@@ -166,5 +167,14 @@ describe("plugin: the wiring of 'Fill from CSV' in the entry table", () => {
     expect(modal.contentEl.all().some((e) => settingsOf.get(e)?.description === t.problems.ambiguous)).toBe(true);
     buttonsOf(modal, t.fill)[0]!.fire("click");
     expect([...results]).toEqual([["AB103", "30"]]);
+  });
+
+  it.each([
+    [1, "1 von 3 übernommen, 1 weicht ab, 1 fehlt in der Datei.", "1 of 3 taken over, 1 differs, 1 missing in the file."],
+    [2, "1 von 3 übernommen, 2 weichen ab, 2 fehlen in der Datei.", "1 of 3 taken over, 2 differ, 2 missing in the file."],
+  ])("puts the summary in the right number for %i", (n, german, english) => {
+    const counts = { taken: 1, total: 3, differ: n, unmatched: 0, invalid: 0, blank: 0, missing: n };
+    expect(t.summary(counts)).toBe(german);
+    expect(en.plugin.resultsImport.summary(counts)).toBe(english);
   });
 });

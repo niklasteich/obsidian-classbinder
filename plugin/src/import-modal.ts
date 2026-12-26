@@ -1,3 +1,4 @@
+import { SaveLock } from "./dialog-save.js";
 import { Modal, Setting, type App, type ButtonComponent } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { decodeCsv } from "./csv.js";
@@ -13,6 +14,7 @@ const admin = messages.plugin.admin;
 export class ImportModal extends Modal {
   private plan: ImportPlan | null = null;
   private preview!: HTMLElement;
+  private readonly lock = new SaveLock();
   private apply!: ButtonComponent;
 
   constructor(
@@ -39,15 +41,18 @@ export class ImportModal extends Modal {
     input.addEventListener("change", () => void this.read(input.files?.[0]));
     this.preview = contentEl.createDiv({ cls: "classbinder-import-preview", attr: { "aria-live": "polite" } });
     this.preview.createEl("p", { cls: "classbinder-muted", text: admin.importNoFile });
+    const error = contentEl.createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     new Setting(contentEl)
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
       .addButton((b) => {
         this.apply = b;
+        this.lock.add(b);
         b.setButtonText(admin.importApply(0)).setCta().setDisabled(true).onClick(async () => {
-          if (!this.plan) return;
-          b.setDisabled(true);
-          await this.onApply(this.plan);
-          this.close();
+          const plan = this.plan;
+          if (!plan) return;
+          const problem = await this.lock.run(() => this.onApply(plan).then(() => null));
+          if (problem === null) this.close();
+          else if (problem !== undefined) error.setText(problem);
         });
       });
   }

@@ -2,6 +2,7 @@
 import { Notice } from "obsidian";
 import { entriesSchema, type Entries } from "../../src/core/index.js";
 import { applyChanges, type FileChange } from "./changes.js";
+import type { WriteOutcome } from "./dialog-save.js";
 import { LISTS_FOLDER } from "./lists.js";
 import { json } from "./view-helpers.js";
 import { text, type UndoStep } from "./view-shared.js";
@@ -45,28 +46,28 @@ async function changedFiles(paths: () => Promise<string[]>): Promise<string[] | 
 }
 
 /** Writes with undo: a closed term is not written, and neither is a file another device has changed. Says whether it was saved. */
-export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<boolean> {
+export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<WriteOutcome> {
   // The lists belong to a class, not to a term: a closed term does not lock them.
   const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${view.store?.root}/${LISTS_FOLDER}/`));
   if (view.isReadOnly && view.mode.kind !== "admin" && !onlyLists) {
     new Notice(text.termClosedNotice);
-    return false;
+    return "failed";
   }
   // Another device may have written these files since they were read; saving this view's state would overwrite that.
   const changed = await changedFiles(() => view.plugin.files.changedOutside(changes.map((c) => c.path)));
-  if (changed === null) return false;
+  if (changed === null) return "failed";
   if (changed.length > 0) {
     warnChangedElsewhere(changed);
     await view.reload(false);
-    return false;
+    return "stale";
   }
   const before = await applyAll(view, changes);
-  if (before === null) return false;
+  if (before === null) return "failed";
   const written = new Map(changes.map((c) => [c.path, c.content]));
   view.undoSteps.push(before.map((b) => ({ ...b, written: written.get(b.path) ?? null })));
   view.status = { message: status, canUndo: true };
   await view.reloadAfter(changes.map((c) => c.path));
-  return true;
+  return "saved";
 }
 
 /** Settings and the administration affect the whole store; course files only the open course. */
@@ -137,7 +138,7 @@ export async function setTermClosed(view: GradesView, term: string, isClosed: bo
   view.render();
 }
 
-export async function saveEntries(view: GradesView, entries: Entries, status: string): Promise<boolean> {
+export async function saveEntries(view: GradesView, entries: Entries, status: string): Promise<WriteOutcome> {
   const checked = entriesSchema.parse(entries);
   return view.write([{ path: view.data!.paths.entries, content: json(checked) }], status);
 }

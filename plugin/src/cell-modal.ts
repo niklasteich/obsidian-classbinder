@@ -1,6 +1,7 @@
 import { Modal, Setting, type App } from "obsidian";
 import { formatNumber, messages, type Category, type Entry, type GradeScale } from "../../src/core/index.js";
 import { isCategoryMark, rangeOf, resultOf } from "./marks.js";
+import { SaveLock } from "./dialog-save.js";
 import { PARTICIPATION, editStateOf, type EntryChange } from "./grade-book.js";
 
 const text = messages.plugin;
@@ -52,8 +53,9 @@ function isValid(change: EntryChange, allowsDecimals: boolean): boolean {
 /** Click on a cell of the table: change the entries of one category or set the grade of the category. */
 export class CellModal extends Modal {
   private readonly changes: CellChanges = { entries: new Map(), manualGrade: undefined };
+  private readonly lock = new SaveLock();
 
-  constructor(app: App, private readonly context: CellContext, private readonly onSave: (changes: CellChanges) => void) {
+  constructor(app: App, private readonly context: CellContext, private readonly onSave: (changes: CellChanges) => Promise<void>) {
     super(app);
   }
 
@@ -89,7 +91,10 @@ export class CellModal extends Modal {
 
     new Setting(contentEl)
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
-      .addButton((b) => b.setButtonText(text.saveChanges).setCta().onClick(() => this.save(error)));
+      .addButton((b) => {
+        this.lock.add(b);
+        b.setButtonText(text.saveChanges).setCta().onClick(() => void this.save(error));
+      });
   }
 
   private keptGradeField(parent: HTMLElement, unit: "grade" | "points"): void {
@@ -205,14 +210,15 @@ export class CellModal extends Modal {
     return rangeOf(state.scale, state.max, this.context.allowsDecimals);
   }
 
-  private save(error: HTMLElement): void {
+  private async save(error: HTMLElement): Promise<void> {
     const invalid = [...this.changes.entries.values()].some((v) => v === "invalid") || Number.isNaN(this.changes.manualGrade);
     if (invalid) {
       error.setText(text.cellInvalid);
       return;
     }
-    this.close();
-    this.onSave(this.changes);
+    const problem = await this.lock.run(() => this.onSave(this.changes).then(() => null));
+    if (problem === null) this.close();
+    else if (problem !== undefined) error.setText(problem);
   }
 
   onClose(): void {

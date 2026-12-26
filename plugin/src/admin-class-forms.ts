@@ -58,10 +58,11 @@ export function addClass(ctx: AdminContext): void {
       const changes: FileChange[] = [{ path: paths.info, content: json(info) }, { path: paths.members, content: json([]) }];
       if (setup.created.length > 0) changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setup.courses) });
       for (const course of setup.created) changes.push({ path: coursePaths(ctx.store.root, course.id).entries, content: json({ schema: 3, term: course.term, entries: [] }) });
+      await ctx.write(changes, admin.classCreated(name));
       ctx.state.className = name;
       ctx.state.page = "class";
       ctx.state.tab = "students";
-      await ctx.write(changes, admin.classCreated(name));
+      ctx.rerender();
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;

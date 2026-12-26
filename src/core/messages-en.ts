@@ -533,7 +533,7 @@ export const en: Messages = {
       valueColumn: "Column with the value",
       kindLine: (unit: string) => `The values are read as ${unit}. “E” means excused, an empty field stays empty.`,
       summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; blank: number; missing: number }) =>
-        [`${c.taken} of ${c.total} taken over`, ...(c.differ > 0 ? [`${c.differ} differ`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} not matched`] : []), ...(c.invalid > 0 ? [`${c.invalid} invalid`] : []), ...(c.blank > 0 ? [`${c.blank} empty`] : []), ...(c.missing > 0 ? [`${c.missing} missing in the file`] : [])].join(", ") + ".",
+        [`${c.taken} of ${c.total} taken over`, ...(c.differ > 0 ? [`${c.differ} ${c.differ === 1 ? "differs" : "differ"}`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} not matched`] : []), ...(c.invalid > 0 ? [`${c.invalid} invalid`] : []), ...(c.blank > 0 ? [`${c.blank} empty`] : []), ...(c.missing > 0 ? [`${c.missing} missing in the file`] : [])].join(", ") + ".",
       unmatchedHeading: (count: number) => `Not matched (${count})`,
       unmatchedLine: (line: number, who: string, raw: string) => `Line ${line}: ${who} · ${raw}`,
       hiddenName: (line: number) => `Line ${line}`,
@@ -971,6 +971,8 @@ export const en: Messages = {
     closeTermConfirm: "Close term",
     termClosed: (term: string) => `${term} is closed and read only. Reopen it with the archive icon.`,
     termOpened: (term: string) => `${term} is open again; you can change grades.`,
+    notSaved: "Not saved. Your input is still here, please try again.",
+    notSavedChanged: "Not saved, the data has been changed in the meantime. Open the dialog again and copy your input from here.",
     changedElsewhere: (files: string) => `Nothing was saved: ${files} has been changed in the meantime (for example on another device). The view was reloaded; please enter it again.`,
     termClosedNotice: "This term is closed. Reopen it with the archive icon to make changes.",
     classLabel: "Class",

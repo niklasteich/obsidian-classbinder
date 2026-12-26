@@ -1,3 +1,4 @@
+import { withoutDialog } from "./dialog-save.js";
 import type { AdminContext } from "./admin-view.js";
 import { FormModal, type FormField } from "./form-modal.js";
 import { ImportModal } from "./import-modal.js";
@@ -35,7 +36,7 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
   ctx.button(actions, {
     label: isArchived ? admin.unarchiveClass : admin.archiveClass,
     icon: isArchived ? "archive-restore" : "archive",
-    onClick: () => void setArchived(ctx, c, !isArchived),
+    onClick: () => void withoutDialog(setArchived(ctx, c, !isArchived)),
   });
 
   const courses = ctx.store.courses.courses.filter((x) => x.className === c.name);

@@ -44,7 +44,7 @@ function fakeView(lists = [toggleDone(list, "AB123", "c1")], over: { showNames?:
     plugin: { settings: { showNames: over.showNames ?? true, closedTerms: [] as string[] } },
     app: {},
     render: vi.fn(),
-    write: vi.fn(async (changes: { path: string; content: string | null }[]) => void writes.push(changes)),
+    write: vi.fn(async (changes: { path: string; content: string | null }[]) => (writes.push(changes), "saved")),
   };
   return { view: view as never, writes, raw: view };
 }
@@ -248,6 +248,7 @@ describe("plugin: the page of a list", () => {
       wait = 1;
       await new Promise((resolve) => setTimeout(resolve, ms));
       raw.lists = changes[0]!.content === null ? [] : [JSON.parse(changes[0]!.content!)];
+      return "saved";
     });
     const root = new FakeEl("div");
     renderListsSection(view, root as never);

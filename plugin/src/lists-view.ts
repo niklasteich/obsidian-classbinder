@@ -16,6 +16,7 @@ import { asDate, today } from "./view-helpers.js";
 import { renderStatus, button } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
 import { inOrder } from "./view-write.js";
+import { mustBeSaved, type WriteOutcome } from "./dialog-save.js";
 
 const t = messages.plugin.lists;
 const ALL = "*";
@@ -160,7 +161,7 @@ const peopleOfClass = (view: GradesView, className: string) => currentIds(view, 
 /** A list of its own from what the form made: new id, no ticks, no remarks. */
 async function addNewList(view: GradesView, edit: ChecklistEdit, className: string): Promise<Checklist> {
   const list = newChecklist({ id: newListId(Date.now(), Math.random()), name: edit.name, className, hasRemarks: edit.hasRemarks, due: edit.due, columns: edit.columns, excluded: edit.excluded });
-  await inOrder(view, () => view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name)));
+  mustBeSaved(await inOrder(view, () => view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name))));
   return list;
 }
 
@@ -202,17 +203,17 @@ function editList(view: GradesView, list: Checklist): void {
     people: ids.map((id) => [id, labelOf(view, id)] as const),
     excluded: new Set(list.excluded),
     onSubmit: async (edit: ChecklistEdit) => {
-      await save(view, list.id, (l) => checklistSchema.parse(editChecklist(l, edit)), t.page.saved(edit.name));
+      mustBeSaved(await save(view, list.id, (l) => checklistSchema.parse(editChecklist(l, edit)), t.page.saved(edit.name)));
       return null;
     },
   }).open();
 }
 
 /** Changes a list as it is saved now, not as it was drawn: ticks set quickly must not undo each other. */
-async function save(view: GradesView, id: string, change: (list: Checklist) => Checklist, status: string): Promise<void> {
-  await inOrder(view, async () => {
+async function save(view: GradesView, id: string, change: (list: Checklist) => Checklist, status: string): Promise<WriteOutcome> {
+  return inOrder(view, async () => {
     const list = view.lists.find((l) => l.id === id);
-    if (list) await view.write([listChange(view.store!.root, id, change(list))], status);
+    return list ? view.write([listChange(view.store!.root, id, change(list))], status) : "stale";
   });
 }
 

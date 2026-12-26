@@ -2,6 +2,7 @@
 import { Modal, Setting, setIcon, type App } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { checkListForm, type FormColumn } from "./list-form-check.js";
+import { SaveLock } from "./dialog-save.js";
 import { ConfirmModal } from "./form-modal.js";
 import { COLUMNS_MAX, hasRemarks, removedTicks, typedAmount, type Checklist, type ChecklistEdit } from "./lists.js";
 
@@ -34,6 +35,7 @@ export class ListFormModal extends Modal {
   private peopleBox!: HTMLElement;
   private columnsBox!: HTMLElement;
   private error!: HTMLElement;
+  private readonly lock = new SaveLock();
 
   constructor(app: App, private readonly options: ListFormOptions) {
     super(app);
@@ -75,7 +77,10 @@ export class ListFormModal extends Modal {
     this.error = contentEl.createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     new Setting(contentEl)
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
-      .addButton((b) => b.setButtonText(this.options.list ? t.save : t.create).setCta().onClick(() => void this.submit()));
+      .addButton((b) => {
+        this.lock.add(b);
+        b.setButtonText(this.options.list ? t.save : t.create).setCta().onClick(() => void this.submit());
+      });
     window.setTimeout(() => first?.focus(), 0);
   }
 
@@ -146,9 +151,9 @@ export class ListFormModal extends Modal {
   }
 
   private async save(edit: ChecklistEdit): Promise<void> {
-    const problem = await this.options.onSubmit(edit, this.className);
+    const problem = await this.lock.run(() => this.options.onSubmit(edit, this.className));
     if (problem === null) this.close();
-    else this.error.setText(problem);
+    else if (problem !== undefined) this.error.setText(problem);
   }
 
   onClose(): void {

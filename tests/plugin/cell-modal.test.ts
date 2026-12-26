@@ -29,7 +29,7 @@ const context = (id: string, manualGrade: number | null): CellContext => ({
 });
 
 function open(ctx: CellContext, onSave: (c: CellChanges) => void = () => undefined): FakeModal {
-  new CellModal({} as never, ctx, onSave).open();
+  new CellModal({} as never, ctx, async (changes) => onSave(changes)).open();
   return FakeModal.opened[FakeModal.opened.length - 1]!;
 }
 

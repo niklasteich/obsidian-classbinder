@@ -13,6 +13,7 @@ import { Notice, setIcon, setTooltip } from "obsidian";
 import { startAssessment } from "./view-assessment.js";
 import { text } from "./view-shared.js";
 import { inOrder } from "./view-write.js";
+import { mustBeSaved, type WriteOutcome } from "./dialog-save.js";
 
 export function editCell(view: GradesView, row: Row, column: Column): void {
   const { course } = view.data!;
@@ -49,11 +50,11 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
         return change.value === undefined ? "" : resultPreview(change.value, change.scale, change.max, key);
       },
     },
-    (changes) => void inOrder(view, () => saveCell(view, row, column, changes)),
+    async (changes) => mustBeSaved(await inOrder(view, () => saveCell(view, row, column, changes))),
   ).open();
 }
 
-async function saveCell(view: GradesView, row: Row, column: Column, changes: CellChanges): Promise<void> {
+async function saveCell(view: GradesView, row: Row, column: Column, changes: CellChanges): Promise<WriteOutcome> {
   const { course, paths } = view.data!;
   const files: FileChange[] = [];
   if (changes.entries.size > 0) {
@@ -67,7 +68,7 @@ async function saveCell(view: GradesView, row: Row, column: Column, changes: Cel
     });
     files.push({ path: paths.manualGrades, content: json(manualGradesSchema.parse(list)) });
   }
-  if (files.length > 0) await view.write(files, text.cellSaved(column.name, row.label));
+  return files.length === 0 ? "saved" : view.write(files, text.cellSaved(column.name, row.label));
 }
 
 function detailKey(view: GradesView, column: Column): string {
@@ -135,10 +136,10 @@ function occasionForm(view: GradesView, column: Column, detail: Detail): void {
     try {
       // Empty keeps a class test or exam the plugin wrote itself.
       const kept = template.kind && isAutoKind(template.kind) ? template.kind : "";
-      await inOrder(view, async () => {
+      mustBeSaved(await inOrder(view, async () => {
         const named = setOccasionTopic(view.data!.entries, at, fieldsOfTopic(topic, kept));
-        await view.saveEntries(changeOccasion(named, at, { date: v.date!, ...(max === undefined ? {} : { max }) }), text.occasionSaved(detail.label));
-      });
+        return view.saveEntries(changeOccasion(named, at, { date: v.date!, ...(max === undefined ? {} : { max }) }), text.occasionSaved(detail.label));
+      }));
       return null;
     } catch (error) {
       if (error instanceof OccasionError) return error.message;
@@ -189,7 +190,7 @@ function lateResultForm(view: GradesView, row: Row, column: Column, detail: Deta
     const isExcused = raw.toLowerCase() === "e";
     const result = isExcused ? "excused" : resultOf(raw, template.scale, template.max, allowsDecimals);
     if (result === null) return rangeOf(template.scale, template.max, allowsDecimals);
-    await inOrder(view, () => view.saveEntries(addLateResult(view.data!.entries, at, row.studentId, result), text.lateResultSaved(detail.label, row.label)));
+    mustBeSaved(await inOrder(view, () => view.saveEntries(addLateResult(view.data!.entries, at, row.studentId, result), text.lateResultSaved(detail.label, row.label))));
     return null;
   }).open();
 }

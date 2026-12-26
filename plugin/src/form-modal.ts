@@ -3,6 +3,7 @@ import { markDestructive } from "./dom.js";
 import { messages } from "../../src/core/index.js";
 import { addPathField } from "./path-field.js";
 import { styleButton } from "./admin-rows.js";
+import { SaveLock, withoutDialog } from "./dialog-save.js";
 
 const text = messages.plugin;
 
@@ -54,6 +55,7 @@ export class FormModal extends Modal {
   private fieldRows = new Map<string, { row: HTMLElement; control: HTMLElement | null }>();
   /** The row of the buttons: the error stands before it unless it belongs to a field. */
   private errorHome: HTMLElement | null = null;
+  private readonly lock = new SaveLock();
 
   constructor(
     app: App,
@@ -126,6 +128,7 @@ export class FormModal extends Modal {
       const second = this.more.second;
       buttons.addButton((b) => {
         secondButton = b.buttonEl;
+        this.lock.add(b);
         b.onClick(() => void this.submit(error, second.run));
         styleButton(b.buttonEl, second.label, second.icon, false);
       });
@@ -134,6 +137,7 @@ export class FormModal extends Modal {
       .addButton((b) => {
         submitButton = b.buttonEl;
         mainButton = b.buttonEl;
+        this.lock.add(b);
         b.onClick(() => void this.submit(error));
         if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
         else b.setButtonText(this.submitLabel).setCta();
@@ -249,9 +253,9 @@ export class FormModal extends Modal {
   }
 
   private async submit(error: HTMLElement, run: (values: Record<string, string>) => Promise<FormProblem | null> = this.onSubmit): Promise<void> {
-    const problem = await run({ ...this.values });
+    const problem = await this.lock.run(() => run({ ...this.values }));
     if (problem === null) this.close();
-    else this.showProblem(error, problem);
+    else if (problem !== undefined) this.showProblem(error, problem);
   }
 
   /** The message under its field, the field in view and focused; a message without a field stands above the buttons. */
@@ -292,7 +296,7 @@ export class ConfirmModal extends Modal {
       .addButton((b) =>
         markDestructive(b.setButtonText(this.confirmLabel)).onClick(() => {
           this.close();
-          void this.onConfirm();
+          void withoutDialog(this.onConfirm());
         }),
       );
   }

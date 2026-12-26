@@ -31,6 +31,7 @@ import { renderTable } from "./view-table.js";
 import type { StoreState } from "./store-setup.js";
 import { backUpOncePerDay, isEditingSettings, loadLists, reloadCourse, reloadStore, rememberCourse, selectCourse } from "./view-data.js";
 import { inOrder, reloadAfter, reloadKeepingStatus, saveEntries, setTermClosed, undoLast, writeChanges } from "./view-write.js";
+import type { WriteOutcome } from "./dialog-save.js";
 import { text, Mode, UndoStep } from "./view-shared.js";
 
 export const VIEW_TYPE = "classbinder-grades";
@@ -167,7 +168,7 @@ export class GradesView extends ItemView {
   }
 
   /** Says whether the change was saved. */
-  write(changes: FileChange[], status: string): Promise<boolean> {
+  write(changes: FileChange[], status: string): Promise<WriteOutcome> {
     return writeChanges(this, changes, status);
   }
 
@@ -189,7 +190,7 @@ export class GradesView extends ItemView {
     return setTermClosed(this, term, isClosed);
   }
 
-  saveEntries(entries: Entries, status: string): Promise<boolean> {
+  saveEntries(entries: Entries, status: string): Promise<WriteOutcome> {
     return saveEntries(this, entries, status);
   }
 

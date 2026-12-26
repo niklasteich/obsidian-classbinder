@@ -1,3 +1,4 @@
+import { withoutDialog } from "./dialog-save.js";
 import type { AdminPage } from "./admin-areas.js";
 import type { FileChange } from "./changes.js";
 import type { AdminContext } from "./admin-view.js";
@@ -124,7 +125,7 @@ export function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
       .setName(subject.name ?? subject.code)
       .setDesc(subject.name === undefined ? "" : subject.code)
       .addExtraButton((button) => button.setIcon("pencil").setTooltip(admin.editSubject(subject.code)).onClick(() => catalogForm(ctx, subject)))
-      .addExtraButton((button) => button.setIcon("trash-2").setTooltip(admin.removeCatalogSubject(subject.code)).onClick(() => void removeFromCatalog(ctx, subject.code)));
+      .addExtraButton((button) => button.setIcon("trash-2").setTooltip(admin.removeCatalogSubject(subject.code)).onClick(() => void withoutDialog(removeFromCatalog(ctx, subject.code))));
   }
 }
 

@@ -234,7 +234,7 @@ async function saveAssessment(view: GradesView, table: Table, setup: AssessmentS
   try {
     const entries = withResults(view, setup, results);
     view.mode = { kind: "table" };
-    if (!(await view.saveEntries(entries, setup.occasion === null ? saved : `${setup.label}: ${saved}`))) returnToEntry(view, setup);
+    if ((await view.saveEntries(entries, setup.occasion === null ? saved : `${setup.label}: ${saved}`)) !== "saved") returnToEntry(view, setup);
   } catch (error) {
     // The assessment is gone, e.g. removed on another device.
     if (!(error instanceof OccasionError)) throw error;

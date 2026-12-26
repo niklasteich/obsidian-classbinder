@@ -549,7 +549,7 @@ const de = {
       valueColumn: "Spalte mit dem Wert",
       kindLine: (unit: string) => `Die Werte gelten als ${unit}. „E“ heißt entschuldigt, ein leeres Feld bleibt leer.`,
       summary: (c: { taken: number; total: number; differ: number; unmatched: number; invalid: number; blank: number; missing: number }) =>
-        [`${c.taken} von ${c.total} übernommen`, ...(c.differ > 0 ? [`${c.differ} weichen ab`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} nicht zugeordnet`] : []), ...(c.invalid > 0 ? [`${c.invalid} ungültig`] : []), ...(c.blank > 0 ? [`${c.blank} leer`] : []), ...(c.missing > 0 ? [`${c.missing} fehlen in der Datei`] : [])].join(", ") + ".",
+        [`${c.taken} von ${c.total} übernommen`, ...(c.differ > 0 ? [`${c.differ} ${c.differ === 1 ? "weicht" : "weichen"} ab`] : []), ...(c.unmatched > 0 ? [`${c.unmatched} nicht zugeordnet`] : []), ...(c.invalid > 0 ? [`${c.invalid} ungültig`] : []), ...(c.blank > 0 ? [`${c.blank} leer`] : []), ...(c.missing > 0 ? [`${c.missing} ${c.missing === 1 ? "fehlt" : "fehlen"} in der Datei`] : [])].join(", ") + ".",
       unmatchedHeading: (count: number) => `Nicht zugeordnet (${count})`,
       unmatchedLine: (line: number, who: string, raw: string) => `Zeile ${line}: ${who} · ${raw}`,
       hiddenName: (line: number) => `Zeile ${line}`,
@@ -988,6 +988,8 @@ const de = {
     closeTermConfirm: "Halbjahr abschließen",
     termClosed: (term: string) => `${term} ist abgeschlossen und nur noch lesbar. Wieder öffnen über das Archiv-Symbol.`,
     termOpened: (term: string) => `${term} ist wieder offen; du kannst Noten ändern.`,
+    notSaved: "Nicht gespeichert. Deine Eingabe steht noch hier, versuche es noch einmal.",
+    notSavedChanged: "Nicht gespeichert, die Daten wurden inzwischen geändert. Öffne den Dialog neu und übernimm deine Eingabe von hier.",
     changedElsewhere: (files: string) => `Nichts gespeichert: ${files} wurde inzwischen geändert (z. B. auf einem anderen Gerät). Die Ansicht ist neu geladen; bitte die Eingabe wiederholen.`,
     termClosedNotice: "Dieses Halbjahr ist abgeschlossen. Zum Ändern über das Archiv-Symbol wieder öffnen.",
     classLabel: "Klasse",
