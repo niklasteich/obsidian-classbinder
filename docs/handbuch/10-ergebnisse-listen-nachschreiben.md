@@ -16,7 +16,7 @@ Hast du die Ergebnisse einer Leistung schon in einer Tabelle (zum Beispiel aus e
 Wichtig zu wissen:
 
 - Die Werte gelten **in der Einheit, die du für die Leistung gewählt hast** (Punkte, Prozent oder Note). Der Dialog zeigt sie in einer Zeile an. Classbinder rechnet nichts um. Ein Prozentzeichen hinter einer Zahl wird ignoriert; ein Dezimalpunkt gilt wie ein Komma.
-- **Ein Kürzel genügt immer.** Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst (die Auswahl ist wie die Tabelle sortiert; haben zwei Personen denselben Namen, steht das Kürzel dahinter) oder lässt die Zeile weg.
+- **Das Kürzel ist der empfohlene Weg:** Es ist eindeutig und datensparsam, die Datei muss dann keine Namen enthalten. Ein Kürzel genügt immer. Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst (die Auswahl ist wie die Tabelle sortiert; haben zwei Personen denselben Namen, steht das Kürzel dahinter) oder lässt die Zeile weg.
 - **Ein „E“ im Ergebnisfeld bedeutet entschuldigt.** Ein leeres Feld bleibt leer.
 - **Vorhandene Eingaben werden nie stillschweigend überschrieben.** Weicht ein Wert in der Datei von dem schon Eingetragenen ab, steht er unter „Weicht ab“, und du übernimmst ihn einzeln oder alle zusammen.
 - Werte, die über der Höchstpunktzahl liegen oder in der Einheit nicht möglich sind, werden aufgeführt und nicht übernommen.
