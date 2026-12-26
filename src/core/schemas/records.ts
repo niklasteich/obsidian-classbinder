@@ -67,7 +67,7 @@ export const membershipsOfClass = (members: readonly ClassMember[], courseId: st
   members.map(({ studentId, from, to }) => ({ studentId, courseId, from, ...(to === undefined ? {} : { to }) }));
 
 /** Free note per lesson (course and day), kept locally; never part of a report for students. */
-export const LESSON_NOTE_MAX = 2000;
+const LESSON_NOTE_MAX = 2000;
 
 const lessonNoteSchema = z.strictObject({ courseId: id, date: z.iso.date(), note: z.string().min(1).max(LESSON_NOTE_MAX) });
 
@@ -89,7 +89,7 @@ export const remarksSchema = z
 export type Remark = z.infer<typeof remarkSchema>;
 
 /** Longer free text per student and course, kept for talks and read again in later terms. */
-export const CONVERSATION_NOTE_MAX = 20000;
+const CONVERSATION_NOTE_MAX = 20000;
 const conversationNoteSchema = z.strictObject({ courseId: id, updatedOn: z.iso.date(), text: z.string().min(1).max(CONVERSATION_NOTE_MAX) });
 
 /** All notes of one student, one per course; stored under the student ID, so they follow the student across classes and years. */

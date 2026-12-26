@@ -20,7 +20,7 @@ export interface CategoryAxis {
   ticks: number[];
 }
 
-export const PERCENT_TICKS = [0, 25, 50, 75, 100];
+const PERCENT_TICKS = [0, 25, 50, 75, 100];
 
 /** Grades and points run from the best to the worst mark; percent from 0 to 100 %, a higher value better and further right. */
 export function categoryAxis(scale: GradeScale, isPercent: boolean): CategoryAxis {

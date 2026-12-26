@@ -18,7 +18,7 @@ export interface Output {
 }
 
 const OUTPUT_ROOT = "out";
-export const RESULT_FILES = { json: "result.json", markdown: "result.md" } as const;
+const RESULT_FILES = { json: "result.json", markdown: "result.md" } as const;
 
 /** A course ID becomes a single folder name, never a path. */
 const folderName = (courseId: string) => courseId.replace(/[^A-Za-z0-9._-]/g, "_");

@@ -57,7 +57,7 @@ function gradeKeyFolder({ store, files }: Options): string {
 }
 
 /** Paths given explicitly must exist; optional standard files may be missing. */
-export function resolvePaths(options: Options): InputPaths {
+function resolvePaths(options: Options): InputPaths {
   const { files } = options;
   const standard = (key: keyof typeof FILE_NAMES) => join(folderOf(key, options), FILE_NAMES[key]);
   const fromData = (key: keyof typeof FILE_NAMES) => files[key] ?? standard(key);

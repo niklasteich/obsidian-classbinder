@@ -18,7 +18,7 @@ export const categorySchema = z.strictObject({
   plannedMax: z.number().int().min(1).optional(),
 });
 
-export const previousTermSchema = z.strictObject({
+const previousTermSchema = z.strictObject({
   isActive: z.boolean(),
   mode: z.enum(["share", "weight"]),
   value: z.number().min(0),
@@ -26,7 +26,7 @@ export const previousTermSchema = z.strictObject({
   isLenient: z.boolean().default(false),
 });
 
-export const roundingSchema = z.strictObject({
+const roundingSchema = z.strictObject({
   gradeFromAverage: z.enum(["truncateDecimal", "halfToBetter", "commercial", "alwaysBetter", "alwaysWorse"]),
 });
 

@@ -136,7 +136,7 @@ export function lessonRemark(view: GradesView, item: HTMLElement, row: Row, date
   note.addEventListener("click", () => !note.querySelector("input") && start());
 }
 
-export function focusLessonRow(view: GradesView, list: HTMLElement): void {
+function focusLessonRow(view: GradesView, list: HTMLElement): void {
   const items = list.querySelectorAll<HTMLElement>(".classbinder-entry-row");
   const item = items[Math.min(view.focusIndex, items.length - 1)];
   if (!item) return;

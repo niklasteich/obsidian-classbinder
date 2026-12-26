@@ -2,7 +2,7 @@ import { z } from "zod";
 import { messages } from "../messages.js";
 import { hasUniqueIds, id, pathName, schemaVersion } from "./common.js";
 
-export const courseSchema = z.strictObject({
+const courseSchema = z.strictObject({
   id: pathName,
   className: pathName,
   subject: id,

@@ -52,7 +52,7 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
   ).open();
 }
 
-export async function saveCell(view: GradesView, row: Row, column: Column, changes: CellChanges): Promise<void> {
+async function saveCell(view: GradesView, row: Row, column: Column, changes: CellChanges): Promise<void> {
   const { course, paths } = view.data!;
   const files: FileChange[] = [];
   if (changes.entries.size > 0) {
@@ -69,7 +69,7 @@ export async function saveCell(view: GradesView, row: Row, column: Column, chang
   if (files.length > 0) await view.write(files, text.cellSaved(column.name, row.label));
 }
 
-export function detailKey(view: GradesView, column: Column): string {
+function detailKey(view: GradesView, column: Column): string {
   return `${view.data?.course.id ?? ""}#${column.id}`;
 }
 
@@ -103,7 +103,7 @@ export function detailHeader(view: GradesView, row: HTMLElement, column: Column,
 }
 
 /** Date and maximum of an assessment held, for all its results at once; removing it is undoable. */
-export function occasionForm(view: GradesView, column: Column, detail: Detail): void {
+function occasionForm(view: GradesView, column: Column, detail: Detail): void {
   const at = { courseId: view.data!.course.id, categoryId: column.id, occasion: detail.date! };
   const template = occasionTemplate(view.data!.entries, at);
   if (!template) return;
@@ -171,7 +171,7 @@ export function detailCell(view: GradesView, tr: HTMLElement, row: Row, column: 
 }
 
 /** A student who missed the assessment or joined later: one result for the assessment of that date. */
-export function lateResultForm(view: GradesView, row: Row, column: Column, detail: Detail): void {
+function lateResultForm(view: GradesView, row: Row, column: Column, detail: Detail): void {
   const at = { courseId: view.data!.course.id, categoryId: column.id, occasion: detail.date! };
   const template = occasionTemplate(view.data!.entries, at);
   if (!template) return;
@@ -232,7 +232,7 @@ export function detailToggle(view: GradesView, th: HTMLElement, column: Column, 
   });
 }
 
-export async function includeWhereBetter(view: GradesView, table: Table): Promise<void> {
+async function includeWhereBetter(view: GradesView, table: Table): Promise<void> {
   const ids = improvingStudents(table.rows);
   if (ids.length === 0) return void new Notice(text.previous.noneBetter);
   const next = ids.reduce((settings, id) => setPreviousIncluded(settings, view.data!.course.id, id, true), view.store!.settings);

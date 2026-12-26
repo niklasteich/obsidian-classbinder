@@ -6,7 +6,7 @@ import { openPrintDialog, previewSheet, type ExportHost, type PrintWhat } from "
 
 /** One student, or every student of the course when studentId is null; one A4 page each. */
 /** The open course for the conversation view; names only while they are shown here. */
-export function exportHost(view: GradesView): ExportHost {
+function exportHost(view: GradesView): ExportHost {
   const host: ExportHost = {
     app: view.app,
     settings: view.plugin.settings,

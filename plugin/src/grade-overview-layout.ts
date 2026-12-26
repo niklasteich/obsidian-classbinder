@@ -22,8 +22,8 @@ const LINE_FACTOR = 1.25;
 const DATE_SHRINK_PT = 1.5;
 const MIN_DATE_PT = 6;
 
-export const PAGE_WIDTH_MM = 297;
-export const PAGE_HEIGHT_MM = 210;
+const PAGE_WIDTH_MM = 297;
+const PAGE_HEIGHT_MM = 210;
 export const MARGIN_X_MM = 12;
 export const MARGIN_Y_MM = 10;
 export const CONTENT_WIDTH_MM = PAGE_WIDTH_MM - 2 * MARGIN_X_MM;
@@ -173,7 +173,7 @@ function rowLinesOf(o: GradeOverview, font: number, nameWidth: number): number[]
 }
 
 /** Greedy count of the pages, then spread evenly (never more pages than needed, never a page too full). */
-export function paginate(heights: readonly number[], room: number): number[] {
+function paginate(heights: readonly number[], room: number): number[] {
   const greedy = (limit: number) => {
     const pages: number[] = [];
     let count = 0;
@@ -214,7 +214,7 @@ export function paginate(heights: readonly number[], room: number): number[] {
 }
 
 /** The areas with single assessments in the order they are given up: the least weight first, the broader area first among equals. */
-export function giveUpOrder(areas: readonly OverviewArea[]): number[] {
+function giveUpOrder(areas: readonly OverviewArea[]): number[] {
   return areas
     .map((_, i) => i)
     .filter((i) => areas[i]!.items.length > 0)

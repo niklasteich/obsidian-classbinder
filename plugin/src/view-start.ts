@@ -25,7 +25,7 @@ export async function startAdmin(view: GradesView, page?: AdminPage): Promise<vo
 }
 
 /** Carries out a step of the empty start: the store is made here, everything else opens its page and dialog. */
-export async function openStep(view: GradesView, step: NextStep): Promise<void> {
+async function openStep(view: GradesView, step: NextStep): Promise<void> {
   if (step.kind === "create-store") {
     if (view.setupState === "none") return createStore(view);
     return startAdmin(view, "data");
@@ -37,7 +37,7 @@ export async function openStep(view: GradesView, step: NextStep): Promise<void> 
 }
 
 /** What is there so far, for the choice of the next step. */
-export function startState(view: GradesView, classes: AdminClass[]): StartState {
+function startState(view: GradesView, classes: AdminClass[]): StartState {
   const store = view.store;
   return {
     hasStore: store !== null,
@@ -48,7 +48,7 @@ export function startState(view: GradesView, classes: AdminClass[]): StartState 
   };
 }
 
-export function currentTermName(view: GradesView): string {
+function currentTermName(view: GradesView): string {
   const courses = view.store ? termsOf(view.store.courses) : [];
   return view.data?.course.term ?? (currentTerm(courses, today()) || termOfDate(today()));
 }

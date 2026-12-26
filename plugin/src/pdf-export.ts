@@ -21,7 +21,7 @@ const nodeRequire = (): NodeRequire | null => (window as unknown as { require?: 
 /** Typst from Homebrew is not on the PATH of apps started from the Dock. */
 const TYPST_CANDIDATES = ["/opt/homebrew/bin/typst", "/usr/local/bin/typst", "/usr/bin/typst"];
 /** The documented entry file of an own template (docs/typst-vorlage.md). */
-export const TEMPLATE_ENTRY = "benotung.typ";
+const TEMPLATE_ENTRY = "benotung.typ";
 
 export interface PdfSetup {
   typstPath: string;

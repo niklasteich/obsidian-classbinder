@@ -119,7 +119,7 @@ export function renderTable(view: GradesView, body: HTMLElement, table: Table): 
 }
 
 /** Previous term: a checkbox to count it, its grade, and what ticking it would give. */
-export function previousCell(view: GradesView, tr: HTMLElement, row: Row): void {
+function previousCell(view: GradesView, tr: HTMLElement, row: Row): void {
   const td = tr.createEl("td", { cls: "classbinder-number classbinder-previous" });
   const p = row.previousTerm;
   if (!p) return void td.setText(text.empty);
@@ -151,7 +151,7 @@ export function previousShare(view: GradesView): string {
   return resolveProfile(view.store!.settings, view.data!.course, "", view.store!.gradeKeys).profile.previousTerm.value.toLocaleString(messages.format.locale);
 }
 
-export async function setRowPreviousIncluded(view: GradesView, row: Row, included: boolean): Promise<void> {
+async function setRowPreviousIncluded(view: GradesView, row: Row, included: boolean): Promise<void> {
   const next = setPreviousIncluded(view.store!.settings, view.data!.course.id, row.studentId, included);
   const p = row.previousTerm!;
   const status = included ? text.previous.included(row.label, p.withGrade, p.withoutGrade) : text.previous.excluded(row.label);
@@ -159,7 +159,7 @@ export async function setRowPreviousIncluded(view: GradesView, row: Row, include
 }
 
 /** Ticks every student whose suggestion the previous term would improve; one undo step. */
-export function renderAverages(view: GradesView, table: HTMLTableElement, model: Table): void {
+function renderAverages(view: GradesView, table: HTMLTableElement, model: Table): void {
   const foot = table.createEl("tfoot");
   const tr = foot.createEl("tr", { cls: "classbinder-average" });
   const label = tr.createEl("th", { cls: "classbinder-name", text: text.average, attr: { scope: "row" } });
@@ -175,7 +175,7 @@ export function renderAverages(view: GradesView, table: HTMLTableElement, model:
   tr.createEl("td", { cls: "classbinder-number classbinder-final", text: model.averages.final });
 }
 
-export function headerCell(view: GradesView, row: HTMLElement, sortColumn: string | null, name: string, weight: string | null, counts: boolean, topic: string | null = null): HTMLElement {
+function headerCell(view: GradesView, row: HTMLElement, sortColumn: string | null, name: string, weight: string | null, counts: boolean, topic: string | null = null): HTMLElement {
   const th = row.createEl("th", { attr: { scope: "col" } });
   if (!counts) th.addClass("classbinder-muted");
   if (sortColumn !== "name") th.addClass("classbinder-number");
@@ -204,7 +204,7 @@ export function selectStudent(view: GradesView, studentId: string | null, index:
   view.render();
 }
 
-export function onRowKey(view: GradesView, event: KeyboardEvent, tr: HTMLElement, index: number): void {
+function onRowKey(view: GradesView, event: KeyboardEvent, tr: HTMLElement, index: number): void {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     const next = (event.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling) as HTMLElement | null;

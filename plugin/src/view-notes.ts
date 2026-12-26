@@ -51,7 +51,7 @@ export async function takeOverOldNotes(view: GradesView): Promise<void> {
 }
 
 /** Every note target of the classes in the open term, for the quick search; null without data. */
-export async function noteTargets(view: GradesView): Promise<NoteListing[] | null> {
+async function noteTargets(view: GradesView): Promise<NoteListing[] | null> {
   if (!view.store || !view.data) return null;
   view.notesClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
   const term = view.data.course.term;
@@ -69,7 +69,7 @@ export async function writeNote(view: GradesView): Promise<void> {
 }
 
 /** Today's entry in a note; the view tells where it went. */
-export async function writeTo(view: GradesView, listing: NoteListing): Promise<void> {
+async function writeTo(view: GradesView, listing: NoteListing): Promise<void> {
   await view.plugin.notes.write(listing);
   view.status = { message: messages.plugin.notesTab.noteWritten(listing.title), canUndo: false };
 }
@@ -102,7 +102,7 @@ export function renderNotesSection(view: GradesView, root: HTMLElement): void {
 }
 
 /** What can have a note in a class and term: the class, its own notes, subjects and students (those still in the class). */
-export function sectionsOf(view: GradesView, className: string, term: string, onlyStudents?: string[]): NoteSections {
+function sectionsOf(view: GradesView, className: string, term: string, onlyStudents?: string[]): NoteSections {
   const courses = view.store!.courses;
   const settings = view.plugin.settings;
   const names = messages.plugin.noteFiles;
@@ -129,7 +129,7 @@ export function sectionsOf(view: GradesView, className: string, term: string, on
 }
 
 /** The class of the notes is the class of the grades: the choice carries over to the tab "Noten". */
-export async function chooseNotesClass(view: GradesView, term: string, className: string): Promise<void> {
+async function chooseNotesClass(view: GradesView, term: string, className: string): Promise<void> {
   const courses = view.store!.courses;
   const inTerm = classesOf(courses, term);
   const course = subjectsOf(courses, inTerm.includes(className) ? className : firstClassOf(courses, term, view.archivedClasses), term)[0];

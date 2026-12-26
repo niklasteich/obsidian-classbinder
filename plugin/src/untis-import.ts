@@ -98,7 +98,7 @@ export interface ImportPlan {
 }
 
 const key = (name: string) => name.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("de");
-export const importName = (row: Pick<ImportRow, "firstName" | "lastName">) => `${row.firstName} ${row.lastName}`.replace(/\s+/g, " ").trim();
+const importName = (row: Pick<ImportRow, "firstName" | "lastName">) => `${row.firstName} ${row.lastName}`.replace(/\s+/g, " ").trim();
 
 /** Who is new, who is known (same name in this class, e-mail filled in), who has left, and lines of other classes. */
 export function planImport(rows: readonly ImportRow[], people: ClassPeople, className: string): ImportPlan {

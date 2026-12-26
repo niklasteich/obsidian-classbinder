@@ -131,12 +131,12 @@ export function renderDerivation(view: GradesView, panel: HTMLElement, row: Row)
   for (const step of explainStudent(student)) steps.createEl("li", { text: step });
 }
 
-export function remarksOf(view: GradesView, studentId: string) {
+function remarksOf(view: GradesView, studentId: string) {
   const { course, remarks } = view.data!;
   return remarks.filter((r) => r.studentId === studentId && r.courseId === course.id).sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function renderNote(view: GradesView, panel: HTMLElement, row: Row): void {
+function renderNote(view: GradesView, panel: HTMLElement, row: Row): void {
   panel.createEl("h4", { text: text.notes.title });
   button(view, panel, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
 }
@@ -199,14 +199,14 @@ export function remarkInput(view: GradesView, target: HTMLElement, row: Row, dat
   input.focus();
 }
 
-export async function saveRemark(view: GradesView, row: Row, date: string, note: string): Promise<void> {
+async function saveRemark(view: GradesView, row: Row, date: string, note: string): Promise<void> {
   const { course, paths, remarks } = view.data!;
   const list = setRemark(remarks, { studentId: row.studentId, courseId: course.id, date, note });
   const status = note.trim() === "" ? text.remarkRemoved(row.label) : text.remarkSaved(row.label);
   await view.write([{ path: paths.remarks, content: json(remarksSchema.parse(list)) }], status);
 }
 
-export function entryText(view: GradesView, entry: Entry, row: Row): string {
+function entryText(view: GradesView, entry: Entry, row: Row): string {
   const category = row.student.profile.categories.find((c) => c.id === entry.categoryId)?.name ?? entry.categoryId;
   const date = entry.date ? shortDate(entry.date) : "";
   const what = entry.kind ? `${category}, ${entry.kind}` : category;
@@ -219,7 +219,7 @@ export function entryText(view: GradesView, entry: Entry, row: Row): string {
   return [date, what, value].filter(Boolean).join(" · ");
 }
 
-export function renderOwnGrade(view: GradesView, panel: HTMLElement, row: Row): void {
+function renderOwnGrade(view: GradesView, panel: HTMLElement, row: Row): void {
   const { course } = view.data!;
   const current = view.data!.manualGrades.find(
     (g) => g.studentId === row.studentId && g.courseId === course.id && g.term === course.term && g.level === "overall",

@@ -25,7 +25,7 @@ const hasValueIfGraded = (e: { status?: string | undefined; value?: number | und
   e.value !== undefined || (e.status !== undefined && e.status !== "graded");
 const valueRequired = { message: messages.validation.missingValue, path: ["value"] };
 
-export const entrySchema = z.discriminatedUnion("scale", [
+const entrySchema = z.discriminatedUnion("scale", [
   // Always a grade 1 to 6 (in Q1/Q2 it becomes points); decimals are checked during calculation.
   z
     .strictObject({ ...commonFields, scale: z.literal("grade"), value: z.number().min(BEST_GRADE).max(WORST_GRADE).optional() })

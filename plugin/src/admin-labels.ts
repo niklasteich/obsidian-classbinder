@@ -14,7 +14,7 @@ export function renderLabelGroup(main: HTMLElement, ctx: AdminContext): void {
   for (const grade of GRADE_NUMBERS) new Setting(box).setName(admin.labelOfGrade(String(grade))).controlEl.createSpan({ text: labels[grade] });
 }
 
-export function labelsForm(ctx: AdminContext): void {
+function labelsForm(ctx: AdminContext): void {
   const labels = gradeLabelsOf(ctx.store.settings);
   const fields: FormField[] = GRADE_NUMBERS.map((grade) => ({ key: `label:${grade}`, label: admin.labelOfGrade(String(grade)), kind: "text", value: labels[grade] }));
   new FormModal(ctx.app, admin.labelsTitle, fields, text.saveChanges, async (v) => {

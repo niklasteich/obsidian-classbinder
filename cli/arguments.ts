@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { messages } from "../src/core/index.js";
 import { InputError } from "./input-error.js";
 
-export const COMMANDS = ["calculate", "check", "explain"] as const;
+const COMMANDS = ["calculate", "check", "explain"] as const;
 export type Command = (typeof COMMANDS)[number];
 
 /** Paths of the input files; optional ones may be missing. */

@@ -51,7 +51,7 @@ export function slots(view: GradesView): Map<string, Slot[]> {
 }
 
 /** Results already entered for an assessment, shown in the list to complete or change them. */
-export function setupResults(view: GradesView, setup: AssessmentSetup): Map<string, string> {
+function setupResults(view: GradesView, setup: AssessmentSetup): Map<string, string> {
   const results = new Map<string, string>();
   for (const e of view.data!.entries.entries) {
     if (e.courseId !== view.data!.course.id || e.categoryId !== setup.categoryId || (e.date ?? e.id) !== setup.occasion) continue;
@@ -146,11 +146,11 @@ export function renderAssessment(view: GradesView, root: HTMLElement, table: Tab
   renderStatus(view, root);
 }
 
-export function focusFirstInput(view: GradesView): void {
+function focusFirstInput(view: GradesView): void {
   window.setTimeout(() => view.contentEl.querySelector<HTMLInputElement>("input.classbinder-result")?.focus(), 0);
 }
 
-export function parseResult(view: GradesView, raw: string, setup: AssessmentSetup, row: Row): number | null {
+function parseResult(view: GradesView, raw: string, setup: AssessmentSetup, row: Row): number | null {
   return resultOf(raw, setup.scale, setup.max, row.student.profile.allowsDecimalGrades);
 }
 
@@ -162,7 +162,7 @@ export function previewOf(view: GradesView, row: Row, setup: AssessmentSetup, ra
   return { text: resultPreview(value, setup.scale, setup.max, key), isInvalid: false };
 }
 
-export async function saveAssessment(view: GradesView, table: Table, setup: AssessmentSetup): Promise<void> {
+async function saveAssessment(view: GradesView, table: Table, setup: AssessmentSetup): Promise<void> {
   const results = new Map<string, Mark | number>();
   for (const row of sortRows(table.rows, { column: "name", ascending: true })) {
     const raw = view.results.get(row.studentId);
