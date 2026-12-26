@@ -2341,6 +2341,7 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
 
 /* The circle before every name is a button of the size of its icon; head and totals keep a gap of the same width, so names stay in line. */
 .classbinder-list-circle {
+  display: inline-flex;
   height: var(--icon-m);
   padding: 0;
   width: var(--icon-m);
