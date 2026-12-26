@@ -25,9 +25,6 @@ export interface NotesPageContext {
   emptyStart: (box: HTMLElement, fallback: string) => void;
   chooseTerm: (term: string) => void;
   chooseClass: (className: string) => void;
-  /** "New list" and the group of the lists, drawn between the class and the subjects. */
-  addList: () => void;
-  renderLists: (main: HTMLElement) => void;
   /** A message for the status line of the view. */
   say: (message: string) => void;
   rerender: () => void;
@@ -45,13 +42,9 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
     return;
   }
   const sections = ctx.sections();
-  const classBox = group(main, notes.classGroup, [
-    { label: notes.addOwn, icon: "plus", isPrimary: true, onClick: () => askOwnTitle(ctx, sections) },
-    { label: text.lists.add, icon: "list-checks", isPrimary: false, onClick: ctx.addList },
-  ]);
+  const classBox = group(main, notes.classGroup, { label: notes.addOwn, icon: "plus", isPrimary: true, onClick: () => askOwnTitle(ctx, sections) });
   const rows: Row[] = [];
   for (const listing of [sections.general, ...sections.own]) rows.push(row(classBox, listing, ctx));
-  ctx.renderLists(main);
   const subjects = sections.subjects;
   if (subjects.length > 0) {
     const box = group(main, notes.subjectsGroup);

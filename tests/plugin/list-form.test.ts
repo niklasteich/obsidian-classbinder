@@ -17,13 +17,13 @@ describe("plugin: the form of a list", () => {
   });
 
   it("keeps the ids of columns that stay, and gives new ones that are free", () => {
-    const old = newChecklist({ id: "lform0001", name: "x", className: "AX23", year: "2026-27", columns: [{ id: "c1", name: "A" }, { id: "c3", name: "B" }] });
+    const old = newChecklist({ id: "lform0001", name: "x", className: "AX23", columns: [{ id: "c1", name: "A" }, { id: "c3", name: "B" }] });
     const result = checkListForm(input({ columns: [{ id: "c3", name: "B", amount: "" }, { name: "Neu", amount: "" }] }), old);
     expect(result).toMatchObject({ columns: [{ id: "c3", name: "B" }, { id: "c2", name: "Neu" }] });
   });
 
   it("keeps those left out earlier who are not in the form's list", () => {
-    const old = { ...newChecklist({ id: "lform0001", name: "x", className: "AX23", year: "2026-27", columns: [{ id: "c1", name: "A" }] }), excluded: ["ZZ999"] };
+    const old = { ...newChecklist({ id: "lform0001", name: "x", className: "AX23", columns: [{ id: "c1", name: "A" }] }), excluded: ["ZZ999"] };
     expect(checkListForm(input(), old)).toMatchObject({ excluded: ["EF789", "ZZ999"] });
   });
 

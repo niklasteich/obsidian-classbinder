@@ -16,7 +16,7 @@ const settingNames = (el: FakeEl) => el.all().flatMap((e) => (settingsOf.get(e) 
 
 const t = messages.plugin.lists;
 const from = "2020-08-01";
-const list = newChecklist({ id: "lview0001", name: "Ausflug", className: "AX23", year: "2026-27", columns: [{ id: "c1", name: "Geld", amountCents: 1500 }] });
+const list = newChecklist({ id: "lview0001", name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Geld", amountCents: 1500 }] });
 
 function fakeView(lists = [toggleDone(list, "AB123", "c1")], showNames = true) {
   const writes: { path: string; content: string | null }[][] = [];

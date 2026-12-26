@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checklistHtml, makeupHtml, type PrintPerson } from "../../plugin/src/lists-html.js";
 import { newChecklist, toggleDone, setRemark } from "../../plugin/src/lists.js";
 
-const list = newChecklist({ id: "lprint001", name: "Ausflug", className: "AX23", year: "2026-27", columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1500 }] });
+const list = newChecklist({ id: "lprint001", name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1500 }] });
 const people = (n: number): PrintPerson[] => Array.from({ length: n }, (_, i) => ({ studentId: `AB${100 + i}`, label: `Person ${i + 1}`, isCurrent: true }));
 const rowCount = (html: string) => (html.match(/<tr class="row/g) ?? []).length;
 

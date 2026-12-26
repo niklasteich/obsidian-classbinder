@@ -27,8 +27,10 @@ export const checklistSchema = z.strictObject({
   id: z.string().regex(/^l[a-z0-9]{4,24}$/),
   name: z.string().trim().min(1).max(NAME_MAX),
   className: z.string().min(1),
-  /** "2026-27", as the folders of the notes. */
-  year: z.string().min(1),
+  /** Written by version 1.6.0 development builds only; read and ignored, dropped when the list is saved again. */
+  year: z.string().min(1).optional(),
+  /** Whether the list has a remark per person; without a choice, a list that holds remarks counts as on. */
+  hasRemarks: z.boolean().optional(),
   isArchived: z.boolean().optional(),
   columns: z.array(columnSchema).min(1).max(COLUMNS_MAX),
   /** Students of the class who are not on the list; everybody else is, also those who join later. */
@@ -49,8 +51,8 @@ export const nextColumnId = (columns: readonly { id: string }[]): string => {
   for (let n = 1; ; n++) if (!used.has(`c${n}`)) return `c${n}`;
 };
 
-export function newChecklist(input: { id: string; name: string; className: string; year: string; columns: ChecklistColumn[]; excluded?: string[] }): Checklist {
-  return { version: 1, id: input.id, name: input.name, className: input.className, year: input.year, columns: input.columns, excluded: input.excluded ?? [], done: {}, remarks: {} };
+export function newChecklist(input: { id: string; name: string; className: string; hasRemarks?: boolean; columns: ChecklistColumn[]; excluded?: string[] }): Checklist {
+  return { version: 1, id: input.id, name: input.name, className: input.className, ...(input.hasRemarks === undefined ? {} : { hasRemarks: input.hasRemarks }), columns: input.columns, excluded: input.excluded ?? [], done: {}, remarks: {} };
 }
 
 export interface Member {
@@ -121,6 +123,7 @@ export function setRemark(list: Checklist, id: string, text: string): Checklist 
 
 export interface ChecklistEdit {
   name: string;
+  hasRemarks: boolean;
   columns: ChecklistColumn[];
   excluded: string[];
 }
@@ -141,7 +144,30 @@ export function editChecklist(list: Checklist, edit: ChecklistEdit): Checklist {
     const left = ids.filter((c) => kept.has(c));
     if (left.length > 0) done[id] = left;
   }
-  return { ...list, name: edit.name, columns: edit.columns, excluded: edit.excluded, done };
+  const { year: _year, ...rest } = list;
+  return { ...rest, name: edit.name, hasRemarks: edit.hasRemarks, columns: edit.columns, excluded: edit.excluded, done };
+}
+
+/** Takes a person off the list; the ticks stay saved, so putting the person back (Edit) brings them back. */
+export const excludePerson = (list: Checklist, id: string): Checklist => (list.excluded.includes(id) ? list : { ...list, excluded: [...list.excluded, id] });
+
+export const hasRemarks = (list: Checklist): boolean => list.hasRemarks ?? Object.keys(list.remarks).length > 0;
+
+export interface ColumnTotal {
+  columnId: string;
+  done: number;
+  total: number;
+  /** Money ticked and money to collect for this column, in cents; null without an amount. */
+  cents: { done: number; total: number } | null;
+}
+
+/** Per column over the people now in the class, whatever the filter shows. */
+export function columnTotals(list: Checklist, people: readonly Participant[]): ColumnTotal[] {
+  const current = people.filter((p) => p.isCurrent);
+  return list.columns.map((c) => {
+    const done = current.filter((p) => list.done[p.studentId]?.includes(c.id)).length;
+    return { columnId: c.id, done, total: current.length, cents: c.amountCents === undefined ? null : { done: done * c.amountCents, total: current.length * c.amountCents } };
+  });
 }
 
 /** "12,50", "12.5" or "15" as whole cents; empty, zero, negative or more than two decimals is null. */

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   checklistSchema,
   editChecklist,
+  columnTotals,
+  excludePerson,
   formatAmount,
+  hasRemarks,
   newChecklist,
   newListId,
   parseAmount,
@@ -29,7 +32,6 @@ const money: Checklist = newChecklist({
   id: "lmoney1",
   name: "Ausflug",
   className: "AX23",
-  year: "2026-27",
   columns: [{ id: "c1", name: "Betrag", amountCents: 1500 }],
 });
 
@@ -68,7 +70,7 @@ describe("plugin: checklists", () => {
   });
 
   it("is done for a student only when every column is ticked, and toggles back", () => {
-    const two = editChecklist(money, { name: "Ausflug", columns: [{ id: "c1", name: "Anmeldung" }, { id: "c2", name: "Geld" }], excluded: [] });
+    const two = editChecklist(money, { name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Anmeldung" }, { id: "c2", name: "Geld" }], excluded: [] });
     const once = toggleDone(two, "AB123", "c1");
     expect(progressOf(once, participantsOf(once, members, today)).done).toBe(0);
     const both = toggleDone(once, "AB123", "c2");
@@ -84,14 +86,14 @@ describe("plugin: checklists", () => {
   });
 
   it("has no sums without an amount", () => {
-    const plain = editChecklist(money, { name: "x", columns: [{ id: "c1", name: "Zettel" }], excluded: [] });
+    const plain = editChecklist(money, { name: "x", hasRemarks: false, columns: [{ id: "c1", name: "Zettel" }], excluded: [] });
     expect(progressOf(plain, participantsOf(plain, members, today)).cents).toBeNull();
   });
 
   it("names the ticks that a removed column takes with it, and removes them", () => {
-    const two = editChecklist(money, { name: "Ausflug", columns: [{ id: "c1", name: "Anmeldung" }, { id: "c2", name: "Geld" }], excluded: [] });
+    const two = editChecklist(money, { name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Anmeldung" }, { id: "c2", name: "Geld" }], excluded: [] });
     const ticked = toggleDone(toggleDone(two, "AB123", "c2"), "CD456", "c2");
-    const edit = { name: "Ausflug", columns: [{ id: "c1", name: "Anmeldung" }], excluded: [] };
+    const edit = { name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Anmeldung" }], excluded: [] };
     expect(removedTicks(ticked, edit)).toEqual([{ name: "Geld", count: 2 }]);
     expect(editChecklist(ticked, edit).done).toEqual({});
   });
@@ -108,6 +110,44 @@ describe("plugin: checklists", () => {
     expect(checklistSchema.safeParse({ ...money, columns: [] }).success).toBe(false);
     expect(checklistSchema.safeParse({ ...money, excluded: ["Anna"] }).success).toBe(false);
     expect(checklistSchema.safeParse({ ...money, done: { AB123: "c1" } }).success).toBe(false);
+  });
+});
+
+describe("plugin: totals, removing a person and remarks", () => {
+  const two = editChecklist(money, { name: "Ausflug", hasRemarks: false, columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1500 }], excluded: [] });
+
+  it("counts per column over the people now in the class, with the money", () => {
+    let list = toggleDone(toggleDone(two, "AB123", "c1"), "AB123", "c2");
+    list = toggleDone(list, "CD456", "c1");
+    list = toggleDone(list, "EF789", "c2");
+    const totals = columnTotals(list, participantsOf(list, members, today));
+    expect(totals).toEqual([
+      { columnId: "c1", done: 2, total: 4, cents: null },
+      { columnId: "c2", done: 1, total: 4, cents: { done: 1500, total: 6000 } },
+    ]);
+  });
+
+  it("takes a person off the list without losing the ticks; editing puts the person back", () => {
+    const ticked = toggleDone(two, "AB123", "c1");
+    const off = excludePerson(ticked, "AB123");
+    expect(participantsOf(off, members, today).map((p) => p.studentId)).not.toContain("AB123");
+    expect(off.done).toEqual({ AB123: ["c1"] });
+    const back = editChecklist(off, { name: "Ausflug", hasRemarks: false, columns: off.columns, excluded: [] });
+    expect(participantsOf(back, members, today).map((p) => p.studentId)).toContain("AB123");
+    expect(progressOf(back, participantsOf(back, members, today)).done).toBe(0);
+  });
+
+  it("shows remarks only when switched on; a list with remarks and no choice counts as on", () => {
+    expect(hasRemarks(two)).toBe(false);
+    expect(hasRemarks({ ...two, hasRemarks: undefined, remarks: { AB123: "x" } })).toBe(true);
+    expect(hasRemarks({ ...two, hasRemarks: undefined })).toBe(false);
+    expect(hasRemarks({ ...two, hasRemarks: false, remarks: { AB123: "x" } })).toBe(false);
+    expect(editChecklist(setRemark(two, "AB123", "x"), { name: "a", hasRemarks: false, columns: two.columns, excluded: [] }).remarks).toEqual({ AB123: "x" });
+  });
+
+  it("reads old files with a school year and writes none", () => {
+    expect(checklistSchema.safeParse({ ...two, year: "2026-27" }).success).toBe(true);
+    expect("year" in editChecklist({ ...two, year: "2026-27" }, { name: "a", hasRemarks: false, columns: two.columns, excluded: [] })).toBe(false);
   });
 });
 

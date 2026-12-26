@@ -9,7 +9,7 @@ import { MemoryFiles } from "./memory-files.js";
 
 const ROOT = "Classbinder";
 const vault = () => MemoryFiles.fromFolder("fixtures/store", ROOT);
-const list = newChecklist({ id: "lcollect1", name: "Ausflug", className: "AX23", year: "2026-27", columns: [{ id: "c1", name: "Betrag", amountCents: 1500 }] });
+const list = newChecklist({ id: "lcollect1", name: "Ausflug", className: "AX23", columns: [{ id: "c1", name: "Betrag", amountCents: 1500 }] });
 
 describe("plugin: lists in the data store", () => {
   it("writes a list into its own file and reads it back", async () => {
