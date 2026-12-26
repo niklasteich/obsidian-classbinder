@@ -79,6 +79,12 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Änderst du das Kürzel eines Fachs oder wechselt eine Person die Klasse, werden die Notizen umbenannt bzw. mitgenommen; eine Notiz, deren neuer Name schon vergeben ist, behält ihren alten Namen und bleibt unangetastet.
 - Notizen sind nicht in den Sicherungen von Classbinder: Sichere den Ordner mit dem Vault. Schreibe in Notizen zu Personen nur das Kürzel, keine Namen.
 
+**Listen und Nachschreiben**
+
+- **Abhaklisten** (Reiter „Notizen“, Gruppe „Listen“): je Klasse und Schuljahr, mit Spalten zum Abhaken für jede Person („Zettel abgegeben“, „Geld bezahlt“), einem Betrag je Person auf Wunsch, einer Bemerkung je Person, dem Filter „Nur offene“ und dem Stand am Fuß („22 von 24“, „270 € von 360 €“). Listen lassen sich leer zum Abhaken von Hand, mit Haken oder nur die offenen drucken (A4, schwarz-weiß, bis zu 30 auf einer Seite). Sie enthalten Kürzel, nie Namen. Eine Liste mit Beträgen ist eine Strichliste, keine Kasse; kläre das vorher mit deiner Schule.
+- **Nachschreibliste:** entsteht aus den Eingaben, ohne Pflege: wer bei einer schriftlichen Leistung oder Teilleistung entschuldigt war und noch kein Ergebnis hat, je Klasse oder für alle Klassen, mit „Eintragen“ (öffnet den Dialog der Person) und „Entfällt“. Druckbar.
+- **Ergebnisse aus Datei:** „Ergebnisse aus Datei“ in der Eingabe einer Leistung füllt die Tabelle aus einer CSV-Datei mit Kürzel oder Name und Wert. Unklare Zeilen werden aufgeführt und von dir entschieden, Vorhandenes wird nie stillschweigend überschrieben, und gespeichert wird erst, wenn du die Tabelle speicherst.
+
 **Planung**
 - Geplante Zahl der Leistungen je Bereich, je Fach selbst festgelegt (eine Zahl oder ein Bereich wie 2–3); bleibt sie leer, zeigt die Tabelle die gehaltene Zahl ohne „von“.
 - Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.
@@ -290,12 +296,11 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 Geplant, in dieser Reihenfolge und ohne feste Termine:
 
-1. **Import von Leistungen, Abhaklisten je Klasse (auch zum Ausdrucken) und eine automatische Nachschreibliste.** Beim Import füllt eine CSV-Datei mit Kürzel oder Name und Wert die Tabelle im Dialog für neue Leistungen vor; gespeichert wird erst nach deiner Bestätigung, nicht zuordenbare Zeilen werden angezeigt und nie geraten.
-2. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
-3. **Wochenplaner** mit Anbindung an den Stundenplan.
-4. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
-5. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
-6. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
+1. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
+2. **Wochenplaner** mit Anbindung an den Stundenplan.
+3. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
+4. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+5. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
 
 Spätere Idee: die Benotung als E-Mail-Entwurf mit PDF. Das Plugin verschickt nie selbst etwas.
 

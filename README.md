@@ -79,6 +79,12 @@ The user interface is German or English, following Obsidian's language. Code, id
 - If you change a subject's code or move a student to another class, the notes are renamed or moved with them; a note whose new name is taken keeps its old name and stays untouched.
 - Notes are not part of Classbinder's backups: back the folder up with your vault. Write only the code, no names, in notes about people.
 
+**Lists and make-up**
+
+- **Tick lists** (tab *Notes*, group *Lists*): per class and school year, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, a remark per person, the filter *Open only* and the count at the foot ("22 of 24", "€270 of €360"). Lists can be printed empty to tick by hand, with ticks, or open only (A4, black and white, up to 30 on one page). They hold codes, never names. A list with amounts is a tally, not a till; check with your school first.
+- **Make-up list:** worked out from the entries, with no upkeep: who was excused from a written or partial assessment and has no result yet, per class or for all classes, with *Enter* (opens the dialog of the person) and *Not needed*. Printable.
+- **Results from a file:** *Results from file* in the entry of an assessment fills the table from a CSV file with abbreviation or name and value. Unclear lines are listed and decided by you, existing entries are never overwritten silently, and nothing is saved until you save the table.
+
 **Planning**
 - Planned number of assessments per category, set per subject (single number or range such as 2–3); left empty, the table shows the number held without "of".
 - Planned but not yet written assessments appear as open columns that can be filled directly.
@@ -290,12 +296,11 @@ docs/          data formats, privacy, glossary, guide for your own Typst templat
 
 Planned, in this order and without fixed dates:
 
-1. **Import of results, tick lists per class (also for printing) and an automatic make-up list.** For the import, a CSV file with abbreviation or name and value fills the table of the dialog for new results; nothing is saved before you confirm, and rows that match no student are shown, never guessed.
-2. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
-3. **Weekly planner** linked to the timetable.
-4. **Further grading systems**, for example letter grades A to F.
-5. **Phone and tablet:** further polish after tests on real devices.
-6. **More school types:** free categories instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
+1. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
+2. **Weekly planner** linked to the timetable.
+3. **Further grading systems**, for example letter grades A to F.
+4. **Phone and tablet:** further polish after tests on real devices.
+5. **More school types:** free categories instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
 
 Later idea: the grade sheet as a mail draft with the PDF. The plugin never sends anything itself.
 
