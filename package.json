@@ -11,8 +11,8 @@
     "build": "node scripts/build-plugin.mjs",
     "build:cli": "tsc -p tsconfig.build.json",
     "dummy": "tsx scripts/dummy.ts && tsx scripts/dummy-store.ts",
-    "grades": "tsx src/cli/main.ts",
-    "demo": "npm run -s dummy && tsx src/cli/main.ts calculate --data fixtures/dummy --course AX23-D",
+    "grades": "tsx cli/main.ts",
+    "demo": "npm run -s dummy && tsx cli/main.ts calculate --data fixtures/dummy --course AX23-D",
     "plugin": "npm run build",
     "test-vault": "node scripts/build-plugin.mjs && tsx scripts/test-vault.ts",
     "coverage": "vitest run --coverage --coverage.include=src/** --coverage.include=plugin/src/** --coverage.reporter=text"

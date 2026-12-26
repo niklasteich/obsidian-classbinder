@@ -284,7 +284,7 @@ Grundsätze:
 
 ```
 src/core/      Notenkern: exakte Brüche, Schemas, Benotung, Kurs, Berichte, Texte
-src/cli/       Kommandozeile auf Basis des Kerns
+cli/           Kommandozeile auf Basis des Kerns
 plugin/        Obsidian-Plugin: Ansichten, Dialoge, Datenablage, Import, PDF-Export
 scripts/       erfundene Daten, Test-Vault, Plugin-Build, Python-Gegenrechnung
 tests/         Vitest-Tests für Kern, Kommandozeile und Plugin

@@ -8,7 +8,7 @@ import {
   renderJsonReport,
   renderMarkdownReport,
   type CourseResult,
-} from "../core/index.js";
+} from "../src/core/index.js";
 import type { Command, Options } from "./arguments.js";
 import { InputError } from "./input-error.js";
 import type { LoadedInput } from "./load-input.js";

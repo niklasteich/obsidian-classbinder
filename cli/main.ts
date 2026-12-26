@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { GradingError, messages } from "../core/index.js";
+import { GradingError, messages } from "../src/core/index.js";
 import { parseArguments } from "./arguments.js";
 import { runCommand } from "./commands.js";
 import { InputError } from "./input-error.js";

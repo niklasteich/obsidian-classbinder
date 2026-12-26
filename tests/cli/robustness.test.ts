@@ -2,7 +2,7 @@ import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { EXIT, run } from "../../src/cli/main.js";
+import { EXIT, run } from "../../cli/main.js";
 import { temporaryFolder } from "../support/temporary.js";
 
 /**

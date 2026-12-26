@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { messages } from "../core/index.js";
+import { messages } from "../src/core/index.js";
 import { InputError } from "./input-error.js";
 
 export const COMMANDS = ["calculate", "check", "explain"] as const;

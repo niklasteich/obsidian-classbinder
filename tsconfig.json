@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "scripts", "vitest.config.ts", "plugin/src/typst.d.ts"]
+  "include": ["src", "cli", "tests", "scripts", "vitest.config.ts", "plugin/src/typst.d.ts"]
 }

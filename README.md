@@ -284,7 +284,7 @@ Principles:
 
 ```
 src/core/      grading core: exact fractions, schemas, grading, course, reports, messages
-src/cli/       command line on top of the core
+cli/           command line on top of the core
 plugin/        Obsidian plugin: views, dialogs, data store, import, PDF export
 scripts/       invented data, test vault, plugin build, Python cross-check
 tests/         Vitest tests for core, command line and plugin

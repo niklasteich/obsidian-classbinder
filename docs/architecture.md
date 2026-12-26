@@ -5,7 +5,7 @@ Drei Schichten; Abhängigkeiten zeigen nur nach innen.
 | Schicht | Ordner | Aufgabe |
 |---|---|---|
 | Kern | `src/core` | Reine Funktionen: exaktes Rechnen (`math`), Datenformen (`schemas`), Notenbildung (`grading`), Kurse (`course`), Auswertungen (`report`), Umstellung der Datenform (`migrate`), alle Texte (`messages.ts`, `messages-en.ts`). Kein Obsidian, kein Dateizugriff. |
-| CLI | `src/cli` | Liest und schreibt Dateien, nutzt nur `src/core/index.ts`. Dient der Gegenrechnung mit der Python-Referenz. |
+| CLI | `cli` | Liest und schreibt Dateien, nutzt nur `src/core/index.ts`. Dient der Gegenrechnung mit der Python-Referenz. |
 | Plugin | `plugin/src` | Obsidian: Dateizugriff, Ansichten, Dialoge, Einstellungen, Sicherung, Export. Entscheidungen und Rechnungen stehen in einfachen Modulen neben den Ansichten und werden ohne Obsidian getestet. |
 
 Im Kern gilt `report` → `course` → `grading` → `schemas` / `math`, nie umgekehrt. Noten und Prozent teilen sich einen Weg (`grading/calculate-student.ts`); der Unterschied ist eine kleine Strategie (`grading/way.ts`).

@@ -1,7 +1,7 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EXIT, run } from "../../src/cli/main.js";
+import { EXIT, run } from "../../cli/main.js";
 import { jsonReportSchema, STUDENT_ID_PATTERN } from "../../src/core/index.js";
 import { temporaryFolder as temporary } from "../support/temporary.js";
 

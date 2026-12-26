@@ -17,7 +17,7 @@ import {
   type GradeKey,
   type InputSource,
   type Membership,
-} from "../core/index.js";
+} from "../src/core/index.js";
 import { FOLDER_NAME, type InputPaths, type Options } from "./arguments.js";
 import { InputError } from "./input-error.js";
 
@@ -32,7 +32,7 @@ const FILE_NAMES: Record<Exclude<keyof InputPaths, "gradeKeys">, string> = {
 };
 
 /** The grade keys of the school are public and ship with the repository. */
-const DEFAULT_GRADE_KEYS = fileURLToPath(new URL("../../fixtures/grade-keys/", import.meta.url));
+const DEFAULT_GRADE_KEYS = fileURLToPath(new URL("../fixtures/grade-keys/", import.meta.url));
 
 type OptionalFile = "manualGrades" | "previousGrades" | "memberships";
 
