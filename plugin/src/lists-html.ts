@@ -48,7 +48,7 @@ td { padding: 0 1.5mm; border-bottom: 0.4pt solid #bbb; vertical-align: middle; 
 th.nr, td.nr { width: 8mm; text-align: right; color: #666; }
 th.tick, td.tick { width: 27mm; text-align: center; }
 td.remark { font-size: 8.5pt; }
-.box { display: inline-block; width: 4.2mm; height: 4.2mm; border: 1.1pt solid #111; vertical-align: middle; font-size: 4.6mm; line-height: 3.9mm; text-align: center; font-weight: 900; color: #000; -webkit-text-stroke: 0.6pt #000; }
+.box { display: inline-block; width: 4.2mm; height: 4.2mm; border: 0.9pt solid #111; vertical-align: middle; font-size: 4.2mm; line-height: 3.7mm; text-align: center; font-weight: 700; color: #000; -webkit-text-stroke: 0.3pt #000; }
 .box.on::after { content: "\\2713"; }
 tfoot td { border-top: 0.75pt solid #111; border-bottom: none; font-weight: 600; text-align: center; padding-top: 1.5mm; padding-bottom: 1.5mm; }
 tfoot td.name { text-align: left; }

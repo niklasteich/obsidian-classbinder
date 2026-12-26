@@ -50,10 +50,10 @@ describe("plugin: printing a list", () => {
     expect(checklistHtml({ list, people: people(2), what: "empty", withRemarks: false, language: "de", heading: "x" })).not.toContain(messages.plugin.lists.print.dueLabel);
   });
 
-  it("draws strong ticks", () => {
+  it("draws ticks that read well in black and white and stay inside the box", () => {
     const html = checklistHtml({ list, people: people(2), what: "filled", withRemarks: false, language: "de", heading: "x" });
-    expect(html).toMatch(/\.box \{[^}]*border: 1\.1pt/);
-    expect(html).toMatch(/-webkit-text-stroke: 0\.6pt/);
+    expect(html).toMatch(/\.box \{[^}]*border: 0\.9pt/);
+    expect(html).toMatch(/-webkit-text-stroke: 0\.3pt/);
   });
 
   it("prints remarks only when asked and switched on in the list, and escapes them", () => {
