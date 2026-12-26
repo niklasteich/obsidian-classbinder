@@ -5,16 +5,14 @@ import type { ConversationData } from "./conversation.js";
 import type { DataSheet } from "./data-sheet.js";
 import { CONVERSATION_VIEW } from "./conversation-view.js";
 import { ItemView, Notice, type WorkspaceLeaf } from "obsidian";
-import { applyChanges, type FileChange } from "./changes.js";
+import type { FileChange } from "./changes.js";
 import { buildTable, type Sort, type Table } from "./table-model.js";
-import { classesOf, firstClassOf, PARTICIPATION, subjectsOf, termsOf, currentTerm } from "./grade-book.js";
+import { PARTICIPATION } from "./grade-book.js";
 import { conversation, exportDataSheets, openPrint, previewDataSheet } from "./view-print.js";
-import { dailySnapshot } from "./backup.js";
-import { displayName, parseKeyFilePeople, shownName, sortName, type Person } from "./key-file.js";
-import { entriesSchema, resolveProfile, type Category, type Course, type Entries } from "../../src/core/index.js";
-import { isTyping, json, today } from "./view-helpers.js";
-import { loadClasses, loadCourse, loadStore, StoreError, type AdminClass, type CourseData, type StoreData } from "./store.js";
-import { MIGRATION_NOTICE_MS, migrateStoreIfNeeded } from "./migrate-store.js";
+import type { Person } from "./key-file.js";
+import { resolveProfile, type Category, type Course, type Entries } from "../../src/core/index.js";
+import { isTyping, today } from "./view-helpers.js";
+import type { AdminClass, CourseData, StoreData } from "./store.js";
 import { onLessonKey, renderLesson } from "./view-lesson.js";
 import { parentPage, type AdminPage } from "./admin-areas.js";
 import { type PrintWhat } from "./view-export.js";
@@ -23,15 +21,16 @@ import { renderAssessment, startAssessment } from "./view-assessment.js";
 import { renderError, renderMessage, renderStatus } from "./view-widgets.js";
 import { leaveListPage, renderListsSection } from "./lists-view.js";
 import { redrawForNewDay } from "./new-day.js";
-import { loadLists } from "./lists-store.js";
-import { LISTS_FOLDER, type Checklist } from "./lists.js";
+import type { Checklist } from "./lists.js";
 import type { MakeupCourse } from "./makeup.js";
-import { renderNotesSection, takeOverOldNotes, writeNote, writeStudentNote } from "./view-notes.js";
+import { renderNotesSection, writeNote, writeStudentNote } from "./view-notes.js";
 import { renderPanel } from "./view-panel.js";
 import { renderStats } from "./view-stats.js";
 import { renderTabBar, renderToolbar } from "./view-toolbar.js";
 import { renderTable } from "./view-table.js";
-import { storeState, type StoreState } from "./store-setup.js";
+import type { StoreState } from "./store-setup.js";
+import { backUpOncePerDay, isEditingSettings, loadLists, reloadCourse, reloadStore, rememberCourse, selectCourse } from "./view-data.js";
+import { reloadAfter, reloadKeepingStatus, saveEntries, setTermClosed, undoLast, writeChanges } from "./view-write.js";
 import { text, Mode, UndoStep } from "./view-shared.js";
 
 export const VIEW_TYPE = "classbinder-grades";
@@ -80,6 +79,8 @@ export class GradesView extends ItemView {
   /** reveal: a file the status can show in Finder or Explorer (an exported PDF). */
   status: { message: string; canUndo: boolean; reveal?: string } | null = null;
   results = new Map<string, string>();
+  /** Set while the notes of version 1.2 are being taken over (view-notes.ts). */
+  takingOver = false;
 
   constructor(leaf: WorkspaceLeaf, readonly plugin: ClassbinderPlugin) {
     super(leaf);
@@ -103,9 +104,7 @@ export class GradesView extends ItemView {
     this.contentEl.setAttr("lang", "de");
     this.registerDomEvent(this.contentEl, "keydown", (event) => this.onKeyDown(event));
     // A note that was removed because its entry stayed empty must not stay in the list.
-    this.plugin.notes.onCleared = () => {
-      if (this.mode.kind === "notes") this.render();
-    };
+    this.plugin.notes.onCleared = this.onNotesCleared;
     const newDay = () => {
       if (!this.store) return;
       const active = activeDocument.activeElement;
@@ -119,193 +118,74 @@ export class GradesView extends ItemView {
     this.markReady();
   }
 
-  // ── Loading ────────────────────────────────────────────────────────────────
+  private readonly onNotesCleared = (): void => {
+    if (this.mode.kind === "notes") this.render();
+  };
 
-  async reload(notify: boolean): Promise<void> {
-    const { storeFolder, keyFile } = this.plugin.settings;
-    try {
-      this.setupState = await storeState(this.plugin.files, storeFolder);
-      if (this.setupState !== "store") {
-        this.store = null;
-        this.data = null;
-        this.error = null;
-        return this.render();
-      }
-      // Data of version 1.4 is converted first (with a complete backup); the notice appears once.
-      const migration = await migrateStoreIfNeeded(this.plugin.files, storeFolder);
-      if (migration.migrated) new Notice(text.migration.done(migration.backup!), MIGRATION_NOTICE_MS);
-      this.store = await loadStore(this.plugin.files, storeFolder);
-      await this.loadLists();
-      await this.backUpOncePerDay();
-      const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);
-      this.people = keyContent === null ? new Map<string, Person>() : parseKeyFilePeople(keyContent);
-      this.names = new Map([...this.people].map(([id, p]) => [id, shownName(p)]));
-      this.officialNames = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
-      this.sortKeys = new Map([...this.people].map(([id, p]) => [id, sortName(p)]));
-      const classes = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
-      this.notesClasses = classes;
-      this.archivedClasses = new Set(classes.filter((c) => c.info?.isArchived).map((c) => c.name));
-      await this.loadSelectedCourse();
-      if (this.mode.kind === "admin") this.adminClasses = classes;
-      this.error = null;
-      void takeOverOldNotes(this);
-      const problems = this.store.idProblems;
-      if (problems.length > 0) {
-        this.status = { message: text.idProblems(problems.map((p) => text.idProblem[p.kind](p.studentId, p.where))), canUndo: false };
-      }
-      if (notify) new Notice(text.reloaded);
-    } catch (error) {
-      if (!(error instanceof StoreError)) throw error;
-      this.error = error.message;
-    }
-    // A field of the settings keeps its focus while its value is saved and loaded; the page is drawn again when the field is left.
-    if (!this.isEditingSettings()) this.render();
+  async onClose(): Promise<void> {
+    // A closed view must not be drawn by the notes service any more.
+    if (this.plugin.notes.onCleared === this.onNotesCleared) this.plugin.notes.onCleared = null;
   }
 
-  /** The lists; a list that cannot be read is named and left as it is. */
-  async loadLists(): Promise<void> {
-    const root = this.store!.root;
-    const loaded = await loadLists(this.plugin.files, root);
-    this.lists = loaded.lists;
-    this.listProblems = loaded.problems;
+  // ── Loading and writing: the work lives in view-data.ts and view-write.ts ──
+
+  reload(notify: boolean): Promise<void> {
+    return reloadStore(this, notify);
+  }
+
+  loadLists(): Promise<void> {
+    return loadLists(this);
   }
 
   isEditingSettings(): boolean {
-    const active = activeDocument.activeElement;
-    return this.mode.kind === "admin" && isNodeOf(active, "HTMLElement") && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
+    return isEditingSettings(this);
   }
 
-  /** The daily snapshot of the store; a failure is reported but does not stop the view. */
-  async backUpOncePerDay(): Promise<void> {
-    try {
-      await dailySnapshot(this.plugin.files, this.store!.root, today());
-    } catch (error) {
-      new Notice(text.backup.failed(error instanceof Error ? error.message : String(error)));
-    }
+  backUpOncePerDay(): Promise<void> {
+    return backUpOncePerDay(this);
   }
 
-  async loadSelectedCourse(): Promise<void> {
-    const courses = this.store!.courses;
-    const { lastClass, lastCourse, lastTerm } = this.plugin.settings;
-    const terms = termsOf(courses);
-    const term = terms.includes(lastTerm) ? lastTerm : currentTerm(terms, today());
-    const className = classesOf(courses, term).includes(lastClass) ? lastClass : firstClassOf(courses, term, this.archivedClasses);
-    const subjects = subjectsOf(courses, className, term);
-    const course = subjects.find((c) => c.id === lastCourse) ?? subjects[0];
-    this.data = course ? await loadCourse(this.plugin.files, this.store!, course.id) : null;
-    if (course) await this.remember(course);
+  remember(course: Course): Promise<void> {
+    return rememberCourse(this, course);
   }
 
-  async remember(course: Course): Promise<void> {
-    const settings = this.plugin.settings;
-    if (settings.lastClass === course.className && settings.lastCourse === course.id && settings.lastTerm === course.term) return;
-    settings.lastTerm = course.term;
-    settings.lastClass = course.className;
-    settings.lastCourse = course.id;
-    await this.plugin.saveData(settings);
+  selectCourse(course: Course | undefined): Promise<void> {
+    return selectCourse(this, course);
   }
 
-  async selectCourse(course: Course | undefined): Promise<void> {
-    if (!course || !this.store) return;
-    this.selectedId = null;
-    this.onlyHints = false;
-    this.mode = { kind: "table" };
-    this.undoSteps = [];
-    this.status = null;
-    await this.remember(course);
-    await this.reloadCourse();
+  reloadCourse(): Promise<void> {
+    return reloadCourse(this);
   }
-
-  async reloadCourse(): Promise<void> {
-    try {
-      this.data = await loadCourse(this.plugin.files, this.store!, this.plugin.settings.lastCourse);
-      this.error = null;
-    } catch (error) {
-      if (!(error instanceof StoreError)) throw error;
-      this.error = error.message;
-    }
-    this.render();
-  }
-
-  // ── Writing with undo ──────────────────────────────────────────────────────
 
   /** A closed term can be read but not changed (unlock via the menu ⋯). */
   get isReadOnly(): boolean {
     return this.data !== null && this.plugin.settings.closedTerms.includes(this.data.course.term);
   }
 
-  async write(changes: FileChange[], status: string): Promise<void> {
-    // The lists belong to a class, not to a term: a closed term does not lock them.
-    const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${this.store?.root}/${LISTS_FOLDER}/`));
-    if (this.isReadOnly && this.mode.kind !== "admin" && !onlyLists) {
-      new Notice(text.termClosedNotice);
-      return;
-    }
-    // Another device may have written these files since they were read; saving this view's state would overwrite that.
-    const changed = await this.plugin.files.changedOutside(changes.map((c) => c.path));
-    if (changed.length > 0) {
-      new Notice(text.changedElsewhere(changed.map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ")), 0);
-      await this.reload(false);
-      return;
-    }
-    this.undoSteps.push(await applyChanges(this.plugin.files, changes));
-    this.status = { message: status, canUndo: true };
-    await this.reloadAfter(changes.map((c) => c.path));
+  write(changes: FileChange[], status: string): Promise<void> {
+    return writeChanges(this, changes, status);
   }
 
   /** Settings and the administration affect the whole store; course files only the open course. */
-  async reloadAfter(paths: string[]): Promise<void> {
-    const lists = paths.filter((p) => p.startsWith(`${this.store?.root}/${LISTS_FOLDER}/`));
-    if (lists.length > 0) {
-      await this.loadLists();
-      if (lists.length === paths.length) return this.render();
-    }
-    const touchesStore = this.mode.kind === "admin" || paths.some((p) => p === `${this.store?.root}/settings.json`);
-    if (touchesStore) await this.reloadKeepingStatus();
-    else await this.reloadCourse();
+  reloadAfter(paths: string[]): Promise<void> {
+    return reloadAfter(this, paths);
   }
 
   /** Classes, names and register change in the administration, so everything is read again. */
-  async reloadKeepingStatus(): Promise<void> {
-    const status = this.status;
-    await this.reload(false);
-    this.status = status;
-    this.render();
+  reloadKeepingStatus(): Promise<void> {
+    return reloadKeepingStatus(this);
   }
 
-  async undo(): Promise<void> {
-    const step = this.undoSteps.pop();
-    if (!step) {
-      this.status = { message: text.nothingToUndo, canUndo: false };
-      this.render();
-      return;
-    }
-    const changed = await this.plugin.files.changedOutside(step.map((c) => c.path));
-    if (changed.length > 0) {
-      new Notice(text.changedElsewhere(changed.map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ")), 0);
-      this.undoSteps = [];
-      await this.reload(false);
-      return;
-    }
-    for (const { path, content } of step) {
-      if (content === null) await this.plugin.files.remove(path);
-      else await this.plugin.files.write(path, content);
-    }
-    this.status = { message: text.undone, canUndo: this.undoSteps.length > 0 };
-    await this.reloadAfter(step.map((c) => c.path));
+  undo(): Promise<void> {
+    return undoLast(this);
   }
 
-  async setTermClosed(term: string, isClosed: boolean): Promise<void> {
-    const settings = this.plugin.settings;
-    settings.closedTerms = isClosed ? [...new Set([...settings.closedTerms, term])] : settings.closedTerms.filter((t) => t !== term);
-    await this.plugin.saveData(settings);
-    this.status = { message: isClosed ? text.termClosed(text.term(term)) : text.termOpened(text.term(term)), canUndo: false };
-    this.render();
+  setTermClosed(term: string, isClosed: boolean): Promise<void> {
+    return setTermClosed(this, term, isClosed);
   }
 
-  async saveEntries(entries: Entries, status: string): Promise<void> {
-    const checked = entriesSchema.parse(entries);
-    await this.write([{ path: this.data!.paths.entries, content: json(checked) }], status);
+  saveEntries(entries: Entries, status: string): Promise<void> {
+    return saveEntries(this, entries, status);
   }
 
   // ── Public actions (commands) ──────────────────────────────────────────────
@@ -322,8 +202,6 @@ export class GradesView extends ItemView {
     this.status = null;
     this.render();
   }
-
-  takingOver = false;
 
   startStats(): void {
     this.mode = { kind: "stats" };
@@ -387,21 +265,10 @@ export class GradesView extends ItemView {
     renderStatus(this, page);
   }
 
-  // ── Notes ──────────────────────────────────────────────────────────────────
-
-  // ── Evaluation ─────────────────────────────────────────────────────────────
-
   courseName(): string {
     const { course } = this.data!;
     return `${course.className} ${course.subject}`;
   }
-
-  // ── Side panel ─────────────────────────────────────────────────────────────
-
-  // ── Data sheets (PDF) ──────────────────────────────────────────────────────
-
-
-  // ── Grading a lesson ───────────────────────────────────────────────────────
 
   /** Esc: from an administration sub page back to its area, otherwise out of the mode. */
   escape(): void {
@@ -417,8 +284,6 @@ export class GradesView extends ItemView {
     this.status = null;
     this.render();
   }
-
-  // ── Adding an assessment ───────────────────────────────────────────────────
 
   // ── Keyboard ───────────────────────────────────────────────────────────────
 

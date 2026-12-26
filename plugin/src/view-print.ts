@@ -54,7 +54,3 @@ export function conversation(view: GradesView): ConversationData | null {
   if (!view.store || !view.data) return null;
   return conversationData(view.store, view.data, view.names, view.plugin.settings.showNames);
 }
-
-export function exportSheet(view: GradesView, studentId: string): void {
-  exportDataSheets(view, studentId);
-}
