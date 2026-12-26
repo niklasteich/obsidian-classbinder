@@ -1,6 +1,6 @@
 # 10 Ergebnisse aus einer Datei, Abhaklisten und Nachschreiben
 
-Drei Hilfen für den Schulalltag: Ergebnisse einer Leistung aus einer Tabelle übernehmen, abhaken, wer etwas abgegeben oder bezahlt hat, und die Liste derer, die noch nachschreiben müssen.
+Drei Hilfen für den Schulalltag: Ergebnisse einer Leistung aus einer Tabelle übernehmen, abhaken, wer etwas abgegeben oder bezahlt hat, und die Liste derer, die noch nachschreiben müssen (im Druckdialog der Noten).
 
 ## Ergebnisse aus einer Datei übernehmen
 
@@ -58,20 +58,25 @@ Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberf
 
 - **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „aus dem Archiv holen“ zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
-- **Als CSV exportieren:** speichert die Liste für Excel (Semikolon, UTF-8): Name, Kürzel, je Spalte ja oder nein, bei Geldspalten der gezahlte Betrag, bei eingeschalteten Bemerkungen der Text. Ist ein Name ausgeblendet, enthält die Datei nur Kürzel.
+- **Als CSV exportieren:** öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:
+  - **Personen:** Name und Kürzel (zwei Spalten), nur Name oder nur Kürzel. Namen gibt es nur, wenn die Schlüsseldatei geladen und die Namen eingeblendet sind; sonst bleibt „Nur Kürzel“.
+  - **Spalten:** je Spalte der Liste ein Haken (alle sind angehakt), dazu **Bemerkung**, wenn die Liste Bemerkungen hat. In der Datei steht je Spalte „ja“ oder „nein“; hat eine Spalte einen Betrag, kommt der gezahlte Betrag als eigene Zahlenspalte dazu. Ohne Spalten bleibt eine reine Namensliste.
+  - **Zeilen:** **Alle**, **Nur offene** oder **Nur erledigte**. Offen ist, wer bei mindestens einer der **gewählten** Spalten keinen Haken hat.
+  Eine Zeile im Dialog sagt, wie viel in der Datei steht („18 Personen, 4 Spalten“). Gäbe es keine Zeile, ist **Exportieren** ausgeblendet. Personen und Zeilen merkt sich Classbinder für das nächste Mal, die Spalten nicht. Felder, die wie eine Formel beginnen (`=`, `+`, `-`, `@`), werden mit einem Apostroph geschützt.
 - **Drucken / PDF:** wie die übrigen Ausdrucke. Du wählst, was gedruckt wird: die Liste **mit Haken** (voreingestellt, mit den Summen unter den Spalten), eine **leere** Liste zum Abhaken von Hand oder **nur die offenen** Personen, mit Namen oder nur mit Kürzeln. **Bemerkungen** lassen sich nur drucken, wenn sie in der Liste eingeschaltet sind, und dann nur auf Wunsch. Das Blatt ist A4 und schwarz-weiß; bis zu 30 Personen passen auf eine Seite, bei längeren Listen steht der Kopf auf jeder Seite.
 
 Die Listen enthalten **nur Kürzel, nie Namen**; ein Bemerkungstext steht so in der Datei, wie du ihn schreibst, schreibe dort also keine Namen hinein. Sie liegen im Ordner `lists` der Datenablage, werden mit gesichert und mit dem Backup zurückgeholt. Ist ein Name ausgeblendet, siehst du auch in der Liste nur das Kürzel.
 
 ## Nachschreiben
 
-Im Reiter **Listen** steht über den Listen die Gruppe **Nachschreiben**, sobald jemand nachschreiben muss („3 offen“). Du pflegst nichts: Die Liste entsteht aus deinen Eingaben. Aufgeführt ist, wer bei einer **schriftlichen Leistung oder Teilleistung** als **entschuldigt** eingetragen ist und dafür noch kein Ergebnis hat, in Halbjahren, die nicht abgeschlossen sind, und nur solange die Person noch in der Klasse ist. Die Mitarbeit zählt nicht.
+Die Nachschreibliste gehört zu den Noten: Du findest sie im Druckdialog der Notenansicht (**Drucken / PDF**) unter **Nachschreibliste**. Du pflegst nichts: Die Liste entsteht aus deinen Eingaben. Aufgeführt ist, wer bei einer **schriftlichen Leistung oder Teilleistung** als **entschuldigt** eingetragen ist und dafür noch kein Ergebnis hat, in Halbjahren, die nicht abgeschlossen sind, und nur solange die Person noch in der Klasse ist. Die Mitarbeit zählt nicht.
 
-Die Tabelle nennt Name, Klasse und Fach, die Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und das Datum. Sie folgt der Klasse, die du oben gewählt hast (oder **Alle Klassen**).
+- **Für:** die Klasse des geöffneten Fachs (mit allen ihren Fächern, Standard) oder **Alle Klassen**.
+- **Wer auf das Blatt kommt:** Im Dialog steht jede offene Person in einer Zeile mit Name, Klasse, Fach, Leistung (so wie in der Spaltenüberschrift, zum Beispiel „SL 1“) und Datum, alle angehakt. Wer nicht auf diesen Ausdruck soll, wählst du ab. Die Auswahl wird **nicht** gespeichert; beim nächsten Öffnen sind wieder alle angehakt.
+- **Auf dem Blatt:** wie bei den anderen Ausdrucken mit Namen oder nur mit Kürzeln.
+- Ist niemand offen, sagt der Dialog es, und **Drucken** und **Als PDF speichern** sind ausgeblendet.
 
-- **Eintragen:** wechselt in das Fach und öffnet die Eingabe genau dieser Leistung (zum Beispiel „SL 2“), mit dem Cursor bei der Person (Seite 5). Sobald ein Ergebnis dasteht, verschwindet die Zeile.
-- **Entfällt:** nimmt die Zeile aus der Liste, zum Beispiel wenn nicht nachgeschrieben wird. Sie steht dann im Abschnitt **Entfällt (n)** und lässt sich mit **Zurücknehmen** wieder holen. Auf die Note hat das keinen Einfluss.
-- **Drucken / PDF:** druckt die Liste, wie sie gerade angezeigt ist.
+Eingetragen wird das Nachgeschriebene wie immer in der Notentabelle (Kapitel 5). Sobald für die Leistung ein Ergebnis dasteht, fällt die Person vom Blatt. Auf die Note hat die Liste keinen Einfluss.
 
 ---
 

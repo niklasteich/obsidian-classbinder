@@ -55,7 +55,7 @@ export function makeupFields(src: MakeupSource): FormField[] {
       options: [["class", src.className], ["all", t.allClasses]],
       showWhen: { key: "what", value: "makeup" },
     },
-    { key: "makeupNote", label: "", kind: "note", value: "", description: (value) => (hasOpenRows(src, value("makeupScope")) ? "" : t.nothingOpen), showWhen: { key: "what", value: "makeup" } },
+    { key: "makeupNote", label: "", kind: "note", value: "", description: t.nothingOpen, visibleWhen: (value) => value("what") === "makeup" && !hasOpenRows(src, value("makeupScope")) },
     ...SCOPES.map((scope): FormField => {
       const rows = openRows(src, scope);
       return {
@@ -63,6 +63,7 @@ export function makeupFields(src: MakeupSource): FormField[] {
         label: t.people,
         description: t.peopleDescription,
         kind: "checklist",
+        scroll: true,
         value: rows.map((r) => r.key).join("\n"),
         options: rows.map((r) => [r.key, t.row(src.shown(r.studentId), r.className, r.subject, r.label, whenOf(r))] as const),
         visibleWhen: (value) => show(scope)(value) && rows.length > 0,

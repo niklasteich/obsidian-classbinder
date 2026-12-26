@@ -11,7 +11,6 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
   student-ids.json         Register aller je vergebenen Kürzel (ohne Namen)
   grade-keys/              optional: eigene Notenschlüssel; sonst die mitgelieferten Beispielschlüssel
   lists/<id>.json          Abhaklisten (seit 1.6): eine Datei je Liste, nur Kürzel, nie Namen
-  lists/makeup.json        Nachschreiben: welche Zeilen „entfallen“ sind (Schlüssel aus Kurs, Kürzel, Bereich, Datum)
   notes/<Kürzel>.json      alte Gesprächsnotizen aus Version 1.2 und früher (werden einmal in die Markdown-Notizen übernommen; die Dateien bleiben)
   classes/
     AX23/

@@ -1334,6 +1334,13 @@ body.is-mobile .classbinder-conversation button {
   gap: var(--size-4-2) var(--size-4-4);
 }
 
+.classbinder-checklist.is-scrolling {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
 .classbinder-check {
   display: inline-flex;
   align-items: center;
