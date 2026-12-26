@@ -665,7 +665,7 @@ export const en: Messages = {
         columnsDescription: "What goes into the file. A column with an amount gets a number column of its own.",
         rows: "Rows",
         rowsOptions: { all: "All", open: "Open only", done: "Done only" },
-        rowsDescription: "Open: at least one of the chosen columns has no tick.",
+        rowsDescription: "Open: in the class and at least one of the chosen columns has no tick.",
         summary: (people: number, columns: number) => `${people} ${people === 1 ? "person" : "people"}, ${columns} ${columns === 1 ? "column" : "columns"}`,
         nothing: "With this choice there is no row to export.",
         export: "Export",

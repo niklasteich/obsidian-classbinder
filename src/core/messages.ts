@@ -681,7 +681,7 @@ const de = {
         columnsDescription: "Was in die Datei kommt. Eine Spalte mit Betrag bekommt eine eigene Zahlenspalte dazu.",
         rows: "Zeilen",
         rowsOptions: { all: "Alle", open: "Nur offene", done: "Nur erledigte" },
-        rowsDescription: "Offen: bei mindestens einer der gewählten Spalten fehlt der Haken.",
+        rowsDescription: "Offen: noch in der Klasse und bei mindestens einer der gewählten Spalten fehlt der Haken.",
         summary: (people: number, columns: number) => `${people} ${people === 1 ? "Person" : "Personen"}, ${columns} ${columns === 1 ? "Spalte" : "Spalten"}`,
         nothing: "Mit dieser Auswahl gibt es keine Zeile, die sich exportieren ließe.",
         export: "Exportieren",

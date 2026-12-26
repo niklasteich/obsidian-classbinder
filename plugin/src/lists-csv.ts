@@ -36,11 +36,11 @@ function field(value: string): string {
 /** Without names there is no name column, whatever was asked for. */
 const personsOf = (input: Pick<CsvInput, "hasNames" | "persons">): CsvPersons => (input.hasNames ? input.persons : "code");
 
-/** Open: at least one of the chosen columns without a tick; done: all of them ticked (with no column chosen, everybody is done). */
+/** Open: in the class and at least one of the chosen columns without a tick (somebody who left is never open, as on the list); done: all of them ticked (with no column chosen, everybody is done). */
 export function csvPeople(input: Pick<CsvInput, "list" | "people" | "columns" | "rows">): readonly PrintPerson[] {
   const chosen = input.list.columns.filter((c) => input.columns.includes(c.id));
   const done = (p: PrintPerson) => chosen.every((c) => input.list.done[p.studentId]?.includes(c.id));
-  return input.rows === "all" ? input.people : input.people.filter((p) => done(p) === (input.rows === "done"));
+  return input.rows === "all" ? input.people : input.people.filter((p) => (input.rows === "done" ? done(p) : p.isCurrent && !done(p)));
 }
 
 export function listCsv(input: CsvInput): string {

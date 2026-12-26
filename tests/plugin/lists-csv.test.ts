@@ -91,13 +91,21 @@ describe("plugin: exporting a list as CSV", () => {
 
   it("takes as open whoever lacks a tick in one of the CHOSEN columns, and as done whoever has all of them", () => {
     const list = toggleDone(toggleDone(base, "AB123", "c1"), "CD456", "c2");
-    const ids = (rows: "open" | "done", columns: string[]) => csvPeople(all({ list, rows, columns })).map((p) => p.studentId);
+    const current = people.map((p) => ({ ...p, isCurrent: true }));
+    const ids = (rows: "open" | "done", columns: string[]) => csvPeople(all({ list, people: current, rows, columns })).map((p) => p.studentId);
     expect(ids("open", ["c1", "c2"])).toEqual(["AB123", "CD456"]);
     expect(ids("done", ["c1", "c2"])).toEqual([]);
     expect(ids("open", ["c1"])).toEqual(["CD456"]);
     expect(ids("done", ["c1"])).toEqual(["AB123"]);
     expect(ids("done", ["c2"])).toEqual(["CD456"]);
     expect(ids("open", [])).toEqual([]);
+    // Somebody who left the class is not open, as on the list itself, but is done when every chosen column is ticked.
+    const left = [...current, { studentId: "EF789", label: "Testperson 03", isCurrent: false }];
+    const leftList = toggleDone(toggleDone(list, "EF789", "c1"), "EF789", "c2");
+    const idsOf = (rows: "open" | "done") => csvPeople(all({ list: leftList, people: left, rows, columns: ["c1", "c2"] })).map((p) => p.studentId);
+    expect(idsOf("open")).toEqual(["AB123", "CD456"]);
+    expect(idsOf("done")).toEqual(["EF789"]);
+    expect(csvPeople(all({ list, people: left, rows: "open", columns: ["c1", "c2"] })).map((p) => p.studentId)).toEqual(["AB123", "CD456"]);
     expect(ids("done", [])).toEqual(["AB123", "CD456"]);
     expect(lines(listCsv(all({ list, rows: "done", columns: ["c1"] })))).toHaveLength(2);
   });
