@@ -160,7 +160,7 @@ const peopleOfClass = (view: GradesView, className: string) => currentIds(view, 
 /** A list of its own from what the form made: new id, no ticks, no remarks. */
 async function addNewList(view: GradesView, edit: ChecklistEdit, className: string): Promise<Checklist> {
   const list = newChecklist({ id: newListId(Date.now(), Math.random()), name: edit.name, className, hasRemarks: edit.hasRemarks, due: edit.due, columns: edit.columns, excluded: edit.excluded });
-  await view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name));
+  await inOrder(view, () => view.write([listChange(view.store!.root, list.id, list)], t.page.created(list.name)));
   return list;
 }
 
@@ -187,7 +187,7 @@ function copyList(view: GradesView, list: Checklist): void {
     people: peopleOfClass(view, selected),
     excluded: new Set(),
     classes: { names, selected, peopleOf: (name) => peopleOfClass(view, name) },
-    onSubmit: async (edit, _old, className) => {
+    onSubmit: async (edit, className) => {
       const copy = await addNewList(view, edit, className ?? selected);
       openList(view, copy.id);
       return null;
@@ -201,9 +201,8 @@ function editList(view: GradesView, list: Checklist): void {
     list,
     people: ids.map((id) => [id, labelOf(view, id)] as const),
     excluded: new Set(list.excluded),
-    onSubmit: async (edit: ChecklistEdit, old) => {
-      const next = checklistSchema.parse(editChecklist(old!, edit));
-      await view.write([listChange(view.store!.root, list.id, next)], t.page.saved(next.name));
+    onSubmit: async (edit: ChecklistEdit) => {
+      await save(view, list.id, (l) => checklistSchema.parse(editChecklist(l, edit)), t.page.saved(edit.name));
       return null;
     },
   }).open();
@@ -225,7 +224,7 @@ function archiveList(view: GradesView, list: Checklist): void {
 function deleteList(view: GradesView, list: Checklist): void {
   new ConfirmModal(view.app, t.page.deleteTitle(list.name), [t.page.deleteBody], t.page.deleteConfirm, async () => {
     if (view.mode.kind === "lists") view.mode = { kind: "lists" };
-    await view.write([listChange(view.store!.root, list.id, null)], t.page.deleted(list.name));
+    await inOrder(view, () => view.write([listChange(view.store!.root, list.id, null)], t.page.deleted(list.name)));
   }).open();
 }
 

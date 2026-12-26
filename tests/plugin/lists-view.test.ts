@@ -49,6 +49,8 @@ function fakeView(lists = [toggleDone(list, "AB123", "c1")], over: { showNames?:
   return { view: view as never, writes, raw: view };
 }
 
+const clickLabel = (modal: FakeModal, label: string) => modal.contentEl.all().find((e) => e.tag === "button" && e.textContent === label)!.listeners.get("click")![0]!({});
+
 beforeEach(() => installGlobals());
 
 describe("plugin: the tab Listen", () => {
@@ -227,6 +229,37 @@ describe("plugin: the page of a list", () => {
     expect(saved.done).toEqual({ AB123: ["c1"] });
   });
 
+  // Leaving the remark field for "Edit" or the bin saves the remark; the dialog is open before that is done.
+  it.each<[string, (root: FakeEl) => void, object | null]>([
+    ["editing keeps it", (root) => {
+      root.all().find((e) => e.tag === "button" && textOf(e).includes(t.page.edit))!.fire("click");
+      clickLabel(FakeModal.opened[0]!, t.form.save);
+    }, { remarks: { AB123: "Montag" }, done: { AB123: ["c1"] } }],
+    ["deleting is not undone by it", (root) => {
+      root.all().find((e) => e.attrs["aria-label"] === t.page.delete)!.fire("click");
+      clickLabel(FakeModal.opened[0]!, t.page.deleteConfirm);
+    }, null],
+  ])("a remark still being saved: %s", async (_name, act, expected) => {
+    const { view, raw } = page([{ ...toggleDone(list, "AB123", "c1"), hasRemarks: true }]);
+    let wait = 10;
+    raw.write = vi.fn(async (changes) => {
+      // The first write is the slow one.
+      const ms = wait;
+      wait = 1;
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      raw.lists = changes[0]!.content === null ? [] : [JSON.parse(changes[0]!.content!)];
+    });
+    const root = new FakeEl("div");
+    renderListsSection(view, root as never);
+    FakeModal.opened.length = 0;
+    const remark = root.all().find((e) => e.attrs["aria-label"] === t.page.remarkLabel("Anna Beispiel"))!;
+    remark.value = "Montag";
+    remark.fire("change");
+    act(root);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(raw.lists).toEqual(expected === null ? [] : [expect.objectContaining(expected)]);
+  });
+
   it("has the remark column only when the list has remarks on", () => {
     const off = new FakeEl("div");
     renderListsSection(page().view, off as never);
@@ -250,8 +283,6 @@ describe("plugin: the page of a list", () => {
 
   describe("copying a list", () => {
     const copyButton = (root: FakeEl) => root.all().find((e) => e.attrs["aria-label"] === t.rowCopy("Ausflug"))!;
-    const clickLabel = (modal: FakeModal, label: string) => modal.contentEl.all().find((e) => e.tag === "button" && e.textContent === label)!.listeners.get("click")![0]!({});
-
     it("has the icon on the page of an active and of an archived list", () => {
       for (const l of [toggleDone(list, "AB123", "c1"), { ...list, isArchived: true }]) {
         const root = new FakeEl("div");

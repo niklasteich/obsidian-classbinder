@@ -60,7 +60,7 @@ describe("plugin: the dialog of a list", () => {
     const original = setRemark(toggleDone({ ...newChecklist({ id: "lorig0001", name: "Ausflug", className: "AX23", columns: [{ id: "c7", name: "Zettel" }, { id: "c9", name: "Geld", amountCents: 1250 }] }), due: "2026-12-01", isArchived: true }, "AB123", "c7"), "AB123", "Montag");
     const withRemarks = editChecklist(original, { name: "Ausflug", hasRemarks: true, columns: original.columns, excluded: [] });
     const classes = { names: ["AX23", "BY25"], selected: "AX23", peopleOf: (name: string) => (name === "AX23" ? people : ([["GH012", "Person 4"], ["IJ345", "Person 5"]] as const)) };
-    const openCopy = (template = withRemarks, onSubmit: (edit: unknown, old: unknown, className?: string) => Promise<string | null> = async () => null) => {
+    const openCopy = (template = withRemarks, onSubmit: (edit: unknown, className?: string) => Promise<string | null> = async () => null) => {
       new ListFormModal({} as never, { list: null, template, people, excluded: new Set(), classes, onSubmit }).open();
       return FakeModal.opened[FakeModal.opened.length - 1]!;
     };
@@ -87,9 +87,8 @@ describe("plugin: the dialog of a list", () => {
       await Promise.resolve();
       await Promise.resolve();
       expect(calls).toHaveLength(1);
-      const [edit, old, className] = calls[0]!;
+      const [edit, className] = calls[0]!;
       expect(edit).toEqual({ name: "Ausflug", hasRemarks: true, columns: [{ id: "c1", name: "Zettel" }, { id: "c2", name: "Geld", amountCents: 1250 }], excluded: [] });
-      expect(old).toBeNull();
       expect(className).toBe("AX23");
     });
 
@@ -106,7 +105,7 @@ describe("plugin: the dialog of a list", () => {
       click(modal, t.create);
       await Promise.resolve();
       await Promise.resolve();
-      expect(calls[0]![2]).toBe("BY25");
+      expect(calls[0]![1]).toBe("BY25");
       expect((calls[0]![0] as { excluded: string[] }).excluded).toEqual([]);
     });
 

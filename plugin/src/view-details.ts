@@ -122,7 +122,7 @@ function occasionForm(view: GradesView, column: Column, detail: Detail): void {
     onClick: () => {
       const count = resultsAt(view.data!.entries, at);
       new ConfirmModal(view.app, text.occasionRemoveTitle(detail.label), text.occasionRemoveLines(count, detail.label, shortDate(template.date)), text.occasionRemove, async () => {
-        await view.saveEntries(removeOccasion(view.data!.entries, at), text.occasionRemoved(detail.label, count));
+        await inOrder(view, () => view.saveEntries(removeOccasion(view.data!.entries, at), text.occasionRemoved(detail.label, count)));
       }).open();
     },
   };
@@ -135,8 +135,10 @@ function occasionForm(view: GradesView, column: Column, detail: Detail): void {
     try {
       // Empty keeps a class test or exam the plugin wrote itself.
       const kept = template.kind && isAutoKind(template.kind) ? template.kind : "";
-      const named = setOccasionTopic(view.data!.entries, at, fieldsOfTopic(topic, kept));
-      await view.saveEntries(changeOccasion(named, at, { date: v.date!, ...(max === undefined ? {} : { max }) }), text.occasionSaved(detail.label));
+      await inOrder(view, async () => {
+        const named = setOccasionTopic(view.data!.entries, at, fieldsOfTopic(topic, kept));
+        await view.saveEntries(changeOccasion(named, at, { date: v.date!, ...(max === undefined ? {} : { max }) }), text.occasionSaved(detail.label));
+      });
       return null;
     } catch (error) {
       if (error instanceof OccasionError) return error.message;
@@ -187,7 +189,7 @@ function lateResultForm(view: GradesView, row: Row, column: Column, detail: Deta
     const isExcused = raw.toLowerCase() === "e";
     const result = isExcused ? "excused" : resultOf(raw, template.scale, template.max, allowsDecimals);
     if (result === null) return rangeOf(template.scale, template.max, allowsDecimals);
-    await view.saveEntries(addLateResult(view.data!.entries, at, row.studentId, result), text.lateResultSaved(detail.label, row.label));
+    await inOrder(view, () => view.saveEntries(addLateResult(view.data!.entries, at, row.studentId, result), text.lateResultSaved(detail.label, row.label)));
     return null;
   }).open();
 }
@@ -236,6 +238,8 @@ export function detailToggle(view: GradesView, th: HTMLElement, column: Column, 
 async function includeWhereBetter(view: GradesView, table: Table): Promise<void> {
   const ids = improvingStudents(table.rows);
   if (ids.length === 0) return void new Notice(text.previous.noneBetter);
-  const next = ids.reduce((settings, id) => setPreviousIncluded(settings, view.data!.course.id, id, true), view.store!.settings);
-  await view.write([{ path: `${view.store!.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" }], text.previous.includedMany(ids.length));
+  await inOrder(view, () => {
+    const next = ids.reduce((settings, id) => setPreviousIncluded(settings, view.data!.course.id, id, true), view.store!.settings);
+    return view.write([{ path: `${view.store!.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" }], text.previous.includedMany(ids.length));
+  });
 }

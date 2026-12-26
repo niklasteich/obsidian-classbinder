@@ -8,6 +8,7 @@ vi.mock("obsidian", async () => {
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { renderAssessment, startAssessment } from "../../plugin/src/view-assessment.js";
+import { setMark } from "../../plugin/src/view-lesson.js";
 import type { AssessmentSetup } from "../../plugin/src/assessment-modal.js";
 import { click, ENTRIES, openGradesView, pressButton, settle } from "../support/grades-view.js";
 import { FakeEl, focused } from "../support/fake-ui.js";
@@ -63,6 +64,19 @@ describe("plugin: saving the results of an assessment", () => {
     await again.save();
     expect([at(t, "GV390", "2027-01-12")?.value, at(t, "TZ547", "2027-01-12")?.value]).toEqual([1, 2]);
     expect(t.view.mode.kind).toBe("table");
+  });
+
+  it("waits for a grade that is still being saved, and a double click saves the assessment once", async () => {
+    const t = await openGradesView();
+    t.view.mode = { kind: "assessment", setup: fresh };
+    const list = page(t);
+    list.type("GV390", "1");
+    void setMark(t.view, t.row("GV390"), { courseId: "AX23-D", categoryId: "participation", date: "2027-01-11" }, 6, false);
+    void list.save();
+    await list.save();
+    expect(t.entries().filter((e) => e.lessonId === "lesson-2027-01-11").map((e) => e.value)).toEqual([6]);
+    expect(t.of("GV390", "assessment1").filter((e) => e.date === "2027-01-12").map((e) => e.value)).toEqual([1]);
+    expect(shown).toEqual([]);
   });
 
   it("keeps the typed results when another device changed the file, and overwrites nothing of it", async () => {

@@ -8,6 +8,7 @@ import { detailLabel, sortRows, type Row, type Table } from "./table-model.js";
 import { formatNumber, resolveProfile, type Entries } from "../../src/core/index.js";
 import { shownDate, today } from "./view-helpers.js";
 import { text } from "./view-shared.js";
+import { inOrder } from "./view-write.js";
 import { topicOfEntry } from "./topic.js";
 import { startResultsImport } from "./view-results-import.js";
 
@@ -71,7 +72,7 @@ function renderAssessmentBar(view: GradesView, root: HTMLElement, table: Table, 
   const actions = bar.createDiv({ cls: "classbinder-actions" });
   button(view, actions, { label: text.cancel, onClick: () => view.leaveMode() });
   button(view, actions, { label: text.resultsImport.button, icon: "file-input", tooltip: text.resultsImport.buttonTooltip, onClick: () => startResultsImport(view, table, setup) });
-  button(view, actions, { label: text.save, icon: "check", cta: true, onClick: () => void saveAssessment(view, table, setup) });
+  button(view, actions, { label: text.save, icon: "check", cta: true, onClick: () => void inOrder(view, () => saveAssessment(view, table, setup)) });
 }
 
 /** The switch "excused" of one student; while it is on, the input is off. */
@@ -205,7 +206,7 @@ function withResults(view: GradesView, setup: AssessmentSetup, results: Readonly
 }
 
 async function saveAssessment(view: GradesView, table: Table, setup: AssessmentSetup): Promise<void> {
-  // A second click while the first one is still saving.
+  // The second click of a double click: the first one has saved.
   if (view.mode.kind !== "assessment") return;
   const results = new Map<string, Mark | number>();
   for (const row of sortRows(table.rows, { column: "name", ascending: true })) {

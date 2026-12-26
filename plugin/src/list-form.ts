@@ -20,7 +20,7 @@ export interface ListFormOptions {
   /** Where the class can be chosen (a copy): the classes, the one to start with, and who is in a class. `people` and `excluded` then hold the people of the starting class. */
   classes?: { names: readonly string[]; selected: string; peopleOf: (className: string) => readonly (readonly [string, string])[] };
   /** Called with the edit and the class chosen (the starting class where there is no choice); the answer is a sentence that says why it was refused, or null. */
-  onSubmit: (edit: ChecklistEdit, old: Checklist | null, className?: string) => Promise<string | null>;
+  onSubmit: (edit: ChecklistEdit, className?: string) => Promise<string | null>;
 }
 
 export class ListFormModal extends Modal {
@@ -146,7 +146,7 @@ export class ListFormModal extends Modal {
   }
 
   private async save(edit: ChecklistEdit): Promise<void> {
-    const problem = await this.options.onSubmit(edit, this.options.list, this.className);
+    const problem = await this.options.onSubmit(edit, this.className);
     if (problem === null) this.close();
     else this.error.setText(problem);
   }

@@ -8,6 +8,7 @@ vi.mock("obsidian", async () => {
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { detailCell, detailHeader, editCell } from "../../plugin/src/view-details.js";
+import { setMark } from "../../plugin/src/view-lesson.js";
 import { click, ENTRIES, fill, lastModal, MANUAL, openGradesView, pressButton, settle } from "../support/grades-view.js";
 import { FakeEl, rowsOf } from "../support/fake-ui.js";
 
@@ -110,6 +111,33 @@ describe("plugin: changing results from the table", () => {
     await save();
     expect(t.of(missing, "assessment1")).toEqual([expect.objectContaining({ value: 2, scale: "grade", date: "2026-11-23", kind: "Präsentation" })]);
     expect(new Set(t.entries().map((e) => e.id)).size).toBe(t.entries().length);
+  });
+
+  it.each<[string, (t: Opened) => Promise<void>, (t: Opened) => boolean]>([
+    ["a late result", async (t) => {
+      const missing = t.view.table()!.rows.find((r) => t.of(r.studentId, "assessment1").length === 0)!.studentId;
+      openEmptyCell(t, missing, "assessment1", "2026-11-23");
+      fill(text.inputs.grade, "2");
+      pressButton(text.saveChanges);
+    }, (t) => t.entries().slice(-2).some((e) => e.categoryId === "assessment1" && e.value === 2)],
+    ["a moved assessment", async (t) => {
+      openHeader(t, "written", "2026-12-14");
+      fill(text.occasionDate, "2026-12-15");
+      pressButton(text.saveChanges);
+    }, (t) => t.entries().some((e) => e.date === "2026-12-15") && !t.entries().some((e) => e.categoryId === "written" && e.date === "2026-12-14")],
+    ["a removed assessment", async (t) => {
+      openHeader(t, "written", "2026-12-14");
+      pressButton(text.occasionRemove);
+      pressButton(text.occasionRemove);
+    }, (t) => !t.entries().some((e) => e.categoryId === "written" && e.date === "2026-12-14")],
+  ])("keeps a grade that is still being saved when %s comes in between", async (_name, act, isDone) => {
+    const t = await openGradesView();
+    void setMark(t.view, t.row("GV390"), { courseId: "AX23-D", categoryId: "participation", date: "2027-01-11" }, 6, false);
+    await act(t);
+    await settle();
+    expect(t.entries().filter((e) => e.lessonId === "lesson-2027-01-11").map((e) => e.value)).toEqual([6]);
+    expect(isDone(t)).toBe(true);
+    expect(shown).toEqual([]);
   });
 
   it("moves an assessment with all its results, refuses a maximum below a result, and removes only that assessment", async () => {
