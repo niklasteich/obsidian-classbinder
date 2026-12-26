@@ -3,7 +3,7 @@ import type { Table } from "./table-model.js";
 import { ConfirmModal } from "./form-modal.js";
 import { button, printButton, select, viewSwitch } from "./view-widgets.js";
 import { classesOf, firstClassOf, subjectsOf, termsOf } from "./grade-book.js";
-import { gradesIcon, text } from "./view-shared.js";
+import { GRADES_ICON, text } from "./view-shared.js";
 import { renderTabs } from "./tabs.js";
 import { setIcon } from "obsidian";
 import { startAdmin } from "./view-start.js";
@@ -21,7 +21,7 @@ export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
     idPrefix: "classbinder-main",
     cls: "classbinder-tabs",
     tabs: [
-      { id: "grades", label: text.tabs.grades, icon: gradesIcon() },
+      { id: "grades", label: text.tabs.grades, icon: GRADES_ICON },
       { id: "notes", label: text.tabs.notes, icon: "notebook-pen" },
       { id: "lists", label: text.tabs.lists, icon: "list-checks" },
       { id: "admin", label: text.tabs.admin, icon: "settings", atEnd: true },

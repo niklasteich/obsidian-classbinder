@@ -1,3 +1,4 @@
+import { GRADES_ICON } from "./view-shared.js";
 import type { AdminClass, StoreData } from "./store.js";
 import type { CourseResult } from "../../src/core/index.js";
 import type { FileAccess } from "./file-access.js";
@@ -75,7 +76,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { grades: "award", subjects: "book-open", classes: "users", years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { grades: GRADES_ICON, subjects: "book-open", classes: "users", years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {

@@ -1,11 +1,10 @@
-import { getIconIds } from "obsidian";
 import { messages, type Category } from "../../src/core/index.js";
 import type { FileChange } from "./changes.js";
 import type { AssessmentSetup } from "./assessment-modal.js";
 
 export const text = messages.plugin;
-/** The grades tab icon: Lucide's file-badge where Obsidian has it, else the plugin's own graduation cap. */
-export const gradesIcon = () => (getIconIds().includes("lucide-file-badge") ? "file-badge" : "graduation-cap");
+/** The rosette: the icon of the tab "Noten" and of the administration area "Noten". */
+export const GRADES_ICON = "award";
 export const PANEL_ID = "classbinder-panel";
 /** Lines left and right of the participation column. */
 export const SET_APART = "is-set-apart";
