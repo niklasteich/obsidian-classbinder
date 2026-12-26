@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting, type App } from "obsidian";
+import { PluginSettingTab, Setting, type App, type SettingDefinitionItem } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import type ClassbinderPlugin from "./main.js";
 
@@ -12,18 +12,23 @@ export class ClassbinderSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
+  /** The settings window covers the workspace; close it so the administration is seen. */
+  private openAdmin(): void {
+    (this.app as unknown as { setting?: { close(): void } }).setting?.close();
+    void this.plugin.openAdmin("data");
+  }
+
+  /** Obsidian 1.13 and later draw this row themselves and list it in the settings search; display() below is for older versions. */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [{ name: messages.plugin.tabs.admin, desc: text.moved, aliases: [text.openAdmin], action: () => this.openAdmin() }];
+  }
+
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
     new Setting(containerEl)
       .setName(messages.plugin.tabs.admin)
       .setDesc(text.moved)
-      .addButton((button) =>
-        button.setButtonText(text.openAdmin).setCta().onClick(() => {
-          // The settings window covers the workspace; close it so the administration is seen.
-          (this.app as unknown as { setting?: { close(): void } }).setting?.close();
-          void this.plugin.openAdmin("data");
-        }),
-      );
+      .addButton((button) => button.setButtonText(text.openAdmin).setCta().onClick(() => this.openAdmin()));
   }
 }
