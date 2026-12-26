@@ -4,9 +4,10 @@ import { languageInUse, messages } from "../../src/core/index.js";
 import { systemDialog } from "./admin-keys.js";
 import type { FormField } from "./form-modal.js";
 import { FormModal } from "./form-modal.js";
-import { csvPeople, listCsv, REMARK, type CsvInput, type CsvPersons, type CsvRows } from "./lists-csv.js";
+import { csvFileName, csvPeople, listCsv, REMARK, type CsvInput, type CsvPersons, type CsvRows } from "./lists-csv.js";
 import type { PrintPerson } from "./lists-html.js";
 import { hasRemarks, type Checklist } from "./lists.js";
+import { today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
 
 const t = messages.plugin.lists.csv;
@@ -48,7 +49,7 @@ export function openCsvExport(view: GradesView, list: Checklist, people: readonl
   const run = async (values: Record<string, string>): Promise<string | null> => {
     const input = csvInputOf(list, people, hasNames, values, languageInUse());
     if (csvPeople(input).length === 0) return t.nothing;
-    const path = dialog.showSaveDialogSync({ title: t.dialogTitle(list.name), defaultPath: t.fileName(list.name.replace(/[\\/:*?"<>|]/g, "-")), filters: [{ name: "CSV", extensions: ["csv"] }] });
+    const path = dialog.showSaveDialogSync({ title: t.dialogTitle(list.name), defaultPath: csvFileName(list.name, today()), filters: [{ name: "CSV", extensions: ["csv"] }] });
     // A cancelled system dialog leaves this one open for another try.
     if (!path) return "";
     await view.plugin.files.write(path, listCsv(input));

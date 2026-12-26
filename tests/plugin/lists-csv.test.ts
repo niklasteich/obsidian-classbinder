@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("obsidian", async () => {
@@ -5,7 +6,7 @@ vi.mock("obsidian", async () => {
   return fakeObsidianModule(await import("../support/fake-obsidian.js"));
 });
 
-import { csvPeople, listCsv, REMARK, type CsvInput } from "../../plugin/src/lists-csv.js";
+import { csvFileName, csvPeople, listCsv, REMARK, type CsvInput } from "../../plugin/src/lists-csv.js";
 import { csvFields, csvInputOf } from "../../plugin/src/lists-csv-dialog.js";
 import { editChecklist, hasRemarks, newChecklist, setRemark, toggleDone } from "../../plugin/src/lists.js";
 
@@ -99,6 +100,19 @@ describe("plugin: exporting a list as CSV", () => {
     expect(ids("open", [])).toEqual([]);
     expect(ids("done", [])).toEqual(["AB123", "CD456"]);
     expect(lines(listCsv(all({ list, rows: "done", columns: ["c1"] })))).toHaveLength(2);
+  });
+});
+
+describe("plugin: the proposed name of the CSV file", () => {
+  it("is the name of the list and the local day, with nothing in it a file system refuses", () => {
+    expect(csvFileName("Ausflug Berlin", "2026-12-26")).toBe("Ausflug Berlin 2026-12-26.csv");
+    expect(csvFileName('Geld: 1/2 "Fahrt"?', "2027-01-05")).toBe("Geld- 1-2 -Fahrt-- 2027-01-05.csv");
+  });
+});
+
+describe("plugin: the save dialog of the CSV export", () => {
+  it("proposes the name with the local day of today", () => {
+    expect(readFileSync("plugin/src/lists-csv-dialog.ts", "utf8")).toContain("defaultPath: csvFileName(list.name, today())");
   });
 });
 

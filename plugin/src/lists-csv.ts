@@ -22,6 +22,9 @@ export interface CsvInput {
   language: string;
 }
 
+/** The name proposed in the save dialog: the list and the day ("2026-12-26"), so an earlier file is not replaced by mistake. */
+export const csvFileName = (listName: string, day: string): string => messages.plugin.lists.csv.fileName(`${listName} ${day}`.replace(/[\\/:*?"<>|]/g, "-"));
+
 /** A field that starts with = + - @ (or a tab or a return) would be run as a formula; a leading apostrophe makes it text. */
 const FORMULA = /^[=+\-@\t\r]/;
 
