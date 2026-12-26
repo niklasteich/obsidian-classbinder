@@ -247,7 +247,7 @@ export class FakeSetting {
   }
 }
 
-const settingsOf = new WeakMap<FakeEl, FakeSetting>();
+export const settingsOf = new WeakMap<FakeEl, FakeSetting>();
 const selectOptions = new WeakMap<FakeEl, [string, string][]>();
 
 export const optionsOf = (select: FakeEl): [string, string][] => selectOptions.get(select) ?? [];
