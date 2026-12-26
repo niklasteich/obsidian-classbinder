@@ -80,7 +80,7 @@ export function checklistHtml(input: ChecklistPrint): string {
     })
     .join("");
   const body = shown.length === 0 ? `<p class="note">${e(t.print.empty)}</p>` : `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
-  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}${field(t.print.yearLabel, list.year.replace("-", "/"))}${field(t.form.name, list.name)}</div>`;
+  const fields = `<div class="fields">${field(t.print.classLabel, list.className)}${field(t.print.yearLabel, list.year.replace("-", "/"))}</div>`;
   return document(input.heading, input.language, `<h1>${e(input.heading)}</h1>${fields}${body}`);
 }
 

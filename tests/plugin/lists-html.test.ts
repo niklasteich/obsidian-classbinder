@@ -48,7 +48,7 @@ describe("plugin: printing a list", () => {
   });
 
   it("escapes names and the list name", () => {
-    const html = checklistHtml({ list: { ...list, name: "A&B <x>" }, people: [{ studentId: "AB100", label: "<i>X</i>", isCurrent: true }], what: "empty", withRemarks: false, language: "de", heading: "x" });
+    const html = checklistHtml({ list, people: [{ studentId: "AB100", label: "<i>X</i>", isCurrent: true }], what: "empty", withRemarks: false, language: "de", heading: "A&B <x>" });
     expect(html).toContain("A&amp;B &lt;x&gt;");
     expect(html).toContain("&lt;i&gt;X&lt;/i&gt;");
   });
