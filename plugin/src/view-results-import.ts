@@ -15,7 +15,9 @@ export function startResultsImport(view: GradesView, table: Table, setup: Assess
     const person = view.people.get(row.studentId);
     return { studentId: row.studentId, names: person ? nameKeys(person) : [], allowsDecimals: row.student.profile.allowsDecimalGrades };
   });
-  const labels = new Map(table.rows.map((r) => [r.studentId, r.label]));
+  // Two people with the same name get their code behind it, so they can be told apart in every list of the dialog.
+  const shared = new Set(table.rows.filter((r, i) => table.rows.some((o, j) => j !== i && o.label === r.label)).map((r) => r.label));
+  const labels = new Map(table.rows.map((r) => [r.studentId, shared.has(r.label) ? `${r.label} (${r.studentId})` : r.label]));
   new ResultsImportModal(view.app, {
     setup: { scale: setup.scale, max: setup.max },
     unit: inputUnit(setup.scale, setup.max),

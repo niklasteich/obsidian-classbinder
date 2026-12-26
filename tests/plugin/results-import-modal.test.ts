@@ -10,7 +10,7 @@ import { messages } from "../../src/core/index.js";
 import { nameKeys, type PlanStudent } from "../../plugin/src/results-import.js";
 import { ResultsImportModal, type ResultsImportContext } from "../../plugin/src/results-import-modal.js";
 import { startResultsImport } from "../../plugin/src/view-results-import.js";
-import { FakeModal, installGlobals, optionsOf, type FakeEl } from "../support/fake-ui.js";
+import { FakeModal, installGlobals, optionsOf, settingsOf, type FakeEl } from "../support/fake-ui.js";
 
 const t = messages.plugin.resultsImport;
 
@@ -151,5 +151,20 @@ describe("plugin: the wiring of 'Fill from CSV' in the entry table", () => {
     buttonsOf(modal, t.fill)[0]!.fire("click");
     expect([...results]).toEqual([["TX01", "12"], ["TX02", "excused"]]);
     expect(render).toHaveBeenCalled();
+  });
+
+  it("shows the code behind a name only where two people share it, and never guesses between them", async () => {
+    const names: [string, string][] = [["AB101", "Dana Probe"], ["AB102", "Dana Probe"], ["AB103", "Ben Muster"]];
+    const rows = names.map(([studentId, label]) => ({ studentId, label, sortKey: label, student: { profile: { allowsDecimalGrades: true } } }));
+    const people = new Map(names.map(([id, label]) => [id, { firstName: label.split(" ")[0], lastName: label.split(" ")[1] }]));
+    const results = new Map<string, string>();
+    const view = { app: {}, people, results, status: null as unknown, render: vi.fn(), plugin: { settings: { showNames: true } } };
+    startResultsImport(view as never, { rows } as never, { scale: "points", max: 50 } as never);
+    const modal = FakeModal.opened[FakeModal.opened.length - 1]!;
+    await chooseFile(modal, "Name;Punkte\nDana Probe;20\nBen Muster;30\n");
+    expect(optionsOf(personSelects(modal)[0]!).map(([, label]) => label)).toEqual([t.choosePerson, "Ben Muster", "Dana Probe (AB101)", "Dana Probe (AB102)"]);
+    expect(modal.contentEl.all().some((e) => settingsOf.get(e)?.description === t.problems.ambiguous)).toBe(true);
+    buttonsOf(modal, t.fill)[0]!.fire("click");
+    expect([...results]).toEqual([["AB103", "30"]]);
   });
 });

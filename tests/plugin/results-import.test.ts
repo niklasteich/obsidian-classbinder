@@ -30,6 +30,11 @@ describe("plugin: reading a results file", () => {
   it("finds the columns by their names, and falls back to the first two", () => {
     expect(guessColumns(["Punkte", "Nachname", "Notiz", "Kürzel"])).toEqual({ who: 3, value: 0 });
     expect(guessColumns(["Name", "Ergebnis"])).toEqual({ who: 0, value: 1 });
+    // With a code column and a name column the code is preselected, in either order and with German or English headers.
+    expect(guessColumns(["Name", "Kürzel", "Punkte"])).toEqual({ who: 1, value: 2 });
+    expect(guessColumns(["Kürzel", "Name", "Punkte"])).toEqual({ who: 0, value: 2 });
+    expect(guessColumns(["Student", "Points", "Code"])).toEqual({ who: 2, value: 1 });
+    expect(guessColumns(["Result", "Name", "ID"])).toEqual({ who: 2, value: 0 });
     expect(guessColumns(["A", "B", "C"])).toEqual({ who: 0, value: 1 });
   });
 });

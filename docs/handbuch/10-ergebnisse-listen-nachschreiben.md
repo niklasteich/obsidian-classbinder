@@ -9,14 +9,14 @@ Hast du die Ergebnisse einer Leistung schon in einer Tabelle (zum Beispiel aus e
 1. Öffne wie gewohnt **Leistung hinzufügen** und lege die Leistung an (Seite 5). Es erscheint die Liste der Klasse zum Eintragen.
 2. Klicke oben auf **Aus CSV füllen**.
 3. Wähle die CSV-Datei. Excel und LibreOffice speichern sie unter *Speichern unter › CSV*. Trennzeichen (Semikolon, Komma, Tabulator) und Zeichensatz erkennt Classbinder selbst.
-4. Prüfe oben, welche Spalte die Person nennt (Kürzel oder Name) und welche das Ergebnis. Classbinder rät beides; du kannst es ändern.
+4. Prüfe oben, welche Spalte die Person nennt (Kürzel oder Name) und welche das Ergebnis. Classbinder rät beides (hat die Datei eine Kürzel- und eine Namensspalte, wählt es das Kürzel vor); du kannst es ändern.
 5. Lies die Zusammenfassung („18 von 24 übernommen, 3 nicht zugeordnet, 2 ungültig, 1 leer, 2 fehlen in der Datei“; die Zahlen der Personen ergeben zusammen die Klasse) und kläre, was markiert ist. Dann klickst du auf **Tabelle füllen**. Ungültige, leere und fehlende Zeilen und die, die du weglässt, bleiben einfach leer und blockieren das Füllen nicht.
 6. Die Werte stehen jetzt in der Eingabe, **noch nicht gespeichert**. Sieh sie dir an und speichere wie gewohnt.
 
 Wichtig zu wissen:
 
 - Die Werte gelten **in der Einheit, die du für die Leistung gewählt hast** (Punkte, Prozent oder Note). Der Dialog zeigt sie in einer Zeile an. Classbinder rechnet nichts um. Ein Prozentzeichen hinter einer Zahl wird ignoriert; ein Dezimalpunkt gilt wie ein Komma.
-- **Ein Kürzel genügt immer.** Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst (die Auswahl ist wie die Tabelle sortiert) oder lässt die Zeile weg.
+- **Ein Kürzel genügt immer.** Ein Name muss genau eine Person der Klasse treffen. Passt er auf keine oder auf mehrere, steht die Zeile unter „Nicht zugeordnet“; dort wählst du die Person selbst (die Auswahl ist wie die Tabelle sortiert; haben zwei Personen denselben Namen, steht das Kürzel dahinter) oder lässt die Zeile weg.
 - **Ein „E“ im Ergebnisfeld bedeutet entschuldigt.** Ein leeres Feld bleibt leer.
 - **Vorhandene Eingaben werden nie stillschweigend überschrieben.** Weicht ein Wert in der Datei von dem schon Eingetragenen ab, steht er unter „Weicht ab“, und du übernimmst ihn einzeln oder alle zusammen.
 - Werte, die über der Höchstpunktzahl liegen oder in der Einheit nicht möglich sind, werden aufgeführt und nicht übernommen.
