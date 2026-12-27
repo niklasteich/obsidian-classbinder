@@ -1,8 +1,9 @@
 /** The tab "Listen": tick lists per class, and the page of one list. */
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { actionButton, backBar, group, groupNote, navRow, pageHead } from "./admin-rows.js";
-import { ConfirmModal, FormModal } from "./form-modal.js";
+import { actionButton, backBar, group, groupNote, navRow, pageHead, rowIcon } from "./admin-rows.js";
+import { chosenClass, classField, classNames, withClass } from "./class-choice.js";
+import { ConfirmModal } from "./form-modal.js";
 import { ListFormModal } from "./list-form.js";
 import { checklistSchema, columnTotals, dueState, editChecklist, sortForOverview, excludePerson, formatAmount, setRowDone, hasRemarks, isDone, newChecklist, newListId, progressOf, setRemark, toggleDone, type Checklist, type ChecklistEdit, type Participant } from "./lists.js";
 import { openCsvExport } from "./lists-csv-dialog.js";
@@ -11,7 +12,7 @@ import { openListPrint } from "./lists-print.js";
 import { listChange } from "./lists-store.js";
 import { loadClasses } from "./store.js";
 import { selectField } from "./select-field.js";
-import { setIcon, setTooltip } from "obsidian";
+import { setIcon } from "obsidian";
 import { asDate, today } from "./view-helpers.js";
 import { renderStatus, button } from "./view-widgets.js";
 import type { GradesView } from "./view.js";
@@ -19,7 +20,6 @@ import { inOrder } from "./view-write.js";
 import { mustBeSaved, type WriteOutcome } from "./dialog-save.js";
 
 const t = messages.plugin.lists;
-const ALL = "*";
 
 const dueDay = (iso: string) => asDate(iso).toLocaleDateString(messages.format.locale, { weekday: "short", day: "2-digit", month: "2-digit" });
 
@@ -68,38 +68,21 @@ export function leaveListPage(view: GradesView): void {
   view.render();
 }
 
-const classNames = (view: GradesView): string[] => {
-  const names = new Set(view.notesClasses.filter((c) => !view.archivedClasses.has(c.name)).map((c) => c.name));
-  for (const l of view.lists) names.add(l.className);
-  return [...names].sort((a, b) => a.localeCompare(b, "de"));
-};
-
-/** The chosen class, or ALL; the class of the grades until a choice is made. */
-function filterOf(view: GradesView): string {
-  const names = classNames(view);
-  const wanted = view.listsClass ?? view.data?.course.className ?? ALL;
-  return wanted === ALL || names.includes(wanted) ? wanted : ALL;
-}
+const classesOfLists = (view: GradesView): string[] => classNames(view, view.lists);
 
 export function renderListsSection(view: GradesView, root: HTMLElement): void {
   const id = view.mode.kind === "lists" ? view.mode.listId : undefined;
   if (id !== undefined) return renderListPage(view, root, id);
-  const filter = filterOf(view);
-  const names = classNames(view);
-  const bar = root.createDiv({ cls: "classbinder-toolbar" });
-  selectField(bar.createDiv({ cls: "classbinder-choice" }), t.classLabel, [...names.map((n): [string, string] => [n, n]), [ALL, t.allClasses]], filter, (value) => {
-    view.listsClass = value;
-    view.render();
-  });
+  const names = classesOfLists(view);
+  classField(view, root, names, { label: t.classLabel, all: t.allClasses });
   const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main" });
-  const className = filter === ALL ? null : filter;
-  renderListsGroup(view, main, className);
+  renderListsGroup(view, main, chosenClass(view, names));
   renderStatus(view, root);
 }
 
 function renderListsGroup(view: GradesView, main: HTMLElement, className: string | null): void {
   const own = view.lists.filter((l) => className === null || l.className === className);
-  const box = group(main, t.group, { label: t.add, icon: "plus", isPrimary: true, onClick: () => addList(view, className) });
+  const box = group(main, t.group, { label: t.add, icon: "plus", isPrimary: true, onClick: () => withClass(view, classesOfLists(view), { ...t.chooseClass, noClasses: t.noClasses }, (name) => createList(view, name)) });
   const active = own.filter((l) => !l.isArchived);
   const archived = own.filter((l) => l.isArchived);
   if (active.length === 0) groupNote(box, t.none);
@@ -128,32 +111,11 @@ function listRow(view: GradesView, box: HTMLElement, list: Checklist, showClass:
   });
 }
 
-/** An icon button in the row of a list; its click does not open the row (see navRow). */
-function rowIcon(control: HTMLElement, icon: string, label: string, tooltip: string, onClick: () => void): void {
-  const button = control.createEl("button", { cls: "clickable-icon classbinder-row-extra", attr: { type: "button", "aria-label": label } });
-  setIcon(button, icon);
-  setTooltip(button, tooltip);
-  button.addEventListener("click", onClick);
-}
-
 function openList(view: GradesView, id: string): void {
   view.mode = { kind: "lists", listId: id };
   view.listFilter = "all";
   view.status = null;
   view.render();
-}
-
-/** With one class chosen the list belongs to it; with all classes the class is asked first. */
-function addList(view: GradesView, className: string | null): void {
-  if (className !== null) return createList(view, className);
-  const names = classNames(view);
-  if (names.length === 0) return void new Notice(t.noClasses);
-  const fields = [{ key: "class", label: t.chooseClass.label, kind: "select" as const, value: view.data?.course.className ?? names[0]!, options: names.map((n) => [n, n] as const) }];
-  new FormModal(view.app, t.chooseClass.title, fields, t.chooseClass.create, async (v) => {
-    // The form closes first; the next dialog opens after it.
-    window.setTimeout(() => createList(view, v.class ?? names[0]!));
-    return null;
-  }).open();
 }
 
 const peopleOfClass = (view: GradesView, className: string) => currentIds(view, className).map((id) => [id, labelOf(view, id)] as const);
@@ -179,7 +141,7 @@ function createList(view: GradesView, className: string): void {
 
 /** The form "New list", filled from a list; the class can be chosen. Only "Create" saves, and the new list opens. */
 function copyList(view: GradesView, list: Checklist): void {
-  const names = classNames(view).filter((n) => !view.archivedClasses.has(n));
+  const names = classesOfLists(view).filter((n) => !view.archivedClasses.has(n));
   const selected = names.includes(list.className) ? list.className : names[0];
   if (selected === undefined) return void new Notice(t.noClasses);
   new ListFormModal(view.app, {

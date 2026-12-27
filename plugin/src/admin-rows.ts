@@ -1,5 +1,5 @@
 /** Building blocks of the administration pages: a group (small heading, optional button, a bordered box) of equal rows. */
-import { setIcon, Setting } from "obsidian";
+import { setIcon, Setting, setTooltip } from "obsidian";
 
 export interface GroupAction {
   label: string;
@@ -66,6 +66,15 @@ export function navRow(box: HTMLElement, options: { name: string; desc?: string;
     options.onOpen();
   });
   return setting;
+}
+
+/** An icon button in a row that opens a page; its click does not open the row (see navRow). */
+export function rowIcon(control: HTMLElement, icon: string, label: string, tooltip: string, onClick: () => void): HTMLButtonElement {
+  const button = control.createEl("button", { cls: "clickable-icon classbinder-row-extra", attr: { type: "button", "aria-label": label } });
+  setIcon(button, icon);
+  setTooltip(button, tooltip);
+  button.addEventListener("click", onClick);
+  return button;
 }
 
 /** The way back from a sub page: "‹ <area>". */

@@ -17,6 +17,8 @@ export interface FormField {
   kind: "text" | "textarea" | "date" | "select" | "checklist" | "note";
   value: string;
   scroll?: boolean;
+  /** For "checklist": people, in even columns. */
+  arePeople?: boolean;
   placeholder?: string;
   /** For "select": value and label. */
   options?: readonly (readonly [string, string])[];
@@ -159,7 +161,7 @@ export class FormModal extends Modal {
   private addChecklist(setting: Setting, field: FormField, updateVisible: () => void): HTMLElement | null {
     let first: HTMLElement | null = null;
     setting.settingEl.addClass("classbinder-setting-stacked");
-    const group = setting.controlEl.createDiv({ cls: field.scroll ? "classbinder-checklist is-scrolling" : "classbinder-checklist", attr: { role: "group", "aria-label": field.label } });
+    const group = setting.controlEl.createDiv({ cls: `classbinder-checklist${field.scroll ? " is-scrolling" : ""}${field.arePeople ? " is-people" : ""}`, attr: { role: "group", "aria-label": field.label } });
     const chosen = new Set(field.value.split("\n").filter(Boolean));
     for (const [value, label] of field.options ?? []) {
       const row = group.createEl("label", { cls: "classbinder-check" });

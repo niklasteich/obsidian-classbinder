@@ -5,7 +5,7 @@ vi.mock("obsidian", async () => {
   return fakeObsidianModule(await import("../support/fake-obsidian.js"));
 });
 
-import { schoolTermOf } from "../../plugin/src/lists-print.js";
+import { schoolTermOf } from "../../plugin/src/print-job.js";
 import { exportFolderFor } from "../../plugin/src/export-folder.js";
 
 describe("plugin: the export folder of a list", () => {
