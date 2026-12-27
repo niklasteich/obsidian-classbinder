@@ -1508,7 +1508,7 @@ const de = {
       storeFolderChooseTitle: "Ordner der Datenablage auswählen",
       exportFolderChooseTitle: "Ordner für PDFs auswählen",
       notesFolder: "Ordner für Notizen",
-      notesFolderDescription: "Jede Klasse, jedes Fach und jede Person bekommt hier ihre eigene Markdown-Datei, je Schuljahr. Die Notizen gehören dir, Classbinder ändert nur, was es selbst eintragen hat.",
+      notesFolderDescription: "Jede Klasse, jedes Fach und jede Person bekommt hier ihre eigene Markdown-Datei, je Schuljahr. Die Notizen gehören dir, Classbinder ändert nur, was es selbst eingetragen hat.",
       notesFolderChooseTitle: "Ordner für Notizen auswählen",
       notesBackupHint: "Die Sicherungen von Classbinder enthalten die Notizen nicht. Sichere sie zusammen mit deinem Vault. Schreibe in Notizen zu Personen nur das Kürzel, keine Namen.",
       folderMissing: "Diesen Ordner gibt es im Vault noch nicht. Classbinder bietet an, hier eine neue Datenablage anzulegen.",
