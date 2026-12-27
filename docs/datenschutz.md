@@ -7,6 +7,7 @@ Classbinder verarbeitet Leistungsdaten von Schülerinnen und Schülern. Diese Se
 - **Nur lokal.** Kein Netzzugriff, kein Server, keine Telemetrie. Alle Daten liegen als JSON in einem Ordner deines Vaults und werden mit dem synchronisiert, womit du den Vault synchronisierst.
 - **Kürzel statt Namen.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie aus dem Namen abgeleitet und nie wiederverwendet.
 - **Namen in einer eigenen Datei.** Namen und E-Mail-Adressen stehen nur in der Schlüsseldatei (CSV). Sie liegt außerhalb der Datenablage, wahlweise im Vault oder außerhalb davon; ohne sie zeigt das Plugin nur Kürzel. Sie ist nicht Teil der automatischen Sicherungen.
+- **Gruppen ohne Begründung.** Konstellationsregeln speichern nur, welche Kürzel zusammen oder getrennt sitzen, nie einen Grund. Sie erscheinen nicht beim Glücksrad, im Druck oder im Export. Wer heute fehlt, merkt sich nur das Gerät, nur für diesen Tag.
 - **Namen ausblenden.** Ein Klick zeigt die ganze Ansicht mit Kürzeln, etwa am Beamer.
 - **Sparsamer Import.** Der CSV-Import (z. B. aus Untis) liest die Datei nur im Speicher und übernimmt Name, Klasse, Ein- und Austrittsdatum und E-Mail-Adresse, nie Geschlecht oder Telefonnummern.
 - **Notizen und Bemerkungen** sind freier Text zu einer Person. Sie bleiben lokal. Notizen kommen nie ins PDF, Bemerkungen nur, wenn du sie beim Export auswählst. Trage dort keine Angaben über andere Personen ein.

@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## Unreleased
+
+- New: **groups** in their own tab *Groups* (filter: one class or all classes). Groups of a class have a name, a size, a rule for classes that do not divide evenly, and jobs. They start empty; *Mix* fills them, or people are dragged (on a touch screen by the handle), tapped one after the other to change places, or taken out with the ×. Every group can be given a name and locked: nothing in a locked group changes until it is unlocked. *Reset* asks first and keeps the names of the groups. Groups can be copied without people, archived, deleted and undone.
+- New: **wheel** for the whole class, over the whole window: it turns name by name and fills group by group. Open people are drawn, people who have a group already appear in it. The time of a turn (2 to 10 seconds) and the click can be set there.
+- New: **absences** for the day: absent people are neither mixed nor drawn, stand apart and are given to the groups at the end. The list is kept on the device for that day only, not in the data store.
+- New: **constellation rules**: not together, together, spread evenly, other groups than last time. Order and switches are set once for all classes under *Administration › Groups*, together with the list of jobs; the people are entered per class. The rules are never shown with the wheel, in print or in an export, and no reason is asked for.
+- New: **jigsaw**: expert groups with their topics first, then the home groups.
+- New: print and PDF of the groups (A4, black and white): table cards per person, signs per group to fold, an overview; with names or codes.
+- Data: groups are stored in the new folder `groups/` (codes only, no names); all other files stay as they are, and version 1.6 reads a store that has the folder. Groups are part of the backup and its restoring.
+
 ## 1.6.1 – 2026-12-27
 
 - Changed: two places in the code adapted to the automated check of the Obsidian directory. Nothing changes in how the plugin works, in your data or in calculated grades.

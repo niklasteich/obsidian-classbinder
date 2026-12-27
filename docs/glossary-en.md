@@ -49,3 +49,9 @@ Gilt für `src/core/messages-en.ts`. Die deutsche Fassung (`src/core/messages.ts
 | Abgang | leaving |
 | Auswertung | statistics |
 | Rückgängig | undo |
+| Gruppen / Gruppenpuzzle | groups / jigsaw |
+| Expertengruppe / Stammgruppe | expert group / home group |
+| Glücksrad | wheel |
+| Konstellationsregeln | constellation rules |
+| Abwesenheiten | absences |
+| Aufgabe (in der Gruppe) | job |
