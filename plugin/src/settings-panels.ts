@@ -4,7 +4,8 @@ import { addPathField } from "./path-field.js";
 import { groupNote, styleButton } from "./admin-rows.js";
 import { normalizePath, Notice, Setting, TFile, TFolder, type App } from "obsidian";
 import { isOutsidePath } from "./file-access.js";
-import { parseKeyFilePeople } from "./key-file.js";
+import { isKeyFile, parseKeyFilePeople } from "./key-file.js";
+import { standardKeyFile } from "./key-file-setup.js";
 import { keyFileStatus, storeFolderStatus, type PathStatus } from "./settings-check.js";
 import { REGISTER_PATH } from "./store.js";
 import type { GradeColors } from "./grade-tone.js";
@@ -41,6 +42,7 @@ export class SettingsPanels {
     show(this.storeStatus, storeFolderStatus({ isFolder: folder instanceof TFolder, hasCourses }));
     if (keyFile === "") return show(this.keyStatus, null);
     const content = await this.plugin.files.read(keyFile);
+    if (content !== null && !isKeyFile(content)) return show(this.keyStatus, { isProblem: true, text: messages.plugin.admin.keyFileForeign(keyFile) });
     show(this.keyStatus, keyFileStatus(content === null ? null : parseKeyFilePeople(content), await this.registered(storeFolder)));
   }
 
@@ -90,10 +92,11 @@ export class SettingsPanels {
       },
     });
     this.storeStatus = statusLine(containerEl.lastElementChild as HTMLElement);
-    const key = new Setting(containerEl).setName(text.keyFile).setDesc(text.keyFileDescription);
+    const key = new Setting(containerEl).setName(text.keyFile).setDesc(text.keyFileDescription(standardKeyFile(this.plugin.settings.storeFolder)));
     addPathField(key, {
       app: this.app,
       value: this.plugin.settings.keyFile,
+      placeholder: standardKeyFile(this.plugin.settings.storeFolder),
       kind: "file",
       extensions: ["csv"],
       suggestFromVault: true,

@@ -5,10 +5,11 @@ import { SettingsPanels } from "./settings-panels.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
 import { asDate, today } from "./view-helpers.js";
 import { button, renderStatus } from "./view-widgets.js";
-import { loadClasses, loadCourse, type AdminClass } from "./store.js";
+import { loadClasses, loadCourse, type AdminClass, type StoreData } from "./store.js";
 import { messages } from "../../src/core/index.js";
 import { newStoreFiles, storeState } from "./store-setup.js";
-import { renderAdmin } from "./admin-view.js";
+import { ensureKeyFile } from "./key-file-setup.js";
+import { renderAdmin, type AdminContext } from "./admin-view.js";
 import { termsOf, currentTerm, termOfDate } from "./grade-book.js";
 import { text } from "./view-shared.js";
 
@@ -96,7 +97,12 @@ export function renderAdminSection(view: GradesView, root: HTMLElement): void {
     renderAdmin(root, shell, null);
     return renderStatus(view, root);
   }
-  renderAdmin(root, shell, {
+  renderAdmin(root, shell, adminContext(view, store));
+  renderStatus(view, root);
+}
+
+function adminContext(view: GradesView, store: StoreData): AdminContext {
+  return {
     app: view.app,
     store,
     classes: view.adminClasses,
@@ -105,6 +111,7 @@ export function renderAdminSection(view: GradesView, root: HTMLElement): void {
     people: view.people,
     showNames: view.plugin.settings.showNames,
     keyFile: view.plugin.settings.keyFile,
+    withKeyFile: (next) => withKeyFile(view, next),
     notesFolder: view.plugin.settings.notesFolder,
     // Without any course yet the admin offers the term of today (first start).
     term: currentTermName(view),
@@ -117,8 +124,18 @@ export function renderAdminSection(view: GradesView, root: HTMLElement): void {
     files: view.plugin.files,
     rerender: () => view.render(),
     button: (parent, options) => button(view, parent, options),
-  });
-  renderStatus(view, root);
+  };
+}
+
+/** A key file that was only made or found now, or that has changed since, is read before the dialog opens: its names must not get lost. */
+async function withKeyFile(view: GradesView, next: (ctx: AdminContext) => void): Promise<void> {
+  const { files, settings } = view.plugin;
+  const before = settings.keyFile;
+  const isStale = before === "" || (await files.changedOutside([before]).catch(() => [before])).length > 0;
+  const hasPeople = view.store!.register.length > 0 || view.adminClasses.some((c) => c.members.length > 0);
+  if (!(await ensureKeyFile(view, hasPeople))) return;
+  if (isStale) await view.reload(false);
+  if (view.store) next(adminContext(view, view.store));
 }
 
 /** First start in a vault: offer to create the store, never over files that are there. */
@@ -141,6 +158,7 @@ export async function createStore(view: GradesView): Promise<void> {
   const folder = view.plugin.settings.storeFolder;
   if ((await storeState(view.plugin.files, folder)) !== "none") return view.reload(false);
   for (const file of newStoreFiles(folder)) await view.plugin.files.write(file.path, file.content);
+  await ensureKeyFile(view, false);
   await view.reload(false);
   await startAdmin(view);
   view.status = { message: text.setup.created(folder), canUndo: false };

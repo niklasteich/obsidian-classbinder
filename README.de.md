@@ -216,7 +216,7 @@ Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüs
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
 | Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
-| Schlüsseldatei | leer | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Leer: nur Kürzel. |
+| Schlüsseldatei | `Classbinder/Schluessel/Namen.csv`, entsteht mit der Datenablage | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Wird dein Vault synchronisiert, kannst du die Datei aus Datenschutzgründen am Computer auch außerhalb des Vaults ablegen. |
 | Ordner für Notizen | `Classbinder/Notizen` | Ordner im Vault für die Notizen zu Klassen, Fächern und Personen, je Schuljahr und Klasse ein Unterordner. Schlägt beim Tippen Ordner vor. Nicht in den Sicherungen. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
 | Ordner für PDFs | `Classbinder/Ausdrucke` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |

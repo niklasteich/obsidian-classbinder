@@ -47,6 +47,8 @@ export interface AdminContext {
   people: ReadonlyMap<string, Person>;
   showNames: boolean;
   keyFile: string;
+  /** Goes on once there is a key file to write names to; with a fresh context, because its names may have been read only now. */
+  withKeyFile: (next: (ctx: AdminContext) => void) => Promise<void>;
   /** The folder of the notes (a setting of the plugin). */
   notesFolder: string;
   term: string;

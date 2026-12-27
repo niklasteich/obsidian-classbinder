@@ -27,8 +27,8 @@ describe("plugin: stored settings", () => {
   });
 
   it("puts a new setup into Classbinder/Daten and Classbinder/Ausdrucke, in English Data and Printouts", () => {
-    expect(defaultFolders("de")).toEqual({ store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen" });
-    expect(defaultFolders("en")).toEqual({ store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes" });
+    expect(defaultFolders("de")).toEqual({ store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen", keyFile: "Classbinder/Schluessel/Namen.csv" });
+    expect(defaultFolders("en")).toEqual({ store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes", keyFile: "Classbinder/Key/Names.csv" });
     expect(migrateSettings(null, "de")).toMatchObject({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" });
     expect(migrateSettings(null, "en")).toMatchObject({ storeFolder: "Classbinder/Data", exportFolder: "Classbinder/Printouts" });
   });

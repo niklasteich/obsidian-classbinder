@@ -59,6 +59,12 @@ export function parseKeyFilePeople(content: string): Map<string, Person> {
   return people;
 }
 
+/** Whether a file may be used as the key file: it has the heading, people, or nothing at all. */
+export function isKeyFile(content: string): boolean {
+  const first = content.replace(/^\uFEFF/, "").split(/\r?\n/)[0]!.split(SEPARATOR)[0]!.trim();
+  return first === ID_COLUMN || content.trim() === "" || parseKeyFilePeople(content).size > 0;
+}
+
 export function formatKeyFile(people: ReadonlyMap<string, Person>): string {
   const nicknameOf = (p: Person) => cleanNickname(p.nickname ?? "");
   const withNickname = [...people.values()].some((p) => nicknameOf(p) !== "");

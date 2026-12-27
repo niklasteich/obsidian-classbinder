@@ -46,10 +46,10 @@ export interface PluginSettings {
 const LEGACY_FOLDERS = { store: "Classbinder", export: "Benotungen" };
 
 /** The folders of a new setup: one Classbinder folder with Daten (the plugin's data) and Ausdrucke (PDFs), named in the interface language. */
-export function defaultFolders(language: Language): { store: string; export: string; notes: string } {
+export function defaultFolders(language: Language): { store: string; export: string; notes: string; keyFile: string } {
   return language === "en"
-    ? { store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes" }
-    : { store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen" };
+    ? { store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes", keyFile: "Classbinder/Key/Names.csv" }
+    : { store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen", keyFile: "Classbinder/Schluessel/Namen.csv" };
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {

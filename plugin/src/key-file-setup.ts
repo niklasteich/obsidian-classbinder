@@ -1,0 +1,41 @@
+/** The key file is there before the first name: made together with the data store, or when people are first added. */
+import { Notice } from "obsidian";
+import { languageInUse, messages } from "../../src/core/index.js";
+import { formatKeyFile, isKeyFile } from "./key-file.js";
+import { defaultFolders } from "./settings-data.js";
+import type { GradesView } from "./view.js";
+
+const admin = messages.plugin.admin;
+
+/** Where the key file is expected; never inside the data store, because everything in there goes into the backups. */
+export function standardKeyFile(storeFolder: string): string {
+  const path = defaultFolders(languageInUse()).keyFile;
+  return path.startsWith(`${storeFolder}/`) ? path.slice(path.indexOf("/") + 1) : path;
+}
+
+/**
+ * Makes sure there is a key file to write names to, and says in a notice why there is none. A file that exists is never changed.
+ * An entered file that is missing while people exist was moved or is not synchronised yet: an empty one in its place would hide that.
+ */
+export async function ensureKeyFile(view: GradesView, hasPeople: boolean): Promise<boolean> {
+  const { files, settings } = view.plugin;
+  const path = settings.keyFile || standardKeyFile(settings.storeFolder);
+  try {
+    const content = await files.read(path);
+    if (content === null && hasPeople && settings.keyFile !== "") return refuse(admin.keyFileGone(path));
+    if (content !== null && !isKeyFile(content)) return refuse(admin.keyFileForeign(path));
+    if (content === null) await files.write(path, formatKeyFile(new Map()));
+  } catch (error) {
+    return refuse(messages.plugin.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
+  }
+  if (settings.keyFile === "") {
+    settings.keyFile = path;
+    await view.plugin.saveData(settings);
+  }
+  return true;
+}
+
+function refuse(reason: string): false {
+  new Notice(reason);
+  return false;
+}

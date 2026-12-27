@@ -50,7 +50,7 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
   renderSubjects(subjects, ctx, c, courses);
   const students = group(main, admin.studentsTab(c.members.filter((m) => m.to === undefined).length), [
     { label: admin.addStudents, icon: "plus", isPrimary: true, onClick: () => addStudentsForm(ctx, c) },
-    { label: admin.importStudents, icon: "file-input", onClick: () => importForm(ctx, c) },
+    { label: admin.importStudents, icon: "file-input", onClick: () => withKeyFile(ctx, c, importDialog) },
   ]);
   students.addClass("is-table");
   renderStudents(students, ctx, c);
@@ -85,7 +85,7 @@ function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): vo
     const tr = body.createEl("tr", { cls: "classbinder-row-link", attr: { tabindex: "0", "aria-label": admin.editPersonOf(labelOf(ctx, m.studentId)) } });
     if (m.to !== undefined) tr.addClass("classbinder-muted");
     // The row opens "edit"; the other actions are in the menu at its end.
-    const edit = () => renameForm(ctx, m.studentId);
+    const edit = () => void ctx.withKeyFile((fresh) => renameDialog(fresh, m.studentId));
     tr.addEventListener("click", (event) => {
       if (!(event.target as HTMLElement).closest(".classbinder-admin-menu")) edit();
     });
@@ -110,11 +110,9 @@ function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): vo
   }
 }
 
-function needsKeyFile(ctx: AdminContext): boolean {
-  if (ctx.keyFile !== "") return false;
-  new Notice(admin.noKeyFile);
-  return true;
-}
+/** Opens a dialog that writes names, with the class as it is after the key file was read. */
+const withKeyFile = (ctx: AdminContext, c: AdminClass, open: (ctx: AdminContext, c: AdminClass) => void): void =>
+  void ctx.withKeyFile((fresh) => open(fresh, fresh.classes.find((x) => x.name === c.name) ?? c));
 
 /** All IDs in use in any class list; with the register and the key file, a new ID must avoid them. */
 const takenIds = (ctx: AdminContext) =>
@@ -122,8 +120,9 @@ const takenIds = (ctx: AdminContext) =>
 
 const createIds = (ctx: AdminContext, count: number) => createStudentIds(count, takenIds(ctx), Math.random);
 
-export function addStudentsForm(ctx: AdminContext, c: AdminClass): void {
-  if (needsKeyFile(ctx)) return;
+export const addStudentsForm = (ctx: AdminContext, c: AdminClass): void => withKeyFile(ctx, c, studentsDialog);
+
+function studentsDialog(ctx: AdminContext, c: AdminClass): void {
   const fields: FormField[] = [
     { key: "names", label: admin.namesLabel, description: admin.namesDescription, kind: "textarea", value: "", placeholder: admin.namesPlaceholder },
     { key: "from", label: admin.fromLabel, kind: "date", value: ctx.today },
@@ -149,7 +148,7 @@ export function addStudentsForm(ctx: AdminContext, c: AdminClass): void {
 
 function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: MouseEvent): void {
   const menu = new Menu();
-  menu.addItem((i) => i.setTitle(admin.editPerson).setIcon("pencil").onClick(() => renameForm(ctx, m.studentId)));
+  menu.addItem((i) => i.setTitle(admin.editPerson).setIcon("pencil").onClick(() => void ctx.withKeyFile((fresh) => renameDialog(fresh, m.studentId))));
   if (m.to === undefined) {
     menu.addItem((i) => i.setTitle(admin.leave).setIcon("log-out").onClick(() => leaveForm(ctx, c, m)));
     menu.addItem((i) => i.setTitle(admin.move).setIcon("arrow-right-left").onClick(() => moveForm(ctx, c, m)));
@@ -157,8 +156,7 @@ function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: Mo
   menu.showAtMouseEvent(event);
 }
 
-function importForm(ctx: AdminContext, c: AdminClass): void {
-  if (needsKeyFile(ctx)) return;
+function importDialog(ctx: AdminContext, c: AdminClass): void {
   new ImportModal(ctx.app, c.name, { members: c.members, people: ctx.people }, ctx.shownDate, async (plan) => {
     const ids = createIds(ctx, plan.added.length);
     const result = applyImport(plan, { members: c.members, people: ctx.people }, { members: c.members, register: ctx.store.register }, ids, ctx.today);
@@ -174,8 +172,7 @@ function importForm(ctx: AdminContext, c: AdminClass): void {
   }).open();
 }
 
-function renameForm(ctx: AdminContext, id: string): void {
-  if (needsKeyFile(ctx)) return;
+function renameDialog(ctx: AdminContext, id: string): void {
   const fields: FormField[] = [
     { key: "firstName", label: admin.firstNameLabel, kind: "text", value: ctx.people.get(id)?.firstName ?? "" },
     { key: "lastName", label: admin.lastNameLabel, kind: "text", value: ctx.people.get(id)?.lastName ?? "" },

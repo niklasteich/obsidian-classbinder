@@ -216,7 +216,7 @@ These settings are in the administration: data store folder and key file under *
 | Setting | Default | Description |
 |---|---|---|
 | Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
-| Key file | empty | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. Empty: only IDs are shown. |
+| Key file | `Classbinder/Key/Names.csv` (German interface: `Classbinder/Schluessel/Namen.csv`), created with the data store | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. If your vault is synchronised, you can keep the file outside the vault on a computer for reasons of data protection. |
 | Folder for notes | `Classbinder/Notes` (German: `Classbinder/Notizen`) | Vault folder for the notes of classes, subjects and students, one subfolder per school year and class. Suggests folders while typing. Not part of the backups. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
 | Folder for PDFs | `Classbinder/Printouts` (German: `Classbinder/Ausdrucke`) | Target folder in or outside the vault; one subfolder per school year and class. |

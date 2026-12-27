@@ -16,7 +16,10 @@ export function storeFolderStatus(found: { isFolder: boolean; hasCourses: boolea
 
 /** Key file: exists, and its IDs fit the store (the register); a wrong file would show IDs instead of names. */
 export function keyFileStatus(people: ReadonlyMap<string, unknown> | null, registered: readonly string[]): PathStatus {
+  // Without anybody in the data store nothing is missing: the file is made with the first name.
+  if (people === null && registered.length === 0) return { isProblem: false, text: text.keyFileLater };
   if (people === null) return { isProblem: true, text: text.keyFileMissing };
+  if (registered.length === 0 && people.size === 0) return { isProblem: false, text: text.keyFileEmpty };
   if (registered.length === 0) return { isProblem: false, text: text.keyFileNames(people.size) };
   const named = registered.filter((id) => people.has(id)).length;
   if (named === registered.length) return { isProblem: false, text: text.keyFileAll(named) };
