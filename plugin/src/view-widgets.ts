@@ -90,7 +90,7 @@ export function manualMark(view: GradesView, parent: HTMLElement, label: string)
 }
 
 export function renderStatus(view: GradesView, root: HTMLElement): void {
-  const bar = root.createDiv({ cls: "classbinder-status" });
+  const bar = root.createDiv({ cls: `classbinder-status${view.status ? " is-shown" : ""}` });
   const live = bar.createSpan({ attr: { role: "status", "aria-live": "polite" } });
   if (!view.status) return;
   // Text set after insertion, so screen readers announce it although the view was drawn anew.

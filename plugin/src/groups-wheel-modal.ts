@@ -13,6 +13,7 @@ import { styleButton } from "./admin-rows.js";
 import { selectField } from "./select-field.js";
 import type { GradesView } from "./view.js";
 import { mergeUndo } from "./view-write.js";
+import { fitNames } from "./wheel-fit.js";
 import { drawWheel } from "./wheel-drawing.js";
 import { WheelSound } from "./wheel-sound.js";
 
@@ -52,6 +53,8 @@ class WheelModal extends Modal {
   private isClosed = false;
   private placedCount = 0;
   private readonly undoBefore: number;
+  /** The button that opened this gets the keyboard back; saving in between draws the page behind anew. */
+  private readonly openedBy: string | null;
   private readonly labelOf: (id: string) => string;
   private readonly sound = new WheelSound();
   private disc: Element | null = null;
@@ -61,6 +64,9 @@ class WheelModal extends Modal {
   constructor(private readonly view: GradesView, private readonly set: GroupSet, private wheel: Wheel) {
     super(view.app);
     this.side = wheel.side;
+    // The class may see the page behind when this closes.
+    view.groupsOpen = null;
+    this.openedBy = view.groupsFocus;
     this.undoBefore = view.undoSteps.length;
     this.labelOf = labelsOf(view, wheel.groups.flatMap((g) => g.members));
   }
@@ -71,17 +77,25 @@ class WheelModal extends Modal {
     this.live = this.contentEl.createDiv({ cls: "classbinder-sr-only", attr: { role: "status", "aria-live": "polite" } });
     this.page = this.contentEl.createDiv({ cls: "classbinder-wheel-page" });
     this.draw();
+    this.modalEl.win.addEventListener("resize", this.fit);
   }
 
   onClose(): void {
     this.isClosed = true;
+    this.modalEl.win.removeEventListener("resize", this.fit);
     this.sound.close();
     this.contentEl.empty();
     const { view } = this;
     mergeUndo(view, this.undoBefore);
+    view.groupsFocus = this.openedBy;
     if (this.placedCount > 0) view.status = { message: t.status.drawn(this.placedCount), canUndo: view.undoSteps.length > 0 };
     view.render();
   }
+
+  private readonly fit = (): void => {
+    const stage = this.page.querySelector<HTMLElement>(".classbinder-wheel-stage.is-done");
+    if (stage) fitNames(this.contentEl, stage);
+  };
 
   private draw(): void {
     const { page, wheel } = this;
@@ -100,6 +114,7 @@ class WheelModal extends Modal {
       const list = card.createEl("ul");
       g.members.forEach((_, place) => list.createEl("li", { text: g.shown[place] === undefined ? "" : this.labelOf(g.shown[place]) }));
     });
+    this.fit();
   }
 
   private drawBar(isDone: boolean): void {

@@ -13,7 +13,16 @@ const JOBS_AT_FIRST = 4;
 
 export type Choice = readonly (readonly [string, string])[];
 
-export const newEdit = (jobs: readonly string[]): GroupSetEdit => ({ name: t.newTitle, kind: "groups", size: 4, rest: "larger", jobs: jobs.slice(0, JOBS_AT_FIRST), topics: [], startsWith: "experts", returns: true });
+/** "Gruppen 28.12.", the second one of a day "Gruppen 28.12. (2)". */
+export function nameOfDay(day: string, taken: readonly string[]): string {
+  const name = t.nameOfDay(day);
+  let number = 1;
+  const numbered = () => (number === 1 ? name : `${name} (${number})`);
+  while (taken.includes(numbered())) number++;
+  return numbered();
+}
+
+export const newEdit = (name: string, jobs: readonly string[]): GroupSetEdit => ({ name, kind: "groups", size: 4, rest: "larger", jobs: jobs.slice(0, JOBS_AT_FIRST), topics: [], startsWith: "experts", returns: true });
 
 export interface GroupsFormInput {
   edit: GroupSetEdit;
@@ -35,12 +44,12 @@ export function groupsFields(input: GroupsFormInput): FormField[] {
     { key: "kind", label: t.kind, kind: "select", value: edit.kind, options: [["groups", t.kinds.groups], ["jigsaw", t.kinds.jigsaw]] },
     { key: "size", label: t.size, description: (value) => [isJigsaw(value) ? t.sizeJigsawDescription : "", input.isNew ? "" : t.sizeEditDescription].filter(Boolean).join(" "), kind: "select", value: String(edit.size), options: SIZES.map((n) => [String(n), String(n)] as const) },
     { key: "rest", label: t.rest, kind: "select", value: edit.rest, options: [["larger", t.rests.larger], ["smaller", t.rests.smaller]], visibleWhen: isPlain },
+    absentField(input.people, input.absent, t.absentDescription),
     { key: "startsWith", label: t.startsWith, description: (value) => t.startsWithDescriptions[value("startsWith") as GroupSet["startsWith"]], kind: "select", value: edit.startsWith, options: [["experts", sides.experts], ["homes", sides.homes]], visibleWhen: isJigsaw },
     { key: "returns", label: t.returns, kind: "checklist", value: edit.returns ? RETURNS : "", options: [[RETURNS, t.returnsOption]], visibleWhen: isJigsaw },
     { key: "topics", label: t.topics, description: t.topicsDescription, kind: "textarea", value: edit.topics.join("\n"), placeholder: t.topicsPlaceholder, visibleWhen: isJigsaw },
     { key: "jobs", label: t.jobs, description: t.jobsDescription, kind: "checklist", value: edit.jobs.join("\n"), options: jobs.map((j) => [j, j] as const), visibleWhen: isPlain },
     { key: "ownJob", label: t.ownJob, description: t.ownJobDescription, kind: "text", value: "", visibleWhen: isPlain },
-    absentField(input.people, input.absent, t.absentDescription),
   ];
 }
 

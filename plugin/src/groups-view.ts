@@ -8,8 +8,9 @@ import { ConfirmModal, FormModal } from "./form-modal.js";
 import { handOutJobs } from "./group-mix.js";
 import { entryCount } from "./group-rules.js";
 import { arrangedOn, editGroupSet, hasPeople, needsNewGroups, newGroupSet, newGroupSetId, type GroupSet, type GroupSetEdit } from "./groups.js";
+import { WHEEL_KEY } from "./groups-actions.js";
 import { sizeText } from "./groups-cards.js";
-import { groupsFields, newEdit, readGroupsForm, type GroupsFormInput } from "./groups-form.js";
+import { groupsFields, nameOfDay, newEdit, readGroupsForm, type GroupsFormInput } from "./groups-form.js";
 import { renderGroupsPage } from "./groups-page.js";
 import { renderGroupRules } from "./groups-rules-view.js";
 import { absentNow, changeSet, setAbsent, setOf } from "./groups-save.js";
@@ -17,7 +18,7 @@ import { groupSetChange } from "./groups-store.js";
 import { openWheel } from "./groups-wheel-modal.js";
 import { currentIds, labelOf } from "./lists-people.js";
 import { loadClasses } from "./store.js";
-import { asDate, today } from "./view-helpers.js";
+import { asDate, shortDate, today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
 import { renderStatus } from "./view-widgets.js";
 import { inOrder } from "./view-write.js";
@@ -38,6 +39,7 @@ function show(view: GradesView, mode: GradesView["mode"]): void {
   view.mode = mode;
   view.groupsPerson = null;
   view.groupsFocus = null;
+  view.groupsOpen = null;
   view.status = null;
   view.render();
   view.contentEl.scrollTop = 0;
@@ -69,7 +71,7 @@ export function renderGroupsSection(view: GradesView, root: HTMLElement): void {
 function renderOverview(view: GradesView, main: HTMLElement, names: readonly string[]): void {
   const className = chosenClass(view, names);
   const own = view.groups.sets.filter((s) => className === null || s.className === className).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  const add = () => withClass(view, names, { ...t.chooseClass, noClasses: t.noClasses }, (name) => createSet(view, name, newEdit(view.groups.rules.jobs)));
+  const add = () => withClass(view, names, { ...t.chooseClass, noClasses: t.noClasses }, (name) => createSet(view, name, newEdit(nameOfDay(shortDate(today()), view.groups.sets.filter((s) => s.className === name).map((s) => s.name)), view.groups.rules.jobs)));
   const box = group(main, t.group, { label: t.add, icon: "plus", isPrimary: true, onClick: add });
   const active = own.filter((s) => !s.isArchived);
   if (active.length === 0) groupNote(box, t.none);
@@ -119,6 +121,7 @@ function createSet(view: GradesView, className: string, start: GroupSetEdit): vo
     const { status } = view;
     show(view, { kind: "groups", setId: set.id });
     view.status = status;
+    view.groupsFocus = WHEEL_KEY;
     await setAbsent(view, set.id, read.absent);
     return null;
   }).open();

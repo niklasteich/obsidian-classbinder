@@ -99,7 +99,7 @@ export class FakeEl {
   setCssProps() {}
   /** A window whose animation runs at once: every picture comes a second after the one before. */
   get win() {
-    return { navigator: {}, setTimeout: (fn: () => void) => (fn(), 0), requestAnimationFrame: (fn: (time: number) => void) => (setImmediate(() => fn((frames.time += 1000))), 0) };
+    return { navigator: {}, addEventListener: () => undefined, removeEventListener: () => undefined, setTimeout: (fn: () => void) => (fn(), 0), requestAnimationFrame: (fn: (time: number) => void) => (setImmediate(() => fn((frames.time += 1000))), 0) };
   }
   getAttribute(name: string): string | null {
     return this.attrs[name] ?? null;

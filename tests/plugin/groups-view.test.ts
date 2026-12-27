@@ -6,9 +6,13 @@ vi.mock("obsidian", async () => {
 });
 
 import { messages } from "../../src/core/index.js";
-import { ABSENCES_KEY } from "../../plugin/src/absences.js";
+import { ABSENCES_KEY, saveAbsent } from "../../plugin/src/absences.js";
 import type { GroupSet } from "../../plugin/src/groups.js";
 import { renderGroupsSection, startGroups } from "../../plugin/src/groups-view.js";
+import { loadShownSides } from "../../plugin/src/groups-shown.js";
+import { today } from "../../plugin/src/view-helpers.js";
+import { wheelLabel } from "../../plugin/src/wheel-drawing.js";
+import { nameOfDay } from "../../plugin/src/groups-form.js";
 import { currentIds } from "../../plugin/src/lists-people.js";
 import { FakeEl, focused, rowsIn, settingsOf } from "../support/fake-ui.js";
 import { fill, lastModal, openGradesView, pressButton, settle } from "../support/grades-view.js";
@@ -93,7 +97,7 @@ describe("the tab Gruppen", () => {
     await create();
     const before = o.disk.files.get(files()[0]!);
     const steps = o.view.undoSteps.length;
-    await press(byText(page(), t.page.edit));
+    await press(labelled(page(), t.page.edit));
     pressButton(t.form.save);
     await settle();
     expect(o.disk.files.get(files()[0]!)).toBe(before);
@@ -226,6 +230,63 @@ describe("the constellation rules of a class", () => {
   });
 });
 
+describe("the page while the class may see it", () => {
+  const settings = (root: FakeEl) => key(root, "open:rules");
+
+  it("says nothing about rules until its icon is pressed, and closes them again when the class has looked", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const hidden = () => ![t.page.rulesKept, t.page.useRules, t.page.rulesLink].some((x) => texts(page()).includes(x));
+    expect(hidden()).toBe(true);
+    await press(settings(page()));
+    expect(texts(page())).toEqual(expect.arrayContaining([t.page.rulesKept, t.page.useRules, t.page.rulesLink]));
+    expect(settings(page())!.attrs["aria-expanded"]).toBe("true");
+    await press(byText(page(), t.page.show));
+    lastModal().close();
+    expect(hidden()).toBe(true);
+  });
+
+  it("shows the finished groups without the wheel, and only finished ones", async () => {
+    await create();
+    expect(byText(page(), t.page.show)).toBeUndefined();
+    await press(byText(page(), t.page.mix));
+    await press(byText(page(), t.page.show));
+    expect(texts(lastModal().contentEl)).toContain(t.wheel.done);
+    lastModal().close();
+    await press(key(page(), `out:${ids[0]}`));
+    expect(byText(page(), t.page.show)).toBeUndefined();
+  });
+
+  it("keeps the help closed until it is asked for", async () => {
+    await create();
+    expect(texts(page())).not.toContain(t.page.helpNames);
+    await press(key(page(), "open:help"));
+    expect(texts(page())).toContain(t.page.helpNames);
+  });
+
+  it("keeps the keyboard on the button that was used, or on its neighbour when it is gone", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    page();
+    expect(o.view.groupsFocus).toBeNull();
+    expect(focused.el?.attrs["data-key"]).toBe("action:mix");
+    await press(labelled(page(), t.page.handOutJobs));
+    page();
+    expect(focused.el?.attrs["data-key"]).toBe("action:jobs");
+    await press(byText(page(), t.page.reset));
+    pressButton(t.page.reset);
+    await settle();
+    page();
+    expect(focused.el?.attrs["data-key"]).toBe("action:mix");
+  });
+
+  it("names new groups after the day, the second ones with a number", () => {
+    expect(nameOfDay("28.12.", [])).toBe("Gruppen 28.12.");
+    expect(nameOfDay("28.12.", ["Gruppen 28.12."])).toBe("Gruppen 28.12. (2)");
+    expect(nameOfDay("28.12.", ["Gruppen 28.12.", "Gruppen 28.12. (2)"])).toBe("Gruppen 28.12. (3)");
+  });
+});
+
 describe("the wheel", () => {
   it("draws the open people into groups, saves them and is undone in one step", async () => {
     await create();
@@ -283,10 +344,11 @@ describe("a jigsaw", () => {
     await createJigsaw();
     expect(saved()).toMatchObject({ kind: "jigsaw", startsWith: "experts", returns: true });
     await press(byText(page(), t.page.mix));
+    await press(byText(page(), t.page.bothSides));
     expect(headings(page()).slice(-2)).toEqual([t.first(t.sides.experts), t.then(t.sides.homes)]);
     expect(texts(page())).toContain(t.page.goesBack.experts);
     const { groups, topicOf } = saved();
-    await press(byText(page(), t.page.edit));
+    await press(labelled(page(), t.page.edit));
     fill(t.form.startsWith, "homes");
     pressButton(t.form.save);
     await settle();
@@ -327,7 +389,35 @@ describe("a jigsaw", () => {
     const { groups, topicOf } = saved();
     const alone = groups[0]!.members.find((id) => groups[0]!.members.filter((m) => topicOf[m] === topicOf[id]).length === 1)!;
     expect(texts(page()).some((x) => x.startsWith(t.page.missingTopics("").slice(0, 20)))).toBe(false);
+    await press(byText(page(), t.sides.homes));
     await press(key(page(), `absent:${alone}`));
     expect(texts(page())).toContain(t.page.missingTopics(t.page.missingIn(t.homeName(1), topicOf[alone] === 0 ? "Klassen" : "Vererbung")));
+  });
+
+  it("shows the groups the lesson starts with, and remembers another choice", async () => {
+    await createJigsaw();
+    await press(byText(page(), t.page.mix));
+    expect(headings(page())).toContain(t.first(t.sides.experts));
+    expect(headings(page())).not.toContain(t.then(t.sides.homes));
+    await press(byText(page(), t.sides.homes));
+    expect(headings(page())).not.toContain(t.first(t.sides.experts));
+    expect(loadShownSides(o.view.app, saved().id)).toBe("homes");
+  });
+
+  it("advises fewer topics when there are more than people here", async () => {
+    await createJigsaw();
+    await press(byText(page(), t.page.mix));
+    saveAbsent(o.view.app, today(), new Set(ids.slice(1)));
+    expect(texts(page())).toContain(t.page.tooManyTopics(2, 1));
+  });
+});
+
+describe("a name on the wheel", () => {
+  it("gets smaller letters before it is cut", () => {
+    expect(wheelLabel("Ben")).toEqual({ text: "Ben", size: 15 });
+    const long = wheelLabel("Maximilian-Alexander");
+    expect(long.text).toBe("Maximilian-Alexander");
+    expect(long.size).toBeLessThan(15);
+    expect(wheelLabel("A".repeat(60)).text.endsWith("…")).toBe(true);
   });
 });

@@ -3,11 +3,18 @@
 .classbinder-view {
   /* A scroll bar on a long tab (notes) must not push the tab bar sideways. */
   scrollbar-gutter: stable;
+  /* The keyboard never lands behind the line at the bottom. */
+  scroll-padding-bottom: 4rem;
   display: flex;
   flex-direction: column;
   gap: var(--size-4-3);
   padding: var(--size-4-3) var(--size-4-4);
   font-size: var(--font-ui-medium);
+}
+
+/* Obsidian's own value, named here because the line at the bottom is placed by it. */
+.view-content.classbinder-view {
+  padding-bottom: var(--size-4-8);
 }
 
 .classbinder-view .classbinder-hidden,
@@ -795,6 +802,18 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   color: var(--text-muted);
 }
 
+/* What was done stays in sight with its "undo", however long the page is; at the end of the page it stands below everything. */
+.classbinder-status.is-shown {
+  background: var(--background-primary);
+  border-top: 1px solid var(--background-modifier-border);
+  /* Measured from inside the padding of the view: at the very bottom, on a phone just above the bar of Obsidian. */
+  bottom: calc(-1 * var(--size-4-8));
+  margin-top: auto;
+  padding-block: var(--size-4-1);
+  position: sticky;
+  z-index: 3;
+}
+
 .classbinder-message {
   max-width: 40em;
   padding: var(--size-4-4);
@@ -962,6 +981,40 @@ body.is-mobile .classbinder-view select,
 body.is-mobile .classbinder-view input,
 body.is-mobile .classbinder-row th {
   min-height: 44px;
+}
+
+/* The box of a tick stays a square in every page and dialog: Obsidian stretches the fields of a phone's dialogs, and the rule above makes fields 44 px high. */
+body.is-mobile :is(.classbinder-view, .classbinder-modal) input[type="checkbox"] {
+  flex: none;
+  height: 24px;
+  margin: 0;
+  min-height: 24px;
+  min-width: 24px;
+  width: 24px;
+}
+
+/* The whole line is what a finger hits. */
+body.is-mobile .classbinder-check {
+  min-height: 44px;
+}
+
+/* Buttons of 44 px do not fit side by side on a phone. */
+body.is-phone .classbinder-actions {
+  flex-wrap: wrap;
+}
+
+body.is-phone .classbinder-checklist:not(.is-people) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: 100%;
+}
+
+/* Obsidian's bar floats over the bottom of the view; everything can be scrolled above it. Only in these modes the variable is a length, else a plain 0, which calc() refuses. */
+body:is(.is-floating-nav, .auto-full-screen).is-phone .classbinder-view {
+  --classbinder-bottom: var(--view-bottom-spacing, 0px);
+  padding-bottom: calc(var(--size-4-8) + var(--classbinder-bottom));
+  scroll-padding-bottom: calc(4rem + var(--classbinder-bottom));
 }
 
 body.is-mobile .classbinder-mark {
@@ -2062,14 +2115,16 @@ tr.classbinder-row-link:hover {
   pointer-events: none;
 }
 
-/* The list under a path field: Obsidian's suggestion look, placed under the field. */
-.classbinder-suggest {
+/* The list under a path field: Obsidian's suggestion look, placed under the field. Stronger than Obsidian's own rule for phones, which sets another width. */
+body .suggestion-container.classbinder-suggest {
+  box-sizing: border-box;
   position: fixed;
   top: var(--classbinder-suggest-top);
   right: var(--classbinder-suggest-right);
   width: max-content;
   min-width: var(--classbinder-suggest-width);
-  max-width: min(36em, 90vw);
+  /* It grows to the left, so it may take no more than the room between its right edge and the left edge of the window. */
+  max-width: min(36em, calc(100vw - var(--classbinder-suggest-right) - var(--size-4-2)));
   max-height: 40vh;
   overflow-x: hidden;
   overflow-y: auto;
@@ -2096,6 +2151,25 @@ tr.classbinder-row-link:hover {
 
   .classbinder-group-box > .setting-item.classbinder-path-setting .setting-item-control {
     justify-content: flex-start;
+  }
+
+  /* The path gets the whole line, its buttons stand below. */
+  .classbinder-group-box > .setting-item.classbinder-path-setting .classbinder-path-input {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .classbinder-group-box > .setting-item.classbinder-path-setting .classbinder-path-spacer {
+    display: none;
+  }
+
+  .classbinder-group-box > .setting-item.classbinder-path-setting .setting-item-control button {
+    width: auto;
+  }
+
+  .classbinder-group-box > .setting-item.classbinder-path-setting .setting-item-control {
+    flex-wrap: wrap;
+    width: 100%;
   }
 }
 
@@ -2273,11 +2347,6 @@ body.is-mobile .classbinder-note-row .clickable-icon {
 
 .classbinder-list-table tr.is-left > * {
   color: var(--text-muted);
-}
-
-body.is-mobile .classbinder-list-table input[type="checkbox"] {
-  min-width: 24px;
-  min-height: 24px;
 }
 
 /* The form of a list: one line per column, name and amount side by side. */
@@ -2484,14 +2553,51 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
   margin: 0 0 var(--size-4-2);
 }
 
+/* The text wraps beside its icon, not below it. */
+.classbinder-groups-state.is-warning {
+  flex-wrap: nowrap;
+}
+
 .classbinder-groups + .classbinder-groups-state {
   margin-top: var(--size-4-4);
 }
 
-/* On a phone every field is 44 px high; the box of a tick stays square, its line is the target. */
-body.is-mobile .classbinder-groups-state input[type="checkbox"] {
-  min-height: 24px;
-  min-width: 24px;
+.classbinder-groups-icons {
+  display: inline-flex;
+  gap: var(--size-4-1);
+}
+
+.classbinder-groups-icons .clickable-icon {
+  position: relative;
+}
+
+/* Only a dot in the colour of the icon: the class must not wonder what is wrong. */
+.classbinder-groups-icons .has-notice::after {
+  background: currentcolor;
+  border-radius: 50%;
+  content: "";
+  height: 6px;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  position: absolute;
+  width: 6px;
+}
+
+.classbinder-groups-details {
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2) var(--size-4-3);
+}
+
+.classbinder-groups-switch {
+  margin-top: var(--size-4-3);
+}
+
+.classbinder-view .classbinder-groups-put {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  padding: var(--size-2-1) var(--size-4-2);
 }
 
 .classbinder-groups-kept,
@@ -2671,11 +2777,29 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
 }
 
 .classbinder-groups-grip {
-  color: var(--text-faint);
+  color: var(--text-muted);
   display: inline-flex;
   padding: var(--size-4-2) 0;
   /* A finger on the handle drags; everywhere else it scrolls. */
   touch-action: none;
+}
+
+/* A finger needs 44 px; the margin takes the space from the edge of the row. */
+body.is-mobile .classbinder-groups-grip {
+  align-items: center;
+  justify-content: center;
+  margin-inline: calc(-1 * var(--size-4-2)) calc(-1 * var(--size-4-1));
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.classbinder-view .classbinder-groups-absent {
+  color: var(--text-faint);
+}
+
+.classbinder-view .classbinder-groups-absent[aria-pressed="true"] {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
 }
 
 .classbinder-groups-page [aria-pressed="true"] .classbinder-groups-grip {
@@ -2712,7 +2836,9 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
 
 .classbinder-groups-help {
   font-size: var(--font-ui-small);
+  margin: 0 0 var(--size-4-2);
   max-width: 48rem;
+  padding-inline-start: var(--size-4-8);
 }
 
 .classbinder-groups-chips {
@@ -2846,7 +2972,6 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
 
 .classbinder-wheel-label {
   fill: var(--color-base-00);
-  font-size: 15px;
   font-weight: var(--font-semibold);
 }
 
@@ -2895,17 +3020,27 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
   overflow-wrap: anywhere;
 }
 
-/* Without the wheel there is room for letters that are read from the last row. */
+/* Without the wheel the letters are as large as the window allows (wheel-fit.ts sets the size). */
+.classbinder-wheel-stage.is-done {
+  --classbinder-columns: 1;
+  --classbinder-name-size: 22px;
+}
+
 .classbinder-wheel-stage.is-done .classbinder-wheel-groups {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  font-size: var(--classbinder-name-size);
+  grid-template-columns: repeat(var(--classbinder-columns), minmax(0, 1fr));
 }
 
 .classbinder-wheel-stage.is-done h3 {
-  font-size: 1.25rem;
+  font-size: max(1rem, 0.55em);
 }
 
 .classbinder-wheel-stage.is-done li {
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  font-size: 1em;
+}
+
+.classbinder-wheel-stage.is-fitting li {
+  white-space: nowrap;
 }
 
 @media (max-width: 760px) {

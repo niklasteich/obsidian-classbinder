@@ -20,7 +20,7 @@ export interface CardContext {
   moveToTopic: (id: string, topic: number) => void;
   move: (id: string, target: number | null) => void;
   lock: (index: number, isLocked: boolean) => void;
-  toggleAbsent: (id: string) => void;
+  toggleAbsent: (id: string, key: string) => void;
 }
 
 const numbered = (set: GroupSet, index: number): string => (set.kind === "jigsaw" ? t.homeName : t.groupName)(index + 1);
@@ -59,10 +59,7 @@ export function drawGroupCard(parent: HTMLElement, c: CardContext, index: number
   const card = parent.createEl("section", { cls: `classbinder-groups-card${isLocked ? " is-locked" : ""}`, attr: { "aria-label": groupLabel(c.set, index), ...(isLocked ? {} : { "data-group": String(index) }) } });
   drawHead(card, c, index, isLocked);
   for (const id of group.members) (isLocked ? drawLockedPerson : drawPerson)(card, c, id);
-  if (c.chosen !== null && !isLocked && !group.members.includes(c.chosen)) {
-    const id = c.chosen;
-    card.createDiv({ cls: "classbinder-groups-person" }).createEl("button", { cls: "classbinder-groups-link", text: t.page.putHere(c.labelOf(id)), attr: { type: "button" } }).addEventListener("click", () => c.move(id, index));
-  } else if (group.members.length === 0) card.createDiv({ cls: "classbinder-groups-person classbinder-muted", text: t.page.empty });
+  if (group.members.length === 0) card.createDiv({ cls: "classbinder-groups-person classbinder-muted", text: t.page.empty });
 }
 
 function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: boolean): void {
@@ -76,6 +73,8 @@ function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: bo
     input.addEventListener("change", () => c.change(`name:${index}`, (s) => nameGroup(s, index, input.value), t.status.named));
     input.addEventListener("keydown", (event) => event.key === "Enter" && input.blur());
   }
+  const { chosen } = c;
+  if (chosen !== null && !isLocked && !c.set.groups[index]!.members.includes(chosen)) return drawPutHere(head, c.labelOf(chosen), label, () => c.move(chosen, index));
   if (c.set.groups[index]!.members.length === 0 && !isLocked) return;
   const lock = head.createEl("button", { cls: "clickable-icon classbinder-groups-lock", attr: { type: "button", "aria-pressed": String(isLocked), "data-key": `lock:${index}` } });
   if (isLocked) lock.createSpan({ text: t.page.locked });
@@ -83,6 +82,12 @@ function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: bo
   setTooltip(lock, isLocked ? t.page.unlock : t.page.lock);
   lock.setAttr("aria-label", (isLocked ? t.page.unlockLabel : t.page.lockLabel)(label));
   lock.addEventListener("click", () => c.lock(index, !isLocked));
+}
+
+/** While a name is marked, every other group offers to take it in. It stands in the head, so nothing on the page moves. */
+function drawPutHere(head: HTMLElement, who: string, group: string, onClick: () => void): void {
+  const el = head.createEl("button", { cls: "classbinder-button classbinder-groups-put", text: t.page.putHere, attr: { type: "button", "aria-label": t.page.putHereLabel(who, group) } });
+  el.addEventListener("click", onClick);
 }
 
 /** What stands behind the name of a person: "fehlt", the expert group of a jigsaw, or the job. */
@@ -107,16 +112,20 @@ function iconButton(row: HTMLElement, key: string, icon: string, label: string, 
   return el;
 }
 
-function drawPerson(card: HTMLElement, c: CardContext, id: string): void {
+/** `expert`: the row stands among the experts and names the home group; its keys differ, as the person may stand on the page twice. */
+function drawPerson(card: HTMLElement, c: CardContext, id: string, expert?: { home: number }): void {
   const who = c.labelOf(id);
   const isAbsent = c.absent.has(id);
+  const key = (name: string) => `${name}:${id}${expert ? ":topic" : ""}`;
   const row = card.createDiv({ cls: `classbinder-groups-person${isAbsent ? " is-absent" : ""}`, attr: { "data-person": id } });
   setIcon(row.createSpan({ cls: "classbinder-groups-grip", attr: { "aria-hidden": "true" } }), "grip-vertical");
-  iconButton(row, `absent:${id}`, isAbsent ? "circle-minus" : "circle", t.page.absentLabel(who), t.page.absentTooltip, () => c.toggleAbsent(id)).setAttr("aria-pressed", String(isAbsent));
-  row.createEl("button", { cls: "classbinder-groups-who", text: who, attr: { type: "button", "aria-pressed": String(c.chosen === id), "data-key": `who:${id}` } }).addEventListener("click", () => c.choose(id, `who:${id}`));
-  if (isAbsent || c.set.kind === "jigsaw") row.createSpan({ cls: "classbinder-groups-note", text: noteOf(c, id) });
+  const absent = iconButton(row, key("absent"), "user-x", t.page.absentLabel(who), t.page.absentTooltip, () => c.toggleAbsent(id, key("absent")));
+  absent.addClass("classbinder-groups-absent");
+  absent.setAttr("aria-pressed", String(isAbsent));
+  row.createEl("button", { cls: "classbinder-groups-who", text: who, attr: { type: "button", "aria-pressed": String(c.chosen === id), "data-key": key("who") } }).addEventListener("click", () => c.choose(id, key("who")));
+  if (isAbsent || c.set.kind === "jigsaw") row.createSpan({ cls: "classbinder-groups-note", text: expert && !isAbsent ? groupLabel(c.set, expert.home) : noteOf(c, id) });
   else if (c.set.jobs.length > 0) drawJob(row, c, id);
-  iconButton(row, `out:${id}`, "x", t.page.takeOutLabel(who), t.page.takeOut, () => c.move(id, null));
+  iconButton(row, key("out"), "x", t.page.takeOutLabel(who), t.page.takeOut, () => c.move(id, null));
 }
 
 function drawJob(row: HTMLElement, c: CardContext, id: string): void {
@@ -129,28 +138,26 @@ function drawJob(row: HTMLElement, c: CardContext, id: string): void {
   select.addEventListener("change", () => c.change(`job:${id}`, (s) => chooseJob(s, id, select.value), t.status.job(who)));
 }
 
-/** The expert groups of a jigsaw: people change their topic here, all the rest belongs to the home groups. */
+/** The expert groups of a jigsaw. Names and locks belong to the home groups; who is in a locked one cannot be moved here either. */
 export function drawExperts(box: HTMLElement, c: CardContext): void {
   expertGroups(c.set).forEach((people, topic) => {
-    const card = box.createEl("section", { cls: "classbinder-groups-card", attr: { "aria-label": sideLabel(c.set, "experts", topic), "data-group": topicTarget(topic) } });
-    card.createDiv({ cls: "classbinder-groups-head" }).createSpan({ cls: "classbinder-groups-name", text: sideLabel(c.set, "experts", topic) });
-    for (const { id, home } of people) drawExpert(card, c, id, home);
-    const chosen = c.chosen;
-    if (chosen !== null && !people.some((p) => p.id === chosen)) {
-      card.createDiv({ cls: "classbinder-groups-person" }).createEl("button", { cls: "classbinder-groups-link", text: t.page.putHere(c.labelOf(chosen)), attr: { type: "button" } }).addEventListener("click", () => c.moveToTopic(chosen, topic));
-    } else if (people.length === 0) card.createDiv({ cls: "classbinder-groups-person classbinder-muted", text: t.page.empty });
+    const label = sideLabel(c.set, "experts", topic);
+    const card = box.createEl("section", { cls: "classbinder-groups-card", attr: { "aria-label": label, "data-group": topicTarget(topic) } });
+    const head = card.createDiv({ cls: "classbinder-groups-head" });
+    head.createSpan({ cls: "classbinder-groups-name", text: label });
+    const { chosen } = c;
+    if (chosen !== null && !people.some((p) => p.id === chosen)) drawPutHere(head, c.labelOf(chosen), label, () => c.moveToTopic(chosen, topic));
+    for (const { id, home } of people) {
+      if (isLockedPerson(c.set, id)) drawLockedExpert(card, c, id, home);
+      else drawPerson(card, c, id, { home });
+    }
+    if (people.length === 0) card.createDiv({ cls: "classbinder-groups-person classbinder-muted", text: t.page.empty });
   });
 }
 
-function drawExpert(card: HTMLElement, c: CardContext, id: string, home: number): void {
-  const isAbsent = c.absent.has(id);
-  const isLocked = isLockedPerson(c.set, id);
-  const row = card.createDiv({ cls: `classbinder-groups-person${isAbsent ? " is-absent" : ""}`, attr: isLocked ? {} : { "data-person": id } });
-  if (isLocked) row.createSpan({ cls: "classbinder-groups-who", text: c.labelOf(id) });
-  else {
-    const key = `who:${id}:topic`;
-    setIcon(row.createSpan({ cls: "classbinder-groups-grip", attr: { "aria-hidden": "true" } }), "grip-vertical");
-    row.createEl("button", { cls: "classbinder-groups-who", text: c.labelOf(id), attr: { type: "button", "aria-pressed": String(c.chosen === id), "data-key": key } }).addEventListener("click", () => c.choose(id, key));
-  }
-  row.createSpan({ cls: "classbinder-groups-note", text: isAbsent ? t.page.absent : groupLabel(c.set, home) });
+function drawLockedExpert(card: HTMLElement, c: CardContext, id: string, home: number): void {
+  const row = card.createDiv({ cls: `classbinder-groups-person${c.absent.has(id) ? " is-absent" : ""}` });
+  row.createSpan({ cls: "classbinder-groups-who", text: c.labelOf(id) });
+  setIcon(row.createSpan({ cls: "classbinder-groups-pencil", attr: { "aria-hidden": "true" } }), "lock");
+  row.createSpan({ cls: "classbinder-groups-note", text: c.absent.has(id) ? t.page.absent : groupLabel(c.set, home) });
 }

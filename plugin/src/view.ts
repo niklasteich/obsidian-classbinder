@@ -68,6 +68,8 @@ export class GradesView extends ItemView {
   groups: LoadedGroups = noGroups();
   groupsPerson: string | null = null;
   groupsFocus: string | null = null;
+  /** What is unfolded on the page of a set; closed whenever the class has seen the wheel or another page was open. */
+  groupsOpen: "rules" | "help" | null = null;
   /** Read when the print dialog opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
   /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tabs "Listen" and "Gruppen" (null: the class of the grades); kept while the page is drawn again. */
