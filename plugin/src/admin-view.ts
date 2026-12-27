@@ -12,6 +12,8 @@ import { addClass } from "./admin-class-forms.js";
 import { addStudentsForm, renderClass } from "./admin-classes.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
 import { assignSubjectForm, catalogForm, renderSubjectGroup, showPage } from "./admin-subjects.js";
+import { renderGroupsAdmin } from "./admin-groups.js";
+import type { LoadedGroups } from "./groups-store.js";
 import { renderYears } from "./admin-years.js";
 import { renderBackups } from "./admin-backups.js";
 import { renderLabelGroup } from "./admin-labels.js";
@@ -38,6 +40,8 @@ export interface AdminContext {
   app: App;
   store: StoreData;
   classes: AdminClass[];
+  /** For the constellation rules and the jobs of the groups. */
+  groups: LoadedGroups;
   names: ReadonlyMap<string, string>;
   /** Last and first name and e-mail from the key file (personal data, never in the store). */
   people: ReadonlyMap<string, Person>;
@@ -77,7 +81,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { grades: GRADES_ICON, subjects: "book-open", classes: "users", years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { grades: GRADES_ICON, subjects: "book-open", classes: "users", groups: "shuffle", years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
@@ -107,6 +111,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     switch (state.page) {
       case "classes":
         return renderClasses(main, shell, ctx!);
+      case "groups":
+        return renderGroupsAdmin(main, ctx!);
       case "years":
         return renderYears(main, shell, ctx!);
       case "grades":

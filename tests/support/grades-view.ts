@@ -38,7 +38,8 @@ export async function openGradesView(over: Partial<PluginSettings> = {}) {
   for (const [path, content] of MemoryFiles.fromFolder("fixtures/store", "Store").files) disk.files.set(path, content);
   const files = trackedFiles(disk as FileAccess);
   const settings = { ...DEFAULT_SETTINGS, storeFolder: "Store", lastTerm: "2026/27-1", lastClass: "AX23", lastCourse: "AX23-D", ...over };
-  const app = { workspace: { getLeavesOfType: () => [] } };
+  const device = new Map<string, unknown>();
+  const app = { workspace: { getLeavesOfType: () => [] }, loadLocalStorage: (key: string) => device.get(key) ?? null, saveLocalStorage: (key: string, data: unknown) => void device.set(key, data) };
   const plugin = { manifest: { version: "0.0.0" }, files, settings, saveData: async () => undefined, notes: { onCleared: null } };
   class QuietView extends GradesView {
     drawn = 0;
@@ -54,6 +55,7 @@ export async function openGradesView(over: Partial<PluginSettings> = {}) {
   return {
     view,
     disk,
+    device,
     entries: () => stored().entries,
     entry: (id: string) => stored().entries.find((e) => e.id === id),
     of: (studentId: string, categoryId: string) => stored().entries.filter((e) => e.studentId === studentId && e.categoryId === categoryId),

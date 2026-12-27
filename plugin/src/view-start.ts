@@ -100,6 +100,7 @@ export function renderAdminSection(view: GradesView, root: HTMLElement): void {
     app: view.app,
     store,
     classes: view.adminClasses,
+    groups: view.groups,
     names: view.names,
     people: view.people,
     showNames: view.plugin.settings.showNames,

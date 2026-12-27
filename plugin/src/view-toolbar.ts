@@ -8,14 +8,14 @@ import { renderTabs } from "./tabs.js";
 import { setIcon } from "obsidian";
 import { startAdmin } from "./view-start.js";
 import { startAssessment } from "./view-assessment.js";
+import { startGroups } from "./groups-view.js";
 import { overdueCount, startLists } from "./lists-view.js";
 import { startNotes } from "./view-notes.js";
 
 /** One bar for the whole plugin: the grades, and the administration at the end. */
 export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
-  const isAdmin = view.mode.kind === "admin";
-  const isNotes = view.mode.kind === "notes";
-  const isLists = view.mode.kind === "lists";
+  const kind = view.mode.kind;
+  const active = kind === "admin" || kind === "notes" || kind === "lists" || kind === "groups" ? kind : "grades";
   const overdue = overdueCount(view);
   return renderTabs(root, {
     label: text.tabs.label,
@@ -25,14 +25,17 @@ export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
       { id: "grades", label: text.tabs.grades, icon: GRADES_ICON },
       { id: "notes", label: text.tabs.notes, icon: "notebook-pen" },
       { id: "lists", label: text.tabs.lists, icon: "list-checks", ...(overdue > 0 ? { warning: text.lists.overdueTab(overdue) } : {}) },
+      { id: "groups", label: text.tabs.groups, icon: "users" },
       { id: "admin", label: text.tabs.admin, icon: "settings", atEnd: true },
     ],
-    active: isAdmin ? "admin" : isNotes ? "notes" : isLists ? "lists" : "grades",
+    active,
     onSelect: (id) => {
-      if (id === "admin" && !isAdmin) void startAdmin(view);
-      else if (id === "notes" && !isNotes) void startNotes(view);
-      else if (id === "lists" && !isLists) void startLists(view);
-      else if (id === "grades" && (isAdmin || isNotes || isLists)) view.leaveMode();
+      if (id === active) return;
+      if (id === "admin") void startAdmin(view);
+      else if (id === "notes") void startNotes(view);
+      else if (id === "lists") void startLists(view);
+      else if (id === "groups") void startGroups(view);
+      else view.leaveMode();
     },
   });
 }

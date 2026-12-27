@@ -55,8 +55,8 @@ export class FakeEl {
     this.children.push(child);
     return child;
   }
-  addClass(c: string) {
-    this.classes.add(c);
+  addClass(...names: string[]) {
+    for (const c of names) this.classes.add(c);
   }
   removeClass(c: string) {
     this.classes.delete(c);
@@ -89,6 +89,17 @@ export class FakeEl {
   }
   setAttr(name: string, value: string) {
     this.attrs[name] = value;
+  }
+  setAttribute(name: string, value: string) {
+    this.attrs[name] = value;
+  }
+  get ownerDocument() {
+    return { createElementNS: (_space: string, tag: string) => new FakeEl(tag) };
+  }
+  setCssProps() {}
+  /** A window whose animation runs at once: every picture comes a second after the one before. */
+  get win() {
+    return { navigator: {}, setTimeout: (fn: () => void) => (fn(), 0), requestAnimationFrame: (fn: (time: number) => void) => (setImmediate(() => fn((frames.time += 1000))), 0) };
   }
   getAttribute(name: string): string | null {
     return this.attrs[name] ?? null;
@@ -133,6 +144,7 @@ export class FakeEl {
   }
 }
 
+const frames = { time: 0 };
 export const focused: { el: FakeEl | null } = { el: null };
 export const scrolled: { els: FakeEl[] } = { els: [] };
 
@@ -326,7 +338,8 @@ export const optionsOf = (select: FakeEl): [string, string][] => selectOptions.g
 
 export class FakeModal {
   static opened: FakeModal[] = [];
-  readonly contentEl = new FakeEl("div");
+  readonly modalEl = new FakeEl("div");
+  readonly contentEl = this.modalEl.createDiv();
   titleText = "";
   isOpen = false;
   readonly scope = { register: () => undefined };

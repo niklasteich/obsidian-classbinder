@@ -37,6 +37,9 @@ export interface PluginSettings {
   /** The export of a list as CSV remembers who goes in (both name and code, or one) and which rows; the columns are chosen anew each time. */
   csvPersons: "both" | "name" | "code";
   csvRows: "all" | "open" | "done";
+  /** How long one turn of the wheel takes, and whether it clicks. */
+  wheelSeconds: number;
+  wheelSound: boolean;
 }
 
 /** Version 1.0.0 kept the data directly in Classbinder and the PDFs in Benotungen; such a setup stays as it is. */
@@ -72,6 +75,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   sheetLanguage: "de",
   csvPersons: "both",
   csvRows: "all",
+  wheelSeconds: 4,
+  wheelSound: true,
 };
 
 /** Stored settings with defaults for keys added later; the template setting of earlier versions is taken over. */

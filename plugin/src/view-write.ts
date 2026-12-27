@@ -3,6 +3,7 @@ import { Notice } from "obsidian";
 import { entriesSchema, type Entries } from "../../src/core/index.js";
 import { applyChanges, type FileChange } from "./changes.js";
 import type { WriteOutcome } from "./dialog-save.js";
+import { GROUPS_FOLDER } from "./groups-store.js";
 import { LISTS_FOLDER } from "./lists.js";
 import { json } from "./view-helpers.js";
 import { text, type UndoStep } from "./view-shared.js";
@@ -45,10 +46,12 @@ async function changedFiles(paths: () => Promise<string[]>): Promise<string[] | 
   }
 }
 
+/** The lists and the groups belong to a class, not to a term: a closed term does not lock them, and the grades need no reading after a change. */
+const belongsToClass = (view: GradesView, path: string): boolean => [LISTS_FOLDER, GROUPS_FOLDER].some((folder) => path.startsWith(`${view.store?.root}/${folder}/`));
+
 /** Writes with undo: a closed term is not written, and neither is a file another device has changed. Says whether it was saved. */
 export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<WriteOutcome> {
-  // The lists belong to a class, not to a term: a closed term does not lock them.
-  const onlyLists = changes.length > 0 && changes.every((c) => c.path.startsWith(`${view.store?.root}/${LISTS_FOLDER}/`));
+  const onlyLists = changes.length > 0 && changes.every((c) => belongsToClass(view, c.path));
   if (view.isReadOnly && view.mode.kind !== "admin" && !onlyLists) {
     new Notice(text.termClosedNotice);
     return "failed";
@@ -72,7 +75,7 @@ export async function writeChanges(view: GradesView, changes: FileChange[], stat
 
 /** Settings and the administration affect the whole store; course files only the open course. */
 export async function reloadAfter(view: GradesView, paths: string[]): Promise<void> {
-  const lists = paths.filter((p) => p.startsWith(`${view.store?.root}/${LISTS_FOLDER}/`));
+  const lists = paths.filter((p) => belongsToClass(view, p));
   if (lists.length > 0) {
     await view.loadLists();
     if (lists.length === paths.length) return view.render();
@@ -141,4 +144,13 @@ export async function setTermClosed(view: GradesView, term: string, isClosed: bo
 export async function saveEntries(view: GradesView, entries: Entries, status: string): Promise<WriteOutcome> {
   const checked = entriesSchema.parse(entries);
   return view.write([{ path: view.data!.paths.entries, content: json(checked) }], status);
+}
+
+/** Makes one step to undo out of those since `from` (the names drawn with the wheel): each file goes back to what it held before the first. */
+export function mergeUndo(view: GradesView, from: number): void {
+  const steps = view.undoSteps.splice(from);
+  if (steps.length === 0) return;
+  const merged = new Map<string, UndoStep[number]>();
+  for (const change of steps.flat()) merged.set(change.path, { ...change, content: merged.has(change.path) ? merged.get(change.path)!.content : change.content });
+  view.undoSteps.push([...merged.values()]);
 }

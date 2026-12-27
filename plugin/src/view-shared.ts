@@ -19,6 +19,8 @@ export type Mode =
   | { kind: "notes" }
   /** The tab "Listen": the overview, or one list when an id is given. */
   | { kind: "lists"; listId?: string }
+  /** The tab "Gruppen": the overview, one set of groups, or the rules of a class (opened from the overview or from a set). */
+  | { kind: "groups"; setId?: string; rulesOf?: string }
   | { kind: "admin" };
 
 /**

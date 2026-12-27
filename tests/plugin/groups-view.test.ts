@@ -1,0 +1,269 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("obsidian", async () => {
+  const { fakeObsidianModule } = await import("../support/fake-ui.js");
+  return fakeObsidianModule(await import("../support/fake-obsidian.js"));
+});
+
+import { messages } from "../../src/core/index.js";
+import { ABSENCES_KEY } from "../../plugin/src/absences.js";
+import type { GroupSet } from "../../plugin/src/groups.js";
+import { renderGroupsSection, startGroups } from "../../plugin/src/groups-view.js";
+import { currentIds } from "../../plugin/src/lists-people.js";
+import { FakeEl, focused, rowsIn, settingsOf } from "../support/fake-ui.js";
+import { fill, lastModal, openGradesView, pressButton, settle } from "../support/grades-view.js";
+
+const t = messages.plugin.groups;
+type Opened = Awaited<ReturnType<typeof openGradesView>>;
+let o: Opened;
+let ids: string[];
+
+/** Draws the section as the page would. */
+function page(): FakeEl {
+  const root = new FakeEl("div");
+  renderGroupsSection(o.view, root as never);
+  return root;
+}
+const labelled = (root: FakeEl, label: string) => root.all().find((e) => e.attrs["aria-label"] === label);
+const byText = (root: FakeEl, text: string) => root.all().find((e) => e.tag === "button" && (e.textContent === text || e.all().some((c) => c.textContent === text)));
+const texts = (root: FakeEl) => root.all().map((e) => e.textContent);
+const press = async (el: FakeEl | undefined) => {
+  if (!el) throw new Error("no such button");
+  if (!el.disabled) el.fire("click", { stopPropagation: () => undefined });
+  await settle();
+};
+const files = () => [...o.disk.files.keys()].filter((p) => p.startsWith("Store/groups/") && !p.endsWith("rules.json"));
+const saved = (): GroupSet => JSON.parse(o.disk.files.get(files()[0]!)!) as GroupSet;
+const key = (root: FakeEl, k: string) => root.all().find((e) => e.attrs["data-key"] === k);
+const labelOf = (id: string) => o.view.names.get(id) ?? id;
+
+async function create(name = "Projekt"): Promise<void> {
+  await press(byText(page(), t.add));
+  fill(t.form.name, name);
+  pressButton(t.form.create);
+  await settle();
+}
+
+beforeEach(async () => {
+  o = await openGradesView();
+  await startGroups(o.view);
+  ids = currentIds(o.view, "AX23");
+});
+
+describe("the tab Gruppen", () => {
+  it("creates empty groups for the class and opens them", async () => {
+    expect(texts(page())).toContain(t.none);
+    await create();
+    expect(files()).toHaveLength(1);
+    expect(saved()).toMatchObject({ name: "Projekt", className: "AX23", size: 4, jobs: t.defaultJobs.slice(0, 4) });
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+    expect(o.view.mode).toMatchObject({ kind: "groups", setId: saved().id });
+    expect(texts(page())).toContain(t.page.allOpen);
+  });
+
+  it("asks for a name and writes nothing before", async () => {
+    await press(byText(page(), t.add));
+    fill(t.form.name, " ");
+    pressButton(t.form.create);
+    await settle();
+    expect(files()).toEqual([]);
+  });
+
+  it("mixes everybody who is here, and undo brings the empty groups back", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    expect(saved().groups.flatMap((g) => g.members).sort()).toEqual([...ids].sort());
+    expect(texts(page())).toContain(t.page.noneOpen);
+    await o.view.undo();
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
+  it("does not write when nothing has changed", async () => {
+    await create();
+    const before = o.disk.files.get(files()[0]!);
+    const steps = o.view.undoSteps.length;
+    await press(byText(page(), t.page.edit));
+    pressButton(t.form.save);
+    await settle();
+    expect(o.disk.files.get(files()[0]!)).toBe(before);
+    expect(o.view.undoSteps).toHaveLength(steps);
+  });
+
+  it("resets only after a question", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(byText(page(), t.page.reset));
+    expect(saved().groups.flatMap((g) => g.members)).toHaveLength(ids.length);
+    pressButton(t.page.reset);
+    await settle();
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
+  it("swaps two people tapped one after the other, and takes one out", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const [a, b] = [saved().groups[0]!.members[0]!, saved().groups.at(-1)!.members[0]!];
+    if (saved().groups.length > 1) {
+      await press(key(page(), `who:${a}`));
+      await press(key(page(), `who:${b}`));
+      expect(saved().groups[0]!.members[0]).toBe(b);
+    }
+    await press(labelled(page(), t.page.takeOutLabel(labelOf(a))));
+    expect(saved().groups.flatMap((g) => g.members)).not.toContain(a);
+    page();
+    expect(focused.el?.attrs["data-key"]).toBe(`who:${a}`);
+  });
+
+  it("keeps what was changed quickly one after the other", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const root = page();
+    const [a, b] = saved().groups[0]!.members as [string, string];
+    labelled(root, t.page.takeOutLabel(labelOf(a)))!.fire("click");
+    labelled(root, t.page.takeOutLabel(labelOf(b)))!.fire("click");
+    await settle();
+    const left = saved().groups.flatMap((g) => g.members);
+    expect(left).not.toContain(a);
+    expect(left).not.toContain(b);
+  });
+
+  it("shows a locked group without any control but the lock", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(labelled(page(), t.page.lockLabel(t.groupName(1))));
+    expect(saved().groups[0]!.isLocked).toBe(true);
+    const card = page().all().find((e) => e.classes.has("is-locked"))!;
+    expect(card.all().filter((e) => ["button", "input", "select"].includes(e.tag)).map((e) => e.attrs["aria-label"])).toEqual([t.page.unlockLabel(t.groupName(1))]);
+    expect(card.all().map((e) => e.textContent)).toContain(t.page.locked);
+    expect(card.attrs["data-group"]).toBeUndefined();
+  });
+
+  it("keeps absent people out of the mixing and out of the store", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const [who] = saved().groups[0]!.members as [string];
+    await press(labelled(page(), t.page.absentLabel(labelOf(who))));
+    expect(saved().groups[0]!.members).toContain(who);
+    expect(o.device.get(ABSENCES_KEY)).toMatchObject({ people: [who] });
+    for (const content of o.disk.files.values()) expect(content).not.toMatch(/absent/i);
+    await press(byText(page(), t.page.mix));
+    expect(saved().groups.flatMap((g) => g.members)).not.toContain(who);
+    expect(texts(page())).toContain(t.page.absentPeople(1));
+  });
+
+  it("says so and keeps the file when another device has changed it", async () => {
+    await create();
+    const path = files()[0]!;
+    o.elsewhere(path, (c) => c.replace("Projekt", "Woanders"));
+    await press(byText(page(), t.page.mix));
+    expect(saved().name).toBe("Woanders");
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
+  it("copies without people, archives and deletes with undo", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    o.view.mode = { kind: "groups" };
+    await press(labelled(page(), t.rowCopy("Projekt")));
+    pressButton(t.form.create);
+    await settle();
+    expect(files()).toHaveLength(2);
+    const copy = o.view.groups.sets.find((s) => s.name === t.copyName("Projekt"))!;
+    expect(copy.groups.flatMap((g) => g.members)).toEqual([]);
+    await press(labelled(page(), t.page.archive));
+    expect(texts(page())).toContain(t.archiveCard);
+    await press(labelled(page(), t.rowDelete(copy.name)));
+    pressButton(t.page.deleteConfirm);
+    await settle();
+    expect(files()).toHaveLength(1);
+    await o.view.undo();
+    expect(files()).toHaveLength(2);
+  });
+
+  it("works for a class whose term is closed", async () => {
+    o.view.plugin.settings.closedTerms = ["2026/27-1"];
+    await create();
+    expect(files()).toHaveLength(1);
+  });
+});
+
+describe("the constellation rules of a class", () => {
+  it("are entered on their own page and named after the kinds", async () => {
+    o.view.mode = { kind: "groups", rulesOf: "AX23" };
+    expect(rowsIn(page()).map((r) => r.label)).toEqual([t.rules.names.apart, t.rules.names.together, t.rules.names.spread]);
+    const row = page().all().flatMap((e) => settingsOf.get(e) ?? [])[0]!;
+    await press(row.controlEl.all().find((e) => e.tag === "button"));
+    pressButton(t.rules.enter);
+    await settle();
+    expect(o.disk.files.has("Store/groups/rules.json")).toBe(false);
+    for (const box of lastModal().contentEl.all().filter((e) => e.type === "checkbox").slice(0, 2)) {
+      box.checked = true;
+      box.fire("change");
+    }
+    pressButton(t.rules.enter);
+    await settle();
+    expect(o.view.groups.rules.classes.AX23!.apart).toHaveLength(1);
+    expect(o.disk.files.has("Store/groups/rules.json")).toBe(true);
+  });
+
+  it("cannot be changed while their file is damaged, and the file stays", async () => {
+    o.disk.files.set("Store/groups/rules.json", "{ no");
+    await startGroups(o.view);
+    o.view.mode = { kind: "groups", rulesOf: "AX23" };
+    expect(texts(page())).toContain(t.rulesLocked);
+    expect(o.disk.files.get("Store/groups/rules.json")).toBe("{ no");
+  });
+});
+
+describe("the wheel", () => {
+  const turnAll = async () => {
+    const wheel = lastModal();
+    for (let i = 0; i < 40; i++) {
+      const button = wheel.contentEl.all().find((e) => e.tag === "button" && (e.textContent === t.wheel.turn || e.all().some((c) => c.textContent === t.wheel.turn)));
+      if (!button) break;
+      button.fire("click");
+      await settle();
+    }
+    return wheel;
+  };
+
+  it("draws the open people into groups, saves them and is undone in one step", async () => {
+    await create();
+    const steps = o.view.undoSteps.length;
+    await press(byText(page(), t.page.wheel));
+    const wheel = await turnAll();
+    expect(texts(wheel.contentEl)).toContain(t.wheel.done);
+    expect(saved().groups.flatMap((g) => g.members).sort()).toEqual([...ids].sort());
+    wheel.close();
+    expect(o.view.undoSteps).toHaveLength(steps + 1);
+    await o.view.undo();
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
+  it("shows groups that are complete without changing them", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const before = o.disk.files.get(files()[0]!);
+    await press(byText(page(), t.page.wheel));
+    await turnAll();
+    lastModal().close();
+    expect(o.disk.files.get(files()[0]!)).toBe(before);
+  });
+
+  it("closes when a name cannot be saved, and keeps who was drawn before", async () => {
+    await create();
+    await press(byText(page(), t.page.wheel));
+    const wheel = lastModal();
+    o.disk.failWrite.set(files()[0]!, "disk full");
+    await turnAll();
+    expect(wheel.isOpen).toBe(false);
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
+  it("never says that anything is random or follows rules", async () => {
+    await create();
+    await press(byText(page(), t.page.wheel));
+    const wheel = await turnAll();
+    expect(texts(wheel.contentEl).join(" ")).not.toMatch(/zuf|regel|random|rule/i);
+  });
+});
