@@ -8,7 +8,7 @@ import { colorOf } from "../../plugin/src/wheel-drawing.js";
 const people = Array.from({ length: 11 }, (_, i) => `P${String(i).padStart(3, "0")}`);
 const constellation: Constellation = { order: defaultGroupRules([]).order, people: { apart: [[people[0]!, people[1]!]], together: [], spread: [] }, before: [] };
 const input = (over: Partial<MixInput> = {}): MixInput => ({ people, absent: new Set(), constellation, random: Math.random, ...over });
-const empty = () => newGroupSet({ id: "gwheel1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "smaller", jobs: [], topics: [] }, people.length);
+const empty = () => newGroupSet({ id: "gwheel1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "smaller", jobs: [], topics: [], startsWith: "experts", returns: true }, people.length);
 const place = (set: GroupSet, ids: string[], to: number) => ids.reduce((s, id) => movePerson(s, id, to, new Set()), set);
 
 function turnAll(start: Wheel): { turns: number; placed: Map<string, number>; wheel: Wheel } {

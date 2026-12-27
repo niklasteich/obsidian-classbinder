@@ -11,7 +11,7 @@ import { MemoryFiles } from "./memory-files.js";
 
 const ROOT = "Classbinder";
 const vault = () => MemoryFiles.fromFolder("fixtures/store", ROOT);
-const set = movePerson(newGroupSet({ id: "gstore1", className: "AX23", date: "2026-09-01", name: "Projekt", kind: "groups", size: 3, rest: "larger", jobs: ["A"], topics: [] }, 6), "AB123", 0, new Set());
+const set = movePerson(newGroupSet({ id: "gstore1", className: "AX23", date: "2026-09-01", name: "Projekt", kind: "groups", size: 3, rest: "larger", jobs: ["A"], topics: [], startsWith: "experts", returns: true }, 6), "AB123", 0, new Set());
 
 describe("groups in the data store", () => {
   it("writes a set into its own file and reads it back, with codes only", async () => {

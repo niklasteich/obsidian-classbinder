@@ -8,7 +8,7 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - New: **wheel** for the whole class, over the whole window: it turns name by name and fills group by group. Open people are drawn, people who have a group already appear in it. The time of a turn (2 to 10 seconds) and the click can be set there.
 - New: **absences** for the day: absent people are neither mixed nor drawn, stand apart and are given to the groups at the end. The list is kept on the device for that day only, not in the data store.
 - New: **constellation rules**: not together, together, spread evenly, other groups than last time. Order and switches are set once for all classes under *Administration › Groups*, together with the list of jobs; the people are entered per class. The rules are never shown with the wheel, in print or in an export, and no reason is asked for.
-- New: **jigsaw**: expert groups with their topics first, then the home groups.
+- New: **jigsaw**: expert groups (everybody with the same topic) and home groups (one expert per topic). You choose which of them the lesson starts with and whether everybody goes back at the end. Each kind can be shown to the class and printed on its own, and the page says when a topic is missing in a home group.
 - New: print and PDF of the groups (A4, black and white): table cards per person, signs per group to fold, an overview; with names or codes.
 - Data: groups are stored in the new folder `groups/` (codes only, no names); all other files stay as they are, and version 1.6 reads a store that has the folder. Groups are part of the backup and its restoring.
 

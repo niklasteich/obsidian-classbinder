@@ -58,6 +58,6 @@
 | Gruppen (eine Einteilung) · Gruppe | `GroupSet` · `Group` |
 | Konstellationsregeln: nicht zusammen · zusammen · gleichmäßig verteilen · andere als zuletzt | `GroupRules`: `apart` · `together` · `spread` · `fresh` |
 | Glücksrad · mischen · verteilen · zurücksetzen | `Wheel` · `mixed` · `filled` · `emptied` |
-| Gruppenpuzzle · Expertengruppe · Stammgruppe | `jigsaw` · `expertGroups` · `home` |
+| Gruppenpuzzle · Expertengruppe · Stammgruppe | `jigsaw` · `experts` · `homes` |
 
 Nicht übersetzt: die Schlüssel `anlage-a` und `anlage-b-c`, Anlagen-Kürzel, die Fehlercodes (E.., W..) sowie alle Texte, die die Lehrkraft zu sehen bekommt.

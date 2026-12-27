@@ -5,13 +5,14 @@ import { actionButton, backBar, group, pageHead } from "./admin-rows.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
 import { filled, handOutJobs, mixed } from "./group-mix.js";
 import { brokenRules } from "./group-rules.js";
-import { allLocked, arrangedOn, emptied, hasPeople, isLockedPerson, movePerson, openPeople, setLocked, swapPeople, type GroupSet } from "./groups.js";
-import { drawExperts, drawGroupCard, groupLabel, sizeText, type CardContext } from "./groups-cards.js";
+import { allLocked, arrangedOn, emptied, hasPeople, isLockedPerson, movePerson, moveToTopic, openPeople, setLocked, swapPeople, type GroupSet } from "./groups.js";
+import { divisionsOf, missingTopics, sidesOf, type GroupSide } from "./jigsaw.js";
+import { drawExperts, drawGroupCard, droppedTopic, groupLabel, sideHeading, sideLabel, sizeText, topicLabel, type CardContext } from "./groups-cards.js";
 import { enableDragging } from "./groups-drag.js";
 import { absentField, linesOf } from "./groups-form.js";
 import { openGroupsPrint } from "./groups-print.js";
 import { absentNow, begunToday, changeSet, constellationOf, mixInput, redraw, setAbsent } from "./groups-save.js";
-import { openWheel } from "./groups-wheel-modal.js";
+import { openWheel, showGroups } from "./groups-wheel-modal.js";
 import { currentIds, labelOf } from "./lists-people.js";
 import { today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
@@ -44,17 +45,38 @@ export function renderGroupsPage(view: GradesView, root: HTMLElement, set: Group
   drawState(view, main, set, { open: here.length, placed: people.filter((id) => !absent.has(id)).length - here.length }, actions.openRules);
   drawPool(view, main, set, here, t.page.openPeople);
   drawPool(view, main, set, open.filter((id) => absent.has(id)), t.page.absentPeople);
-  if (set.kind === "jigsaw" && hasPeople(set)) {
-    drawExperts(group(main, t.page.experts), set, (id) => labelOf(view, id));
-    main.createEl("h4", { cls: "classbinder-subheading", text: t.page.homes });
-  }
-  const context = cardContext(view, set, absent);
-  const cards = main.createDiv({ cls: "classbinder-groups" });
-  set.groups.forEach((_, index) => drawGroupCard(cards, context, index));
+  if (hasPeople(set) && here.length === 0) drawMissingTopics(main, set, absent);
+  drawSides(main, cardContext(view, set, absent));
   main.createEl("p", { cls: "classbinder-muted classbinder-groups-help", text: [hasPeople(set) ? t.page.help : "", t.page.helpNames].filter(Boolean).join(" ") });
-  enableDragging(main, view.contentEl, { labelOf: (id) => labelOf(view, id), onDrop: (id, target) => move(view, set, id, target) });
+  enableDragging(main, view.contentEl, { labelOf: (id) => labelOf(view, id), onDrop: (id, target) => drop(view, set, id, target) });
   renderStatus(view, root);
   restoreFocus(view, main);
+}
+
+/** The groups; in a jigsaw both kinds, in the order of the lesson. */
+function drawSides(main: HTMLElement, context: CardContext): void {
+  const { set } = context;
+  const isJigsaw = set.kind === "jigsaw";
+  for (const side of sidesOf(set)) {
+    if (isJigsaw) main.createEl("h4", { cls: "classbinder-subheading", text: sideHeading(set, side) });
+    const cards = main.createDiv({ cls: "classbinder-groups" });
+    if (side === "experts") drawExperts(cards, context);
+    else set.groups.forEach((_, index) => drawGroupCard(cards, context, index));
+  }
+  if (isJigsaw && set.returns) main.createEl("p", { cls: "classbinder-groups-state", text: t.page.goesBack[set.startsWith] });
+}
+
+/** Topics nobody who is here stands for, per home group. */
+function drawMissingTopics(main: HTMLElement, set: GroupSet, absent: ReadonlySet<string>): void {
+  if (set.kind !== "jigsaw") return;
+  const gaps = set.groups.flatMap((g, index) => {
+    const missing = g.members.length === 0 ? [] : missingTopics(set, g.members.filter((id) => !absent.has(id)));
+    return missing.length === 0 ? [] : [t.page.missingIn(groupLabel(set, index), missing.map((topic) => topicLabel(set, topic)).join(", "))];
+  });
+  if (gaps.length === 0) return;
+  const line = main.createDiv({ cls: "classbinder-groups-state" });
+  setIcon(line.createSpan({ cls: "classbinder-groups-broken", attr: { "aria-hidden": "true" } }), "alert-triangle");
+  line.createSpan({ text: t.page.missingTopics(gaps.join("; ")) });
 }
 
 function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, actions: PageActions): void {
@@ -67,6 +89,8 @@ function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, actions
     return el;
   };
   change(t.page.wheel, "ferris-wheel", () => openWheel(view, set), true).disabled = isClosed && !isDrawn;
+  const isComplete = openPeople(set, currentIds(view, set.className)).every((id) => absentNow(view).has(id));
+  if (set.kind === "jigsaw" && isDrawn && isComplete) actionButton(bar, { label: t.page.show, icon: "presentation", isPrimary: false, onClick: () => showGroups(view, set) });
   change(t.page.mix, "shuffle", () => mix(view, set));
   if (isDrawn && set.jobs.length > 0) change(t.page.handOutJobs, "shuffle", () => void changeSet(view, set.id, (s) => handOutJobs(s, absentNow(view), Math.random), t.status.jobs));
   actionButton(bar, { label: t.page.absences, icon: "user-x", isPrimary: false, onClick: () => editAbsences(view, set) });
@@ -103,6 +127,13 @@ function editAbsences(view: GradesView, set: GroupSet): void {
   }).open();
 }
 
+/** In a jigsaw the kind of groups in which a rule fails, unless it fails in both. */
+function ruleText(set: GroupSet, rule: ReturnType<typeof brokenRules>[number]): string {
+  const name = t.rules.names[rule.kind];
+  const sides: GroupSide[] = sidesOf(set);
+  return sides.length > 1 && rule.at.length === 1 ? t.page.ruleIn(name, t.sides[sides[rule.at[0]!]!]) : name;
+}
+
 /** How far the groups are, what the wheel would do, and whether the rules are kept. */
 function drawState(view: GradesView, main: HTMLElement, set: GroupSet, count: { open: number; placed: number }, openRules: () => void): void {
   const isDrawn = hasPeople(set);
@@ -112,9 +143,9 @@ function drawState(view: GradesView, main: HTMLElement, set: GroupSet, count: { 
   line.createSpan({ text: hint });
   const rules = main.createDiv({ cls: "classbinder-groups-state" });
   if (isDrawn && count.open === 0 && set.usesRules) {
-    const broken = brokenRules(set.groups.map((g) => g.members), constellationOf(view, set));
+    const broken = brokenRules(divisionsOf(set), constellationOf(view, set));
     setIcon(rules.createSpan({ cls: broken.length > 0 ? "classbinder-groups-broken" : "classbinder-groups-kept", attr: { "aria-hidden": "true" } }), broken.length > 0 ? "alert-triangle" : "check");
-    rules.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((k) => t.rules.names[k]).join(", ")) : t.page.rulesKept });
+    rules.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) : t.page.rulesKept });
   }
   const label = rules.createEl("label", { cls: "classbinder-check" });
   const box = label.createEl("input", { type: "checkbox", attr: { "data-key": "use-rules" } });
@@ -157,7 +188,8 @@ function cardContext(view: GradesView, set: GroupSet, absent: ReadonlySet<string
     chosen: view.groupsPerson,
     labelOf: (id) => labelOf(view, id),
     change,
-    choose: (id) => choose(view, set, id),
+    choose: (id, key) => choose(view, set, id, key),
+    moveToTopic: (id, topic) => changeTopic(view, set, id, topic),
     move: (id, target) => move(view, set, id, target),
     lock: (index, isLocked) => {
       view.groupsPerson = null;
@@ -172,9 +204,9 @@ function cardContext(view: GradesView, set: GroupSet, absent: ReadonlySet<string
 }
 
 /** The first name is marked, the second changes places with it; two open people change nothing, so the mark moves on. */
-function choose(view: GradesView, set: GroupSet, id: string): void {
+function choose(view: GradesView, set: GroupSet, id: string, key = `who:${id}`): void {
   const first = view.groupsPerson;
-  view.groupsFocus = `who:${id}`;
+  view.groupsFocus = key;
   const isOpen = (p: string) => !set.groups.some((g) => g.members.includes(p));
   if (first === null || first === id || (isOpen(first) && isOpen(id)) || isLockedPerson(set, first)) {
     view.groupsPerson = first === id ? null : id;
@@ -189,6 +221,18 @@ function move(view: GradesView, set: GroupSet, id: string, target: number | null
   view.groupsFocus = `who:${id}`;
   const who = labelOf(view, id);
   void changeSet(view, set.id, (s) => movePerson(begunToday(s), id, target, absentNow(view)), target === null ? t.status.takenOut(who) : t.status.moved(who, groupLabel(set, target)));
+}
+
+function changeTopic(view: GradesView, set: GroupSet, id: string, topic: number): void {
+  view.groupsPerson = null;
+  view.groupsFocus = `who:${id}:topic`;
+  void changeSet(view, set.id, (s) => moveToTopic(begunToday(s), id, topic, absentNow(view)), t.status.moved(labelOf(view, id), sideLabel(set, "experts", topic)));
+}
+
+function drop(view: GradesView, set: GroupSet, id: string, target: string): void {
+  const topic = droppedTopic(target);
+  if (topic === null) move(view, set, id, target === "" ? null : Number(target));
+  else changeTopic(view, set, id, topic);
 }
 
 /** A change draws the page again; the keyboard stays on the control that was used, or on its person. */

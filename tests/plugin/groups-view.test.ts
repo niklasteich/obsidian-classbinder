@@ -44,6 +44,17 @@ async function create(name = "Projekt"): Promise<void> {
   await settle();
 }
 
+const turnAll = async () => {
+  const wheel = lastModal();
+  for (let i = 0; i < 40; i++) {
+    const button = wheel.contentEl.all().find((e) => e.tag === "button" && (e.textContent === t.wheel.turn || e.all().some((c) => c.textContent === t.wheel.turn)));
+    if (!button) break;
+    button.fire("click");
+    await settle();
+  }
+  return wheel;
+};
+
 beforeEach(async () => {
   o = await openGradesView();
   await startGroups(o.view);
@@ -216,17 +227,6 @@ describe("the constellation rules of a class", () => {
 });
 
 describe("the wheel", () => {
-  const turnAll = async () => {
-    const wheel = lastModal();
-    for (let i = 0; i < 40; i++) {
-      const button = wheel.contentEl.all().find((e) => e.tag === "button" && (e.textContent === t.wheel.turn || e.all().some((c) => c.textContent === t.wheel.turn)));
-      if (!button) break;
-      button.fire("click");
-      await settle();
-    }
-    return wheel;
-  };
-
   it("draws the open people into groups, saves them and is undone in one step", async () => {
     await create();
     const steps = o.view.undoSteps.length;
@@ -265,5 +265,69 @@ describe("the wheel", () => {
     await press(byText(page(), t.page.wheel));
     const wheel = await turnAll();
     expect(texts(wheel.contentEl).join(" ")).not.toMatch(/zuf|regel|random|rule/i);
+  });
+});
+
+describe("a jigsaw", () => {
+  const createJigsaw = async () => {
+    await press(byText(page(), t.add));
+    fill(t.form.kind, "jigsaw");
+    fill(t.form.size, "2");
+    fill(t.form.topics, "Klassen\nVererbung");
+    pressButton(t.form.create);
+    await settle();
+  };
+  const headings = (root: FakeEl) => root.all().filter((e) => e.tag === "h4").map((e) => e.textContent);
+
+  it("shows both kinds of groups in the order that is set, and only the order changes with it", async () => {
+    await createJigsaw();
+    expect(saved()).toMatchObject({ kind: "jigsaw", startsWith: "experts", returns: true });
+    await press(byText(page(), t.page.mix));
+    expect(headings(page()).slice(-2)).toEqual([t.first(t.sides.experts), t.then(t.sides.homes)]);
+    expect(texts(page())).toContain(t.page.goesBack.experts);
+    const { groups, topicOf } = saved();
+    await press(byText(page(), t.page.edit));
+    fill(t.form.startsWith, "homes");
+    pressButton(t.form.save);
+    await settle();
+    expect(headings(page()).slice(-2)).toEqual([t.first(t.sides.homes), t.then(t.sides.experts)]);
+    expect(saved()).toMatchObject({ groups, topicOf });
+  });
+
+  it("shows either kind to the class, without a note about what is missing", async () => {
+    await createJigsaw();
+    expect(byText(page(), t.page.show)).toBeUndefined();
+    await press(byText(page(), t.page.mix));
+    await press(byText(page(), t.page.show));
+    const modal = lastModal();
+    expect(texts(modal.contentEl)).toContain(t.wheel.sidesDone.experts);
+    expect(texts(modal.contentEl)).toContain("Experten A: Klassen");
+    await press(byText(modal.contentEl, t.sides.homes));
+    expect(texts(modal.contentEl)).toContain(t.wheel.sidesDone.homes);
+    expect(texts(modal.contentEl)).toContain(t.homeName(1));
+  });
+
+  it("fills the expert groups with the wheel, then shows the home groups as well", async () => {
+    await createJigsaw();
+    const steps = o.view.undoSteps.length;
+    await press(byText(page(), t.page.wheel));
+    const wheel = await turnAll();
+    expect(texts(wheel.contentEl)).toContain(t.wheel.sidesDone.experts);
+    expect(Object.keys(saved().topicOf).sort()).toEqual([...ids].sort());
+    await press(byText(wheel.contentEl, t.sides.homes));
+    const shown = texts(wheel.contentEl);
+    for (const g of saved().groups) for (const id of g.members) expect(shown.some((x) => x !== "" && labelOf(id).includes(x))).toBe(true);
+    wheel.close();
+    expect(o.view.undoSteps).toHaveLength(steps + 1);
+  });
+
+  it("names a topic that is missing because its expert is absent", async () => {
+    await createJigsaw();
+    await press(byText(page(), t.page.mix));
+    const { groups, topicOf } = saved();
+    const alone = groups[0]!.members.find((id) => groups[0]!.members.filter((m) => topicOf[m] === topicOf[id]).length === 1)!;
+    expect(texts(page()).some((x) => x.startsWith(t.page.missingTopics("").slice(0, 20)))).toBe(false);
+    await press(key(page(), `absent:${alone}`));
+    expect(texts(page())).toContain(t.page.missingTopics(t.page.missingIn(t.homeName(1), topicOf[alone] === 0 ? "Klassen" : "Vererbung")));
   });
 });

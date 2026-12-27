@@ -80,9 +80,9 @@ export const pressButton = (label: string, modal = lastModal()): void => {
   if (!button) throw new Error(`no button "${label}"`);
   button.fire("click");
 };
-/** Types into the text field of a form row. */
+/** Types into the text field of a form row, or chooses in its dropdown. */
 export const fill = (label: string, value: string, modal = lastModal()): void => {
-  const input = rowsOf(modal).find((r) => r.label === label)!.setting.controlEl.all().find((e) => e.tag === "input")!;
+  const input = rowsOf(modal).find((r) => r.label === label)!.setting.controlEl.all().find((e) => ["input", "select", "textarea"].includes(e.tag))!;
   input.value = value;
-  input.fire("input");
+  input.fire(input.tag === "select" ? "change" : "input");
 };

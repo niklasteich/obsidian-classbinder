@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as g from "../../plugin/src/groups.js";
 
 const people = Array.from({ length: 10 }, (_, i) => `P${String(i).padStart(3, "0")}`);
-const edit: g.GroupSetEdit = { name: "Projekt", kind: "groups", size: 3, rest: "larger", jobs: ["A", "B"], topics: [] };
+const edit: g.GroupSetEdit = { name: "Projekt", kind: "groups", size: 3, rest: "larger", jobs: ["A", "B"], topics: [], startsWith: "experts", returns: true };
 const nobody = new Set<string>();
 const fresh = (over: Partial<g.GroupSetEdit> = {}) => g.newGroupSet({ ...edit, ...over, id: "gtest1", className: "AX23", date: "2026-09-01" }, people.length);
 const [a, b, c, d] = people as [string, string, string, string];
@@ -19,7 +19,7 @@ describe("groups: how many there are", () => {
     expect(g.groupSetSchema.safeParse(fresh()).success).toBe(true);
   });
   it.each([["larger", 10, 3], ["smaller", 10, 4], ["larger", 9, 3], ["smaller", 9, 3], ["larger", 2, 1], ["smaller", 0, 1]] as const)("%s groups of 3 for %i people: %i", (rest, count, expected) => {
-    expect(g.groupCount({ size: 3, rest }, count)).toBe(expected);
+    expect(g.groupCount({ kind: "groups", topics: [], size: 3, rest }, count)).toBe(expected);
   });
   it("never takes away a locked group", () => {
     const set = g.setLocked(withPeople(), 0, true);
@@ -113,26 +113,12 @@ describe("groups: the groups before", () => {
   it("come from the last set of the class that has people", () => {
     const elsewhere = { ...other, id: "gtest9", className: "BY25", date: "2026-08-30" };
     const empty = { ...fresh(), id: "gtest8", date: "2026-08-31" };
-    expect(g.groupsBefore(fresh(), [other, elsewhere, empty, fresh()])).toEqual([[a, b], [c], []]);
+    expect(g.groupsBefore(fresh(), [other, elsewhere, empty, fresh()])).toEqual([[a, b], [c]]);
   });
   it("are the own ones when the same set is arranged again on another day", () => {
     const again = g.arrangedOn(withPeople(), "2026-09-08");
     expect(again.date).toBe("2026-09-08");
     expect(g.groupsBefore(again, [other])).toEqual([[a, b], [c]]);
     expect(g.arrangedOn(withPeople(), "2026-09-01").before).toBeUndefined();
-  });
-});
-
-describe("groups: jigsaw", () => {
-  it("sends one person of every home group to every topic", () => {
-    let set = fresh({ kind: "jigsaw", jobs: [], topics: ["X", "Y", "Z"] });
-    people.slice(0, 9).forEach((id, i) => (set = g.movePerson(set, id, i % 3, nobody)));
-    const experts = g.expertGroups(set);
-    expect(experts).toHaveLength(3);
-    for (const group of experts) expect(group.map((p) => p.home)).toEqual([0, 1, 2]);
-  });
-  it("spreads the extra people over the topics", () => {
-    expect([0, 1, 2].map((group) => g.topicAt(3, group, 3))).toEqual([0, 1, 2]);
-    expect(g.topicCount({ topics: [], size: 4 })).toBe(4);
   });
 });

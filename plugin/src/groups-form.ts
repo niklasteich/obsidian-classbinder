@@ -5,13 +5,15 @@ import { JOB_MAX } from "./group-rules.js";
 import { SET_NAME_MAX, SIZES, TOPIC_MAX, type GroupSet, type GroupSetEdit } from "./groups.js";
 
 const t = messages.plugin.groups.form;
+const { sides } = messages.plugin.groups;
+const RETURNS = "returns";
 const MIN_TOPICS = 2;
 /** Jobs ticked in new groups. */
 const JOBS_AT_FIRST = 4;
 
 export type Choice = readonly (readonly [string, string])[];
 
-export const newEdit = (jobs: readonly string[]): GroupSetEdit => ({ name: t.newTitle, kind: "groups", size: 4, rest: "larger", jobs: jobs.slice(0, JOBS_AT_FIRST), topics: [] });
+export const newEdit = (jobs: readonly string[]): GroupSetEdit => ({ name: t.newTitle, kind: "groups", size: 4, rest: "larger", jobs: jobs.slice(0, JOBS_AT_FIRST), topics: [], startsWith: "experts", returns: true });
 
 export interface GroupsFormInput {
   edit: GroupSetEdit;
@@ -30,9 +32,11 @@ export function groupsFields(input: GroupsFormInput): FormField[] {
   const jobs = [...new Set([...input.jobs, ...edit.jobs])];
   return [
     { key: "name", label: t.name, kind: "text", value: edit.name, placeholder: t.namePlaceholder },
-    { key: "kind", label: t.kind, description: t.kindDescription, kind: "select", value: edit.kind, options: [["groups", t.kinds.groups], ["jigsaw", t.kinds.jigsaw]] },
-    { key: "size", label: t.size, ...(input.isNew ? {} : { description: t.sizeEditDescription }), kind: "select", value: String(edit.size), options: SIZES.map((n) => [String(n), String(n)] as const) },
-    { key: "rest", label: t.rest, kind: "select", value: edit.rest, options: [["larger", t.rests.larger], ["smaller", t.rests.smaller]] },
+    { key: "kind", label: t.kind, kind: "select", value: edit.kind, options: [["groups", t.kinds.groups], ["jigsaw", t.kinds.jigsaw]] },
+    { key: "size", label: t.size, description: (value) => [isJigsaw(value) ? t.sizeJigsawDescription : "", input.isNew ? "" : t.sizeEditDescription].filter(Boolean).join(" "), kind: "select", value: String(edit.size), options: SIZES.map((n) => [String(n), String(n)] as const) },
+    { key: "rest", label: t.rest, kind: "select", value: edit.rest, options: [["larger", t.rests.larger], ["smaller", t.rests.smaller]], visibleWhen: isPlain },
+    { key: "startsWith", label: t.startsWith, description: (value) => t.startsWithDescriptions[value("startsWith") as GroupSet["startsWith"]], kind: "select", value: edit.startsWith, options: [["experts", sides.experts], ["homes", sides.homes]], visibleWhen: isJigsaw },
+    { key: "returns", label: t.returns, kind: "checklist", value: edit.returns ? RETURNS : "", options: [[RETURNS, t.returnsOption]], visibleWhen: isJigsaw },
     { key: "topics", label: t.topics, description: t.topicsDescription, kind: "textarea", value: edit.topics.join("\n"), placeholder: t.topicsPlaceholder, visibleWhen: isJigsaw },
     { key: "jobs", label: t.jobs, description: t.jobsDescription, kind: "checklist", value: edit.jobs.join("\n"), options: jobs.map((j) => [j, j] as const), visibleWhen: isPlain },
     { key: "ownJob", label: t.ownJob, description: t.ownJobDescription, kind: "text", value: "", visibleWhen: isPlain },
@@ -54,5 +58,5 @@ export function readGroupsForm(v: Record<string, string>): { edit: GroupSetEdit;
   if (topics.length > size || (topics.length > 0 && topics.length < MIN_TOPICS)) return { field: "topics", message: t.topicsCount(size) };
   const own = linesOf(v.ownJob).map((l) => l.slice(0, JOB_MAX).trim());
   const jobs = kind === "jigsaw" ? [] : [...new Set([...linesOf(v.jobs), ...own])];
-  return { edit: { name, kind, size, rest: v.rest === "smaller" ? "smaller" : "larger", jobs, topics }, absent: new Set(linesOf(v.absent)) };
+  return { edit: { name, kind, size, rest: v.rest === "smaller" ? "smaller" : "larger", jobs, topics, startsWith: v.startsWith === "homes" ? "homes" : "experts", returns: v.returns === RETURNS }, absent: new Set(linesOf(v.absent)) };
 }

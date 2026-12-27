@@ -97,13 +97,31 @@ const COSTS: Record<RuleKind, (groups: readonly (readonly string[])[], c: Conste
   fresh: (groups, c) => metAgain(groups, c.before),
 };
 
+/** Every division into groups the people work in: one, or the two of a jigsaw. */
+export type Divisions = readonly (readonly (readonly string[])[])[];
+
+/**
+ * The cost of a rule in each division. People who belong together cannot be in both groups of a jigsaw, as each topic
+ * comes once into a home group: being together in one of them is enough. All other rules hold for both.
+ */
+function costPerDivision(kind: RuleKind, divisions: Divisions, c: Constellation): number[] {
+  if (kind !== "together") return divisions.map((groups) => COSTS[kind](groups, c));
+  const apart = c.people.together.reduce((sum, people) => sum + Math.min(...divisions.map((groups) => COSTS.together(groups, { ...c, people: { ...c.people, together: [people] } }))), 0);
+  return [apart];
+}
+
 /** A rule outweighs everything below it. */
 const WEIGHT = 1000;
 
-export function costOf(groups: readonly (readonly string[])[], c: Constellation): number {
-  if (groups.length === 0) return 0;
-  return c.order.reduce((sum, r) => sum * WEIGHT + (r.isOn ? COSTS[r.kind](groups, c) : 0), 0);
+export function costOf(divisions: Divisions, c: Constellation): number {
+  const sum = (kind: RuleKind) => costPerDivision(kind, divisions, c).reduce((a, b) => a + b, 0);
+  return c.order.reduce((total, r) => total * WEIGHT + (r.isOn ? sum(r.kind) : 0), 0);
 }
 
-/** The rules that are switched on and not kept, the most important first. */
-export const brokenRules = (groups: readonly (readonly string[])[], c: Constellation): RuleKind[] => (groups.length === 0 ? [] : c.order.filter((r) => r.isOn && COSTS[r.kind](groups, c) > 0).map((r) => r.kind));
+/** The rules that are switched on and not kept, the most important first, with the divisions in which they fail (none for "together"). */
+export const brokenRules = (divisions: Divisions, c: Constellation): { kind: RuleKind; at: number[] }[] =>
+  c.order.flatMap(({ kind, isOn }) => {
+    const costs = isOn ? costPerDivision(kind, divisions, c) : [];
+    if (costs.every((cost) => cost === 0)) return [];
+    return [{ kind, at: kind === "together" ? [] : costs.flatMap((cost, index) => (cost > 0 ? [index] : [])) }];
+  });

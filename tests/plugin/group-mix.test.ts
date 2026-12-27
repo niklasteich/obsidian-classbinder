@@ -11,7 +11,7 @@ function seeded(seed = 1) {
 }
 const rules = (over: Partial<r.ClassRules> = {}, before: string[][] = []): r.Constellation => ({ order: r.defaultGroupRules([]).order, people: { apart: [], together: [], spread: [], ...over }, before });
 const input = (over: Partial<MixInput> = {}): MixInput => ({ people, absent: new Set(), constellation: rules(), random: seeded(), ...over });
-const start = (): GroupSet => newGroupSet({ id: "gmix1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "larger", jobs: ["A", "B", "C"], topics: [] }, people.length);
+const start = (): GroupSet => newGroupSet({ id: "gmix1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "larger", jobs: ["A", "B", "C"], topics: [], startsWith: "experts", returns: true }, people.length);
 const members = (set: GroupSet) => set.groups.map((x) => x.members);
 const groupOf = (set: GroupSet, id: string) => set.groups.findIndex((x) => x.members.includes(id));
 
@@ -24,7 +24,7 @@ describe("mixing", () => {
   it.each([1, 2, 3, 4, 5])("keeps all rules when that is possible (%i)", (seed) => {
     const constellation = rules({ apart: [people.slice(0, 3)], together: [[people[5]!, people[6]!]], spread: [people.slice(10, 16)] });
     const set = mixed(start(), input({ constellation, random: seeded(seed) }));
-    expect(r.brokenRules(members(set), constellation)).toEqual([]);
+    expect(r.brokenRules([members(set)], constellation)).toEqual([]);
     expect(new Set(people.slice(0, 3).map((id) => groupOf(set, id))).size).toBe(3);
     expect(groupOf(set, people[5]!)).toBe(groupOf(set, people[6]!));
     expect(new Set(people.slice(10, 16).map((id) => groupOf(set, id))).size).toBe(6);
@@ -33,14 +33,14 @@ describe("mixing", () => {
     const before = members(mixed(start(), input()));
     const constellation = rules({}, before);
     const set = mixed(start(), input({ constellation, random: seeded(7) }));
-    expect(r.brokenRules(members(set), constellation)).toEqual([]);
+    expect(r.brokenRules([members(set)], constellation)).toEqual([]);
   });
   it("follows the more important rule when two contradict", () => {
     const pair = [people[0]!, people[1]!];
     const constellation = rules({ apart: [pair], together: [pair] });
-    expect(r.brokenRules(members(mixed(start(), input({ constellation }))), constellation)).toEqual(["together"]);
+    expect(r.brokenRules([members(mixed(start(), input({ constellation })))], constellation).map((b) => b.kind)).toEqual(["together"]);
     const turned = { ...constellation, order: r.moveRule(r.defaultGroupRules([]), 1, -1).order };
-    expect(r.brokenRules(members(mixed(start(), input({ constellation: turned }))), turned)).toEqual(["apart"]);
+    expect(r.brokenRules([members(mixed(start(), input({ constellation: turned })))], turned).map((b) => b.kind)).toEqual(["apart"]);
   });
   it("leaves absent people without a group", () => {
     const absent = new Set(people.slice(0, 2));
@@ -114,7 +114,7 @@ describe("the rules themselves", () => {
   it("do not count when switched off", () => {
     const off = r.switchRule(base, "apart", false);
     const constellation = { ...rules({ apart: [["P001", "P002"]] }), order: off.order };
-    expect(r.costOf([["P001", "P002"]], constellation)).toBe(0);
+    expect(r.costOf([[["P001", "P002"]]], constellation)).toBe(0);
   });
   it("cannot be moved beyond the ends", () => {
     expect(r.moveRule(base, 0, -1)).toBe(base);

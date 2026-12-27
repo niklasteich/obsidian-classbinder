@@ -2484,6 +2484,10 @@ body.is-mobile .classbinder-list-table input[type="checkbox"] {
   margin: 0 0 var(--size-4-2);
 }
 
+.classbinder-groups + .classbinder-groups-state {
+  margin-top: var(--size-4-4);
+}
+
 /* On a phone every field is 44 px high; the box of a tick stays square, its line is the target. */
 body.is-mobile .classbinder-groups-state input[type="checkbox"] {
   min-height: 24px;
@@ -2518,12 +2522,6 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
   gap: var(--size-4-3);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   margin-top: var(--size-4-4);
-}
-
-.classbinder-groups.is-experts {
-  border: none;
-  border-radius: 0;
-  margin-top: 0;
 }
 
 .classbinder-groups-card {
@@ -2594,7 +2592,6 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
 }
 
 .classbinder-groups-person.classbinder-muted,
-.is-experts .classbinder-groups-person,
 .classbinder-groups-card.is-locked .classbinder-groups-person {
   padding-inline: var(--size-4-3);
 }
@@ -2896,6 +2893,19 @@ body.is-mobile .classbinder-groups-state input[type="checkbox"] {
   margin-top: var(--size-2-2);
   min-height: 1.3em;
   overflow-wrap: anywhere;
+}
+
+/* Without the wheel there is room for letters that are read from the last row. */
+.classbinder-wheel-stage.is-done .classbinder-wheel-groups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.classbinder-wheel-stage.is-done h3 {
+  font-size: 1.25rem;
+}
+
+.classbinder-wheel-stage.is-done li {
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
 }
 
 @media (max-width: 760px) {

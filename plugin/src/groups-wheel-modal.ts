@@ -4,9 +4,10 @@
  */
 import { Modal, Notice, setIcon, setTooltip } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { movePerson, type GroupSet } from "./groups.js";
-import { currentGroup, drawNext, firstNames, nextPerson, startWheel, stopAngle, type Wheel } from "./group-wheel.js";
-import { groupLabel } from "./groups-cards.js";
+import { readyForPeople, takeSeat, type GroupSet } from "./groups.js";
+import { currentGroup, drawNext, firstNames, nextPerson, shownWheel, startWheel, stopAngle, type Wheel } from "./group-wheel.js";
+import { sidesOf, type GroupSide } from "./jigsaw.js";
+import { sideLabel } from "./groups-cards.js";
 import { absentNow, begunToday, changeSet, mixInput } from "./groups-save.js";
 import { styleButton } from "./admin-rows.js";
 import { selectField } from "./select-field.js";
@@ -30,6 +31,9 @@ export function openWheel(view: GradesView, set: GroupSet): void {
   new WheelModal(view, set, wheel).open();
 }
 
+/** The finished groups for the class, without the wheel. */
+export const showGroups = (view: GradesView, set: GroupSet): void => new WheelModal(view, set, shownWheel(set, sidesOf(set)[0]!, absentNow(view))).open();
+
 /** First names for the class; codes while the names are hidden or for whom none is known. */
 function labelsOf(view: GradesView, ids: readonly string[]): (id: string) => string {
   if (!view.plugin.settings.showNames) return (id) => id;
@@ -42,6 +46,8 @@ function labelsOf(view: GradesView, ids: readonly string[]): (id: string) => str
 }
 
 class WheelModal extends Modal {
+  /** The kind of groups on show: another one than the wheel fills only when all are full. */
+  private side: GroupSide;
   private isTurning = false;
   private isClosed = false;
   private placedCount = 0;
@@ -54,6 +60,7 @@ class WheelModal extends Modal {
 
   constructor(private readonly view: GradesView, private readonly set: GroupSet, private wheel: Wheel) {
     super(view.app);
+    this.side = wheel.side;
     this.undoBefore = view.undoSteps.length;
     this.labelOf = labelsOf(view, wheel.groups.flatMap((g) => g.members));
   }
@@ -85,9 +92,10 @@ class WheelModal extends Modal {
     const stage = page.createDiv({ cls: `classbinder-wheel-stage${isDone ? " is-done" : ""}` });
     this.disc = isDone ? null : drawWheel(stage, wheel.left.map(this.labelOf));
     const groups = stage.createDiv({ cls: "classbinder-wheel-groups" });
-    wheel.groups.forEach((g, i) => {
+    const shown = this.side === wheel.side ? wheel : shownWheel(wheel.plan, this.side, absentNow(this.view));
+    shown.groups.forEach((g, i) => {
       const card = groups.createEl("section", { cls: `classbinder-wheel-group${i === now ? " is-current" : ""}` });
-      card.createEl("h3", { text: groupLabel(this.set, g.index) });
+      card.createEl("h3", { text: sideLabel(this.set, this.side, g.index) });
       // The empty lines show how many places a group has.
       const list = card.createEl("ul");
       g.members.forEach((_, place) => list.createEl("li", { text: g.shown[place] === undefined ? "" : this.labelOf(g.shown[place]) }));
@@ -96,7 +104,9 @@ class WheelModal extends Modal {
 
   private drawBar(isDone: boolean): void {
     const bar = this.page.createDiv({ cls: "classbinder-wheel-bar" });
-    bar.createEl("h2", { text: isDone ? t.wheel.done : t.wheel.forming });
+    const isJigsaw = this.set.kind === "jigsaw";
+    bar.createEl("h2", { text: isJigsaw ? (isDone ? t.wheel.sidesDone : t.wheel.sidesForming)[this.side] : isDone ? t.wheel.done : t.wheel.forming });
+    if (isDone && isJigsaw) this.drawSwitch(bar);
     if (!isDone) {
       const turn = bar.createEl("button", { attr: { type: "button" } });
       styleButton(turn, t.wheel.turn, "ferris-wheel", true);
@@ -105,7 +115,20 @@ class WheelModal extends Modal {
       this.drawSettings(bar);
     }
     const close = this.iconButton(bar, "x", t.wheel.close, () => this.close());
-    if (isDone) close.focus();
+    if (isDone && !isJigsaw) close.focus();
+  }
+
+  /** Expert groups | home groups; the one on show has the focus, so the keyboard stays there. */
+  private drawSwitch(bar: HTMLElement): void {
+    const box = bar.createDiv({ cls: "classbinder-segmented", attr: { role: "group", "aria-label": t.wheel.switchLabel } });
+    for (const side of sidesOf(this.set)) {
+      const el = box.createEl("button", { cls: "classbinder-button", text: t.sides[side], attr: { type: "button", "aria-pressed": String(side === this.side) } });
+      el.addEventListener("click", () => {
+        this.side = side;
+        this.draw();
+      });
+      if (side === this.side) el.focus();
+    }
   }
 
   private drawSettings(bar: HTMLElement): void {
@@ -180,7 +203,9 @@ class WheelModal extends Modal {
     const { wheel, appeared } = drawNext(this.wheel);
     const fresh = appeared.filter((p) => !this.set.groups.some((g) => g.members.includes(p.id)));
     if (fresh.length > 0) {
-      const place = (s: GroupSet) => fresh.reduce((next, p) => movePerson(next, p.id, p.index, absentNow(this.view)), begunToday(s));
+      const { people, absent } = mixInput(this.view, this.set);
+      const here = people.filter((id) => !absent.has(id)).length;
+      const place = (s: GroupSet) => fresh.reduce((next, p) => takeSeat(next, wheel.plan, p.id, absent), readyForPeople(begunToday(s), people.length, here));
       // The notice has said why; the wheel must not go on showing what is not saved.
       if ((await changeSet(this.view, this.set.id, place, t.status.drawn(fresh.length))) !== "saved") return this.close();
       this.placedCount += fresh.length;
@@ -188,7 +213,7 @@ class WheelModal extends Modal {
     if (this.isClosed) return;
     this.wheel = wheel;
     this.isTurning = false;
-    this.live.setText(appeared.map((p) => t.wheel.appeared(this.labelOf(p.id), groupLabel(this.set, p.index))).join(", "));
+    this.live.setText(appeared.map((p) => t.wheel.appeared(this.labelOf(p.id), sideLabel(this.set, wheel.side, p.index))).join(", "));
     this.draw();
   }
 }

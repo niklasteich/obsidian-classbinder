@@ -114,7 +114,7 @@ function createSet(view: GradesView, className: string, start: GroupSetEdit): vo
   new FormModal(view.app, t.form.newTitle, groupsFields(input), t.form.create, async (v) => {
     const read = readGroupsForm(v);
     if ("message" in read) return read;
-    const set = newGroupSet({ ...read.edit, id: newGroupSetId(Date.now(), Math.random()), className, date: today() }, input.people.length);
+    const set = newGroupSet({ ...read.edit, id: newGroupSetId(Date.now(), Math.random()), className, date: today() }, input.people.length, input.people.length - read.absent.size);
     mustBeSaved(await inOrder(view, () => view.write([groupSetChange(view.store!.root, set.id, set)], t.status.created(set.name))));
     const { status } = view;
     show(view, { kind: "groups", setId: set.id });
@@ -124,7 +124,7 @@ function createSet(view: GradesView, className: string, start: GroupSetEdit): vo
   }).open();
 }
 
-const editOf = ({ name, kind, size, rest, jobs, topics }: GroupSet): GroupSetEdit => ({ name, kind, size, rest, jobs, topics });
+const editOf = ({ name, kind, size, rest, jobs, topics, startsWith, returns }: GroupSet): GroupSetEdit => ({ name, kind, size, rest, jobs, topics, startsWith, returns });
 
 const copySet = (view: GradesView, set: GroupSet): void => createSet(view, set.className, { ...editOf(set), name: t.copyName(set.name) });
 

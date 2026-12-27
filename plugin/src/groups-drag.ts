@@ -1,8 +1,8 @@
 /** Dragging people between the groups with pointer events: with the mouse by the whole row, on a touch screen by the handle (the rest scrolls). */
 export interface DragTarget {
   labelOf: (id: string) => string;
-  /** The group it was dropped on, null for the people without a group. */
-  onDrop: (id: string, target: number | null) => void;
+  /** `target`: the data-group it was dropped on. */
+  onDrop: (id: string, target: string) => void;
 }
 
 /** Movement in pixels from which a press counts as dragging, not as a click. */
@@ -93,8 +93,7 @@ class Dragging {
     drag.over?.removeClass("is-target");
     this.skipClick = true;
     if (!isDrop || !drag.over) return;
-    const group = drag.over.getAttribute("data-group")!;
-    this.target.onDrop(drag.id, group === "" ? null : Number(group));
+    this.target.onDrop(drag.id, drag.over.getAttribute("data-group")!);
   }
 
   private click(e: MouseEvent): void {
@@ -105,7 +104,7 @@ class Dragging {
   }
 }
 
-/** Every element with data-person can be dragged onto one with data-group (a number; empty for no group). */
+/** Every element with data-person can be dragged onto one with data-group. */
 export function enableDragging(area: HTMLElement, scroller: HTMLElement, target: DragTarget): void {
   new Dragging(area, scroller, target);
 }

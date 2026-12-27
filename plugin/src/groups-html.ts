@@ -1,7 +1,8 @@
 /** Printable A4 pages of the groups: table cards, signs to fold and an overview. Black and white, no scripts, nothing loaded from outside, never a rule or who is absent. */
 import { messages } from "../../src/core/index.js";
-import { expertGroups, topicAt, topicCount, type GroupSet } from "./groups.js";
-import { groupLabel, topicLabel, topicLetter } from "./groups-cards.js";
+import type { GroupSet } from "./groups.js";
+import { membersOf, otherSide, sidesOf, type GroupSide } from "./jigsaw.js";
+import { expertName, sideHeading, sideLabel } from "./groups-cards.js";
 import { escapeHtml as e } from "./sheet-html.js";
 
 export type GroupsPrintWhat = "cards" | "tents" | "overview";
@@ -9,6 +10,8 @@ export type GroupsPrintWhat = "cards" | "tents" | "overview";
 export interface GroupsPrint {
   set: GroupSet;
   what: GroupsPrintWhat;
+  /** Which groups of a jigsaw; the order is that of the lesson. */
+  sides: readonly GroupSide[];
   labelOf: (id: string) => string;
   language: string;
 }
@@ -30,6 +33,8 @@ h2 { font-size: 12pt; font-weight: 600; margin: 6mm 0 2mm; }
 .card { border: 0.4pt dashed #888; padding: 6mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; break-inside: avoid; }
 .card .name { font-size: 20pt; font-weight: 600; overflow-wrap: anywhere; }
 .card .line { font-size: 13pt; margin-top: 2mm; overflow-wrap: anywhere; }
+.card .station { font-size: 17pt; font-weight: 600; margin-top: 2mm; overflow-wrap: anywhere; }
+.card .way { font-size: 10pt; color: #444; margin-top: 1.5mm; overflow-wrap: anywhere; }
 .tent { height: 276mm; display: grid; grid-template-rows: 1fr 1fr; }
 .side { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6mm; overflow: hidden; }
 .side.back { transform: rotate(180deg); }
@@ -46,45 +51,53 @@ h2 { font-size: 12pt; font-weight: 600; margin: 6mm 0 2mm; }
 
 interface PrintedGroup {
   title: string;
-  members: { name: string; note: string }[];
+  members: { id: string; name: string; note: string }[];
 }
 
-const homes = (p: GroupsPrint): PrintedGroup[] =>
-  p.set.groups.map((g, index) => ({ title: groupLabel(p.set, index), members: g.members.map((id) => ({ name: p.labelOf(id), note: p.set.kind === "jigsaw" ? "" : (p.set.roles[id] ?? "") })) })).filter((g) => g.members.length > 0);
+const sidesToPrint = (p: GroupsPrint): GroupSide[] => sidesOf(p.set).filter((side) => p.set.kind !== "jigsaw" || p.sides.includes(side));
 
-const experts = (p: GroupsPrint): PrintedGroup[] =>
-  p.set.kind === "jigsaw" ? expertGroups(p.set).map((people, topic) => ({ title: topicLabel(p.set, topic), members: people.map(({ id }) => ({ name: p.labelOf(id), note: "" })) })).filter((g) => g.members.length > 0) : [];
+/** The group of a person among those of a side. */
+function groupOf(set: GroupSet, side: GroupSide, id: string): string {
+  return side === "experts" ? expertName(set.topicOf[id]!) : sideLabel(set, side, set.groups.findIndex((g) => g.members.includes(id)));
+}
 
+/** Behind each name stands the job, in a jigsaw the other group. */
+function groupsOf(p: GroupsPrint, side: GroupSide): PrintedGroup[] {
+  const note = (id: string) => (p.set.kind === "jigsaw" ? groupOf(p.set, otherSide(side), id) : (p.set.roles[id] ?? ""));
+  return membersOf(p.set, side).map((members, index) => ({ title: sideLabel(p.set, side, index), members: members.map((id) => ({ id, name: p.labelOf(id), note: note(id) })) })).filter((g) => g.members.length > 0);
+}
+
+/** Where a person goes after the group of this side. */
+function wayFrom(set: GroupSet, side: GroupSide, id: string): string[] {
+  const [first, second] = sidesOf(set);
+  if (first === undefined || second === undefined) return [];
+  return [...(side === first ? [t.then(groupOf(set, second, id))] : []), ...(set.returns ? [t.last(groupOf(set, first, id))] : [])];
+}
+
+const line = (cls: string, text: string): string => (text === "" ? "" : `<div class="${cls}">${e(text)}</div>`);
 const memberLine = (m: PrintedGroup["members"][number]) => `<div class="member"><span>${e(m.name)}</span>${m.note === "" ? "" : `<span class="job">${e(m.note)}</span>`}</div>`;
 
-/** The lines below the name: group and job; for a jigsaw both stations. */
-function cardLines(p: GroupsPrint, id: string, index: number, place: number): string[] {
-  const home = groupLabel(p.set, index);
-  if (p.set.kind !== "jigsaw") return [home, p.set.roles[id] ?? ""];
-  const topic = topicAt(place, index, topicCount(p.set));
-  const name = p.set.topics[topic];
-  const station = t.print.experts(topicLetter(topic));
-  return [t.print.first(name === undefined ? station : `${station} (${name})`), t.print.then(home)];
-}
-
 function cards(p: GroupsPrint): string {
-  const all = p.set.groups.flatMap((g, index) =>
-    g.members.map((id, place) => `<div class="card"><div class="name">${e(p.labelOf(id))}</div>${cardLines(p, id, index, place).filter(Boolean).map((l) => `<div class="line">${e(l)}</div>`).join("")}</div>`),
-  );
-  const pages = Array.from({ length: Math.ceil(all.length / CARDS_PER_PAGE) }, (_, i) => all.slice(i * CARDS_PER_PAGE, (i + 1) * CARDS_PER_PAGE));
-  return pages.map((page) => `<div class="page cards">${page.join("")}</div>`).join("");
+  const isJigsaw = p.set.kind === "jigsaw";
+  const card = (side: GroupSide, title: string, m: PrintedGroup["members"][number]) =>
+    `<div class="card">${line("name", m.name)}${line(isJigsaw ? "station" : "line", title)}${isJigsaw ? wayFrom(p.set, side, m.id).map((way) => line("way", way)).join("") : line("line", m.note)}</div>`;
+  // Each kind of groups starts on a sheet of its own, so its cards can be handed out at their time.
+  return sidesToPrint(p).map((side) => {
+    const all = groupsOf(p, side).flatMap((g) => g.members.map((m) => card(side, g.title, m)));
+    return Array.from({ length: Math.ceil(all.length / CARDS_PER_PAGE) }, (_, i) => `<div class="page cards">${all.slice(i * CARDS_PER_PAGE, (i + 1) * CARDS_PER_PAGE).join("")}</div>`).join("");
+  }).join("");
 }
 
 function tents(p: GroupsPrint): string {
-  const side = (g: PrintedGroup, cls: string) => `<div class="side ${cls}"><div class="title">${e(g.title)}</div>${g.members.map((m) => `<div class="member">${e(m.name)}${m.note === "" ? "" : ` <span class="job">· ${e(m.note)}</span>`}</div>`).join("")}</div>`;
-  return [...experts(p), ...homes(p)].map((g) => `<div class="page tent">${side(g, "back")}${side(g, "front")}</div>`).join("");
+  const half = (g: PrintedGroup, cls: string) => `<div class="side ${cls}"><div class="title">${e(g.title)}</div>${g.members.map((m) => `<div class="member">${e(m.name)}${m.note === "" ? "" : ` <span class="job">· ${e(m.note)}</span>`}</div>`).join("")}</div>`;
+  return sidesToPrint(p).flatMap((side) => groupsOf(p, side)).map((g) => `<div class="page tent">${half(g, "back")}${half(g, "front")}</div>`).join("");
 }
 
 function overview(p: GroupsPrint): string {
-  const block = (groups: PrintedGroup[]) => `<div class="groups">${groups.map((g) => `<div class="group"><b>${e(g.title)}</b>${g.members.map(memberLine).join("")}</div>`).join("")}</div>`;
-  const head = `<h1>${e(p.set.name)}</h1><p class="sub">${e(p.set.className)}</p>`;
-  if (p.set.kind !== "jigsaw") return head + block(homes(p));
-  return `${head}<h2>${e(t.page.experts)}</h2>${block(experts(p))}<h2>${e(t.page.homes)}</h2>${block(homes(p))}`;
+  const sides = sidesToPrint(p);
+  const heading = (side: GroupSide) => (p.set.kind !== "jigsaw" ? "" : `<h2>${e(sides.length > 1 ? sideHeading(p.set, side) : t.sides[side])}</h2>`);
+  const block = (side: GroupSide) => `${heading(side)}<div class="groups">${groupsOf(p, side).map((g) => `<div class="group"><b>${e(g.title)}</b>${g.members.map(memberLine).join("")}</div>`).join("")}</div>`;
+  return `<h1>${e(p.set.name)}</h1><p class="sub">${e(p.set.className)}</p>${sides.map(block).join("")}`;
 }
 
 const PAGES: Record<GroupsPrintWhat, (p: GroupsPrint) => string> = { cards, tents, overview };

@@ -2,8 +2,9 @@
  * What the wheel shows, name by name: who is in a group already appears there, who is open is drawn into one.
  * The groups are worked out before the first turn, so the rules can hold; the page never says so.
  */
-import { placed, shuffled, type MixInput, type Random } from "./group-mix.js";
-import { openPeople, type GroupSet } from "./groups.js";
+import { plannedFor, shuffled, type MixInput, type Random } from "./group-mix.js";
+import type { GroupSet } from "./groups.js";
+import { membersOf, sidesOf, type GroupSide } from "./jigsaw.js";
 
 export interface WheelGroup {
   /** Its place in the set. */
@@ -14,6 +15,10 @@ export interface WheelGroup {
 }
 
 export interface Wheel {
+  /** The kind of groups it fills: in a jigsaw the first ones of the lesson. */
+  side: GroupSide;
+  /** Where everybody is going to be. */
+  plan: GroupSet;
   groups: WheelGroup[];
   /** The names still on the wheel, in the order of its slices. */
   left: string[];
@@ -25,14 +30,19 @@ export interface Drawn {
   appeared: { id: string; index: number }[];
 }
 
+const groupsOf = (set: GroupSet, side: GroupSide, absent: ReadonlySet<string>) =>
+  membersOf(set, side).map((members, index) => ({ index, members: members.filter((id) => !absent.has(id)) })).filter((g) => g.members.length > 0);
+
 /** Null when there is nobody to show. */
 export function startWheel(set: GroupSet, input: MixInput): Wheel | null {
-  const open = openPeople(set, input.people).filter((id) => !input.absent.has(id));
-  const groups = placed(set, open, input)
-    .map((members, index) => ({ index, members: shuffled(members.filter((id) => !input.absent.has(id)), input.random), shown: [] }))
-    .filter((g) => g.members.length > 0);
-  return groups.length === 0 ? null : { groups, left: shuffled(groups.flatMap((g) => g.members), input.random) };
+  const plan = plannedFor(set, input);
+  const side = sidesOf(set)[0]!;
+  const groups = groupsOf(plan, side, input.absent).map((g) => ({ index: g.index, members: shuffled(g.members, input.random), shown: [] }));
+  return groups.length === 0 ? null : { side, plan, groups, left: shuffled(groups.flatMap((g) => g.members), input.random) };
 }
+
+/** The groups as they are, all names shown. */
+export const shownWheel = (set: GroupSet, side: GroupSide, absent: ReadonlySet<string>): Wheel => ({ side, plan: set, groups: groupsOf(set, side, absent).map((g) => ({ ...g, shown: g.members })), left: [] });
 
 /** The group being filled; -1 when all are full. */
 export const currentGroup = (wheel: Wheel): number => wheel.groups.findIndex((g) => g.shown.length < g.members.length);
@@ -43,7 +53,7 @@ export function nextPerson(wheel: Wheel): string | undefined {
   return group?.members[group.shown.length];
 }
 
-const show = (wheel: Wheel, at: number, ids: readonly string[]): Wheel => ({ groups: wheel.groups.map((g, i) => (i === at ? { ...g, shown: [...g.shown, ...ids] } : g)), left: wheel.left.filter((id) => !ids.includes(id)) });
+const show = (wheel: Wheel, at: number, ids: readonly string[]): Wheel => ({ ...wheel, groups: wheel.groups.map((g, i) => (i === at ? { ...g, shown: [...g.shown, ...ids] } : g)), left: wheel.left.filter((id) => !ids.includes(id)) });
 
 /** The next name goes to its group. A last group nobody has been drawn for is clear by then and fills without turning. */
 export function drawNext(wheel: Wheel): Drawn {
