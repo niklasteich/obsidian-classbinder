@@ -2585,19 +2585,6 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   margin-top: var(--size-4-4);
 }
 
-.classbinder-groups-details {
-  background: var(--background-secondary);
-  border-radius: var(--radius-m);
-  padding: var(--size-4-2) var(--size-4-3);
-}
-
-/* The last thing on the page: the class looks at the groups. */
-.classbinder-groups-page .classbinder-groups-rules {
-  border-top: 1px solid var(--background-modifier-border);
-  margin-top: var(--size-4-5);
-  padding-top: var(--size-4-2);
-}
-
 .classbinder-groups-kept,
 .classbinder-groups-broken {
   display: inline-flex;
@@ -2830,13 +2817,6 @@ body.is-mobile .classbinder-groups-grip {
   top: 0;
   transform: translate(calc(var(--classbinder-x, 0px) + 10px), calc(var(--classbinder-y, 0px) - 18px));
   z-index: var(--layer-dragged-item);
-}
-
-.classbinder-groups-help {
-  font-size: var(--font-ui-small);
-  margin: 0 0 var(--size-4-2);
-  max-width: 48rem;
-  padding-inline-start: var(--size-4-8);
 }
 
 .classbinder-list-field,

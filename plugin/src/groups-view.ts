@@ -38,7 +38,6 @@ export async function startGroups(view: GradesView): Promise<void> {
 function show(view: GradesView, mode: GradesView["mode"]): void {
   view.mode = mode;
   view.groupsFocus = null;
-  view.isGroupsHelpOpen = false;
   view.status = null;
   view.render();
   view.contentEl.scrollTop = 0;

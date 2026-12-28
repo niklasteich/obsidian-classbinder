@@ -365,14 +365,10 @@ describe("the constellation rules of a class", () => {
 });
 
 describe("the page while the class may see it", () => {
-  it("shows the rules at the very bottom, and never to the class", async () => {
+  it("has the switch of the rules, and never shows them to the class", async () => {
     await create();
     expect(texts(page())).toEqual(expect.arrayContaining([t.page.useRules, t.page.rulesLink]));
     await press(byText(page(), t.page.mix));
-    const shown = texts(page());
-    expect(shown.indexOf(t.page.rulesKept)).toBeGreaterThan(shown.lastIndexOf(t.page.noJob));
-    const all = page().all();
-    expect(all.findIndex((e) => e.classes.has("classbinder-groups-rules"))).toBeGreaterThan(all.findLastIndex((e) => e.attrs["data-group"] !== undefined));
     o.view.contentEl.scrollTop = 500;
     await press(labelled(page(), t.page.show));
     expect(texts(lastModal().contentEl)).not.toEqual(expect.arrayContaining([t.page.useRules]));
@@ -391,11 +387,16 @@ describe("the page while the class may see it", () => {
     expect(labelled(page(), t.page.show)).toBeUndefined();
   });
 
-  it("keeps the help closed until it is asked for", async () => {
+  it("says above the groups whether the rules are kept, without a name", async () => {
     await create();
-    expect(texts(page())).not.toContain(t.page.helpNames);
-    await press(key(page(), "open:help"));
-    expect(texts(page())).toContain(t.page.helpNames);
+    await press(byText(page(), t.page.mix));
+    o.view.groups.rules = { ...o.view.groups.rules, classes: { AX23: { apart: [[ids[0]!, ids[1]!]], together: [[ids[0]!, ids[1]!]], spread: [] } } };
+    const all = page().all();
+    const line = all.find((e) => e.classes.has("classbinder-groups-rules"))!;
+    expect(all.indexOf(line)).toBeLessThan(all.findIndex((e) => e.classes.has("classbinder-groups-line")));
+    const said = texts(line).join(" ");
+    expect(said).toMatch(new RegExp(`${t.rules.names.apart}|${t.rules.names.together}`));
+    for (const id of ids) expect(said).not.toContain(labelOf(id));
   });
 
   it("keeps the keyboard on the button that was used, or on its neighbour when it is gone", async () => {

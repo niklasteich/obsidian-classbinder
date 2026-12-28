@@ -38,14 +38,14 @@ interface Action {
   isChange?: boolean;
 }
 
-type Look = "primary" | "text" | "icon";
+type Look = "text" | "icon";
 
 function drawAction(view: GradesView, parent: HTMLElement, set: GroupSet, a: Action, look: Look): void {
   const onClick = () => {
     view.groupsFocus = focusKey(a.key);
     a.onClick();
   };
-  const el = look === "icon" ? button(view, parent, { label: a.label, icon: a.icon, square: true, tooltip: a.label, onClick }) : actionButton(parent, { label: a.label, icon: a.icon, isPrimary: look === "primary", onClick });
+  const el = look === "icon" ? button(view, parent, { label: a.label, icon: a.icon, square: true, tooltip: a.label, onClick }) : actionButton(parent, { label: a.label, icon: a.icon, isPrimary: false, onClick });
   el.setAttr("data-key", focusKey(a.key));
   el.disabled = a.isChange === true && allLocked(set);
 }
@@ -58,7 +58,7 @@ export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, 
   const isComplete = isDrawn && openPeople(set, currentIds(view, set.className)).every((id) => absent.has(id));
   const draw = (parent: HTMLElement, action: Action, look: Look) => drawAction(view, parent, set, action, look);
   draw(bar, { key: "edit", label: t.page.edit, icon: "sliders-horizontal", onClick: actions.edit }, "text");
-  draw(bar, { key: "wheel", label: t.page.wheel, icon: "ferris-wheel", onClick: () => openWheel(view, set), isChange: !isDrawn }, "primary");
+  draw(bar, { key: "wheel", label: t.page.wheel, icon: "ferris-wheel", onClick: () => openWheel(view, set), isChange: !isDrawn }, "text");
   const icons = bar.createDiv({ cls: "classbinder-groups-icons" });
   if (isComplete) draw(icons, { key: "show", label: t.page.show, icon: "presentation", onClick: () => showGroups(view, set) }, "icon");
   if (isDrawn) draw(icons, { key: "print", label: t.page.print, icon: "printer", onClick: () => openGroupsPrint(view, set) }, "icon");

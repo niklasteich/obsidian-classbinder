@@ -30,12 +30,12 @@ export function renderGroupsPage(view: GradesView, root: HTMLElement, set: Group
   }
   const open = openPeople(set, people);
   const here = open.filter((id) => !absent.has(id));
-  drawState(view, main, set, { open: here.length, placed: people.filter((id) => !absent.has(id)).length - here.length });
+  drawState(main, set, { open: here.length, placed: people.filter((id) => !absent.has(id)).length - here.length });
+  drawRules(view, main, set, here.length === 0, actions.openRules);
   drawPool(view, main, set, here, t.page.openPeople);
   drawPool(view, main, set, open.filter((id) => absent.has(id)), t.page.absentPeople);
   if (hasPeople(set) && here.length === 0) drawMissingTopics(main, set, absent);
   drawSides(view, main, cardContext(view, set, absent));
-  drawRules(view, main, set, here.length === 0, actions.openRules);
   enableDragging(main, view.contentEl, { labelOf: (id) => labelOf(view, id), onDrop: (id, target) => drop(view, set, id, target) });
   renderStatus(view, root);
   restoreFocus(view, main);

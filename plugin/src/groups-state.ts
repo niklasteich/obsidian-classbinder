@@ -1,13 +1,12 @@
-/** What the page of a set says about it: how far it is, a topic that is missing, the rules, and, only after a click, the help. */
+/** What the page of a set says about it: how far it is, a topic that is missing and the rules. */
 import { setIcon } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { brokenRules } from "./group-rules.js";
 import { hasPeople, type GroupSet } from "./groups.js";
 import { groupLabel, topicLabel } from "./groups-cards.js";
-import { changeSet, constellationOf, redraw } from "./groups-save.js";
+import { changeSet, constellationOf } from "./groups-save.js";
 import { divisionsOf, missingTopics, sidesOf, topicCount } from "./jigsaw.js";
 import type { GradesView } from "./view.js";
-import { button } from "./view-widgets.js";
 
 const t = messages.plugin.groups;
 
@@ -37,24 +36,15 @@ function ruleText(set: GroupSet, rule: ReturnType<typeof brokenRules>[number]): 
   return sides.length > 1 && rule.at.length === 1 ? t.page.ruleIn(name, t.sides[sides[rule.at[0]!]!]) : name;
 }
 
-/** How far the groups are, with the help behind it, which opens only on a click. */
-export function drawState(view: GradesView, main: HTMLElement, set: GroupSet, count: { open: number; placed: number }): void {
+/** How far the groups are. */
+export function drawState(main: HTMLElement, set: GroupSet, count: { open: number; placed: number }): void {
   const [state, hint] = !hasPeople(set) ? [t.page.allOpen, t.page.allOpenHint] : count.open > 0 ? [t.page.someOpen(count.placed, count.open), t.page.someOpenHint] : [t.page.noneOpen, t.page.noneOpenHint];
   const line = main.createDiv({ cls: "classbinder-groups-state" });
   line.createEl("strong", { text: state });
   line.createSpan({ text: hint });
-  const isOpen = view.isGroupsHelpOpen;
-  const help = button(view, line, { label: t.page.helpLabel, icon: "circle-help", iconOnly: true, tooltip: t.page.helpLabel, onClick: () => {
-    view.isGroupsHelpOpen = !isOpen;
-    view.groupsFocus = "open:help";
-    redraw(view);
-  } });
-  help.setAttr("aria-expanded", String(isOpen));
-  help.setAttr("data-key", "open:help");
-  if (isOpen) drawHelp(main, set);
 }
 
-/** The constellation rules below the groups: whether they are kept, the switch and the way to them. */
+/** The constellation rules: whether they are kept, the switch and the way to them. Never whom they are about, so the class may see the line. */
 export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, isComplete: boolean, openRules: () => void): void {
   const broken = hasPeople(set) && isComplete && set.usesRules ? brokenRules(divisionsOf(set), constellationOf(view, set)) : null;
   const rules = main.createDiv({ cls: "classbinder-groups-state classbinder-groups-rules" });
@@ -71,9 +61,4 @@ export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, is
     void changeSet(view, set.id, (s) => ({ ...s, usesRules: box.checked }), t.status.mixingSaved);
   });
   rules.createEl("button", { cls: "classbinder-groups-link", text: t.page.rulesLink, attr: { type: "button" } }).addEventListener("click", openRules);
-}
-
-function drawHelp(main: HTMLElement, set: GroupSet): void {
-  const list = main.createEl("ul", { cls: "classbinder-groups-details classbinder-groups-help" });
-  for (const line of [...(hasPeople(set) ? t.page.help : []), t.page.helpNames]) list.createEl("li", { text: line });
 }

@@ -75,7 +75,6 @@ class WheelModal extends Modal {
     this.sound.close();
     this.contentEl.empty();
     const { view } = this;
-    view.isGroupsHelpOpen = false;
     mergeUndo(view, this.undoBefore);
     view.groupsFocus = this.openedBy;
     if (this.placedCount > 0) view.status = { message: t.status.drawn(this.placedCount), canUndo: view.undoSteps.length > 0 };
