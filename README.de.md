@@ -89,7 +89,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 **Gruppen**
 
-- **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann alle mit einem Klick verteilen und mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Das Glücksrad nimmt, wer schon eine Gruppe hat, und lost nur die anderen aus.
+- **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann alle mit einem Klick verteilen und mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Wer schon eine Gruppe hat, bleibt darin; gezeigt werden trotzdem alle Namen.
 - **Konstellationsregeln** je Klasse: nicht zusammen, zusammen, gleichmäßig verteilen, andere Gruppen als zuletzt. Doppelte und widersprüchliche Einträge werden abgelehnt. Was Vorrang hat, legst du einmal fest. *Das sind sensible Angaben:* Gespeichert werden nur Kürzel, nach einem Grund wird nicht gefragt, und sie erscheinen nie beim Glücksrad, beim Anzeigen vor der Klasse, im Druck oder in einem Export. Auf der Seite der Gruppen steht, welche Regel nicht aufging, nie, um wen es geht.
 - **Abwesenheiten** je Einteilung und nur für heute, nur auf dem Gerät gemerkt: Wer fehlt, wird weder gemischt noch ausgelost und bekommt am Ende eine Gruppe.
 - **Rollen** wie Zeitwächter:in oder Präsentator:in, je Gruppe zufällig oder von Hand vergeben, aus deiner eigenen Liste.

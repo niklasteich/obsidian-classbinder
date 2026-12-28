@@ -89,7 +89,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Groups**
 
-- **Groups of a class** (own tab *Groups*): set a size, then distribute and shuffle everybody with one click, drag people from group to group, or draw them with the **wheel** in front of the class: name by name, over the whole window. The wheel takes who has a group already and draws only the others.
+- **Groups of a class** (own tab *Groups*): set a size, then distribute and shuffle everybody with one click, drag people from group to group, or draw them with the **wheel** in front of the class: name by name, over the whole window. Whoever has a group already stays in it; all names are shown all the same.
 - **Constellation rules** per class: not together, together, spread evenly, other groups than last time. Duplicate and contradicting entries are refused. You set once which of them comes first. *These are sensitive statements about people:* only codes are stored, no reason is asked for, and they never appear with the wheel, when groups are shown to the class, in print or in an export. The page of the groups says which rule failed, never whom it is about.
 - **Absences** per set of groups and for today only, kept on the device only: absent people are neither mixed nor drawn and get a group at the end.
 - **Roles** such as timekeeper or presenter, given to each group by chance or by hand, from your own list.
