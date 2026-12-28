@@ -827,7 +827,7 @@ const de = {
         allOpen: "Noch alles offen.",
         allOpenHint: "Verteile die Personen auf die Gruppen, ziehe sie selbst hinein oder lass das Glücksrad auslosen.",
         someOpen: (set: number, open: number) => `${set} gesetzt, ${open} offen.`,
-        someOpenHint: "Das Glücksrad lost nur die Offenen aus.",
+        someOpenHint: "Wer schon eingeteilt ist, bleibt auch beim Glücksrad in seiner Gruppe.",
         noneOpen: "Alle eingeteilt.",
         noneOpenHint: "Zeige die Gruppen direkt oder mit dem Glücksrad.",
         rulesKept: "Passt zu allen Konstellationsregeln.",

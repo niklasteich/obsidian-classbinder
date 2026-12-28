@@ -810,7 +810,7 @@ export const en: Messages = {
         allOpen: "Everybody is still open.",
         allOpenHint: "Put the people into the groups, drag them in yourself or let the wheel draw them.",
         someOpen: (set: number, open: number) => `${set} placed, ${open} open.`,
-        someOpenHint: "The wheel draws only the open ones.",
+        someOpenHint: "Whoever has a group stays in it, with the wheel too.",
         noneOpen: "Everybody has a group.",
         noneOpenHint: "Show the groups directly or with the wheel.",
         rulesKept: "Fits all constellation rules.",
