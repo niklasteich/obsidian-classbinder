@@ -15,6 +15,8 @@ import { assignSubjectForm, catalogForm, renderSubjectGroup, showPage } from "./
 import { renderGroupsAdmin } from "./admin-groups.js";
 import type { LoadedGroups } from "./groups-store.js";
 import { renderYears } from "./admin-years.js";
+import { renderSnippets } from "./admin-snippets.js";
+import type { TextList } from "./text-list-store.js";
 import { renderBackups } from "./admin-backups.js";
 import { renderLabelGroup } from "./admin-labels.js";
 import { renderKeyGroups } from "./admin-keys.js";
@@ -34,6 +36,8 @@ export interface AdminState {
   tab: "students" | "subjects";
   /** A dialog to open once the page is drawn (set by the first steps of an empty start), then cleared. */
   then?: PendingDialog;
+  /** The control (data-key) that keeps the keyboard when the page is drawn again after it was used, then cleared. */
+  focusKey?: string;
 }
 
 export interface AdminContext {
@@ -42,6 +46,7 @@ export interface AdminContext {
   classes: AdminClass[];
   /** For the constellation rules and the jobs of the groups. */
   groups: LoadedGroups;
+  snippets: TextList;
   names: ReadonlyMap<string, string>;
   /** Last and first name and e-mail from the key file (personal data, never in the store). */
   people: ReadonlyMap<string, Person>;
@@ -140,6 +145,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     }
   };
   draw();
+  if (state.focusKey !== undefined) main.querySelector<HTMLElement>(`[data-key="${state.focusKey}"]`)?.focus();
+  delete state.focusKey;
   if (ctx) openPendingDialog(ctx);
 }
 
@@ -222,6 +229,7 @@ function renderGrades(main: HTMLElement, shell: AdminShell, ctx: AdminContext): 
   renderKeyGroups(main, ctx);
   renderLabelGroup(main, ctx);
   renderWeightGroups(main, ctx);
+  renderSnippets(main, ctx);
   shell.panels.display(group(main, admin.lookGroup));
 }
 

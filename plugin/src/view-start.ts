@@ -107,6 +107,7 @@ function adminContext(view: GradesView, store: StoreData): AdminContext {
     store,
     classes: view.adminClasses,
     groups: view.groups,
+    snippets: view.snippets,
     names: view.names,
     people: view.people,
     showNames: view.plugin.settings.showNames,

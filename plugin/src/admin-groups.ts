@@ -1,11 +1,11 @@
 /** The administration area "Gruppen": order and switches of the constellation rules, and the list of jobs, for all classes. */
 import { Setting } from "obsidian";
 import type { AdminContext } from "./admin-view.js";
+import { renderTextList } from "./admin-text-list.js";
 import { group, groupNote, pageHead, rowIcon } from "./admin-rows.js";
 import { admin } from "./admin-shared.js";
-import { FormModal } from "./form-modal.js";
 import { renameJob } from "./group-jobs.js";
-import { addJob, moveRule, removeJob, renameListedJob, switchRule, type GroupRules } from "./group-rules.js";
+import { moveRule, switchRule, type GroupRules } from "./group-rules.js";
 import { groupRulesChange, groupSetChange } from "./groups-store.js";
 import { messages } from "../../src/core/index.js";
 import { withoutDialog } from "./dialog-save.js";
@@ -39,37 +39,20 @@ function renderRuleOrder(main: HTMLElement, ctx: AdminContext): void {
   groupNote(box, t.admin.rulesNote);
 }
 
+/** A renamed job also gets its new name in all groups that use it, in one step. */
 function renderJobs(main: HTMLElement, ctx: AdminContext): void {
-  const { rules } = ctx.groups;
-  const box = group(main, t.admin.jobsGroup, { label: t.admin.addJob, icon: "plus", onClick: () => jobForm(ctx) });
-  if (rules.jobs.length === 0) groupNote(box, t.admin.noJobs);
-  for (const job of rules.jobs) {
-    const row = new Setting(box).setName(job);
-    rowIcon(row.controlEl, "pencil", t.admin.renameJob(job), t.admin.renameTitle, () => renameForm(ctx, job));
-    rowIcon(row.controlEl, "trash-2", t.admin.removeJob(job), t.page.delete, () => void withoutDialog(save(ctx, removeJob(rules, job), t.status.jobsSaved)));
-  }
-}
-
-function jobForm(ctx: AdminContext): void {
-  new FormModal(ctx.app, t.admin.addJob, [{ key: "job", label: t.admin.jobLabel, kind: "text", value: "", placeholder: t.admin.jobPlaceholder }], t.admin.create, async (v) => {
-    const next = addJob(ctx.groups.rules, v.job ?? "");
-    if (next === null) return { field: "job", message: t.admin.jobInvalid };
-    await save(ctx, next, t.status.jobsSaved);
-    return null;
-  }).open();
-}
-
-/** The job gets its new name in the list and in all groups that use it, in one step. */
-function renameForm(ctx: AdminContext, job: string): void {
-  new FormModal(ctx.app, t.admin.renameTitle, [{ key: "job", label: t.admin.jobLabel, description: t.admin.renameNote, kind: "text", value: job }], t.form.save, async (v) => {
-    const next = renameListedJob(ctx.groups.rules, job, v.job ?? "");
-    if (next === null) return { field: "job", message: t.admin.jobInvalid };
-    if (next.name === job) return null;
-    const sets = ctx.groups.sets.flatMap((set) => {
-      const renamed = renameJob(set, job, next.name);
-      return renamed === set ? [] : [groupSetChange(ctx.store.root, set.id, renamed)];
-    });
-    await ctx.write([groupRulesChange(ctx.store.root, next.rules), ...sets], t.status.jobsSaved);
-    return null;
-  }).open();
+  const { rules, sets } = ctx.groups;
+  const { root } = ctx.store;
+  renderTextList(main, ctx, {
+    key: "job",
+    words: t.admin.jobs,
+    texts: rules.jobs,
+    save: (jobs, renamed) => {
+      const changed = renamed ? sets.flatMap((set) => {
+        const next = renameJob(set, renamed.from, renamed.to);
+        return next === set ? [] : [groupSetChange(root, set.id, next)];
+      }) : [];
+      return ctx.write([groupRulesChange(root, { ...rules, jobs }), ...changed], t.status.jobsSaved);
+    },
+  });
 }

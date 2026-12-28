@@ -4,15 +4,16 @@ import { button, manualMark } from "./view-widgets.js";
 import { courseScale, marksOf } from "./marks.js";
 import { decimal, renderLine } from "./charts.js";
 import { entryShort } from "./data-sheet.js";
-import { explainStudent, Fraction, formatFraction, formatPercent, formatNumber, remarksSchema, manualGradesSchema, type Category, type Entry, shownDecimal } from "../../src/core/index.js";
+import { explainStudent, Fraction, formatFraction, formatPercent, formatNumber, manualGradesSchema, type Category, type Entry, shownDecimal } from "../../src/core/index.js";
 import { exportDataSheets } from "./view-print.js";
 import { json, shortDate, showsEntryLine, today } from "./view-helpers.js";
 import { renderPreviousChoice, selectStudent } from "./view-table.js";
 import { setIcon } from "obsidian";
-import { setRemark, setManualGrade } from "./grade-book.js";
+import { setManualGrade } from "./grade-book.js";
 import { text, MAX_REASON, PANEL_ID } from "./view-shared.js";
 import { withTopic } from "./topic.js";
 import { writeStudentNote } from "./view-notes.js";
+import { remarkInput } from "./view-remark.js";
 import { inOrder } from "./view-write.js";
 
 function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
@@ -162,51 +163,6 @@ export function renderRemarks(view: GradesView, panel: HTMLElement, row: Row): v
       remarkInput(view, note, row, remark.date, remark.note, () => edit.removeClass("classbinder-hidden"));
     };
   }
-}
-
-/** Replaces the text of a remark with a field: Enter or leaving saves, Esc cancels, empty deletes. */
-export function remarkInput(view: GradesView, target: HTMLElement, row: Row, date: string, current: string, onCancel: () => void): void {
-  const shown = target.getText();
-  target.empty();
-  const input = target.createEl("input", {
-    type: "text",
-    cls: "classbinder-remark-input",
-    attr: { maxlength: "500", placeholder: text.remarkPlaceholder, "aria-label": text.remarkButton(row.label) },
-  });
-  input.value = current;
-  let done = false;
-  const finish = (save: boolean) => {
-    if (done) return;
-    done = true;
-    if (save && input.value.trim() !== current) {
-      void saveRemark(view, row, date, input.value);
-      return;
-    }
-    target.setText(shown);
-    onCancel();
-    if (view.mode.kind === "lesson") view.render();
-  };
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      finish(true);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      finish(false);
-    }
-  });
-  input.addEventListener("blur", () => finish(true));
-  input.focus();
-}
-
-async function saveRemark(view: GradesView, row: Row, date: string, note: string): Promise<void> {
-  const status = note.trim() === "" ? text.remarkRemoved(row.label) : text.remarkSaved(row.label);
-  await inOrder(view, () => {
-    const { course, paths, remarks } = view.data!;
-    const list = setRemark(remarks, { studentId: row.studentId, courseId: course.id, date, note });
-    return view.write([{ path: paths.remarks, content: json(remarksSchema.parse(list)) }], status);
-  });
 }
 
 function entryText(view: GradesView, entry: Entry, row: Row): string {

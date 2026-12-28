@@ -6,7 +6,7 @@ import { button, renderStatus } from "./view-widgets.js";
 import { isTyping, markText, shownDate } from "./view-helpers.js";
 import { lessonMarks, setLessonMark, type Mark } from "./grade-book.js";
 import { openPrint } from "./view-print.js";
-import { remarkInput } from "./view-panel.js";
+import { remarkInput } from "./view-remark.js";
 import { sortRows, type Row, type Table } from "./table-model.js";
 import { text, GRADES } from "./view-shared.js";
 import { writeStudentNote } from "./view-notes.js";
@@ -125,7 +125,7 @@ export function lessonRemark(view: GradesView, item: HTMLElement, row: Row, date
   setIcon(writeNote, "notebook-pen");
   writeNote.addEventListener("click", () => writeStudentNote(view, row.studentId));
   const open = cell.createEl("button", {
-    cls: "clickable-icon classbinder-remark-button",
+    cls: "clickable-icon classbinder-remark-button classbinder-remark-open",
     attr: { type: "button", "aria-label": text.remarkButton(row.label), tabindex: "-1" },
   });
   setIcon(open, current ? "message-square-text" : "message-square-plus");
@@ -133,7 +133,11 @@ export function lessonRemark(view: GradesView, item: HTMLElement, row: Row, date
   const start = () => {
     view.focusIndex = index;
     open.addClass("classbinder-hidden");
-    remarkInput(view, note, row, date, current, () => open.removeClass("classbinder-hidden"));
+    cell.addClass("is-editing");
+    remarkInput(view, note, row, date, current, () => {
+      open.removeClass("classbinder-hidden");
+      cell.removeClass("is-editing");
+    });
   };
   open.addEventListener("click", start);
   note.addEventListener("click", () => !note.querySelector("input") && start());
@@ -168,7 +172,7 @@ export function onLessonKey(view: GradesView, event: KeyboardEvent): void {
   else if (key === "b" && row) {
     event.preventDefault();
     const items = view.contentEl.querySelectorAll<HTMLElement>(".classbinder-entry-row");
-    items[view.focusIndex]?.querySelector<HTMLElement>(".classbinder-remark-button")?.click();
+    items[view.focusIndex]?.querySelector<HTMLElement>(".classbinder-remark-open")?.click();
     return;
   }
   else if (key === "delete" || key === "backspace") mark = null;

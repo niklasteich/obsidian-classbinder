@@ -708,6 +708,34 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   width: 100%;
 }
 
+.classbinder-remark-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  width: 100%;
+}
+
+/* While it is written the remark is a field with buttons, not one cut-off line. */
+.classbinder-remark-text:has(.classbinder-remark-editor) {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* Short texts to tap, on or off, as many as there are. */
+.classbinder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.classbinder-view .classbinder-chip {
+  font-size: var(--font-ui-smaller);
+  height: auto;
+  min-height: 28px;
+  padding: var(--size-2-1) var(--size-4-2);
+  white-space: normal;
+}
+
 .classbinder-remarks {
   margin: 0;
   padding: 0;
@@ -941,6 +969,11 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   .classbinder-body.is-lesson .classbinder-remark-cell {
     grid-column: 2;
     grid-row: 1;
+  }
+
+  .classbinder-body.is-lesson .classbinder-remark-cell.is-editing {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .classbinder-body.is-lesson .classbinder-mark-group {
@@ -2734,6 +2767,17 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   padding-inline: var(--size-4-2) var(--size-4-3);
 }
 
+.classbinder-text-list .classbinder-groups-grip {
+  cursor: grab;
+  padding: var(--size-4-1);
+}
+
+/* The mouse drags a row anywhere: its text must not be marked meanwhile. */
+.classbinder-text-list [data-person] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .classbinder-groups-page [data-person] {
   cursor: grab;
   -webkit-user-select: none;
@@ -2771,11 +2815,11 @@ body.is-mobile .classbinder-groups-grip {
   width: var(--icon-s);
 }
 
-.classbinder-groups-page .is-dragged {
+:is(.classbinder-groups-page, .classbinder-text-list) .is-dragged {
   opacity: 0.4;
 }
 
-.classbinder-groups-page .is-target {
+:is(.classbinder-groups-page, .classbinder-text-list) .is-target {
   outline: 2px solid var(--interactive-accent);
   outline-offset: 1px;
 }

@@ -365,12 +365,12 @@ describe("the jobs of the groups", () => {
       renderAdminSection(o.view, root as never);
       return root;
     };
-    await press(labelled(admin(), t.admin.renameJob(second)));
-    fill(t.admin.jobLabel, first.toUpperCase());
+    await press(labelled(admin(), t.admin.jobs.rename(second)));
+    fill(t.admin.jobs.label, first.toUpperCase());
     pressButton(t.form.save);
     await settle();
-    expect(texts(lastModal().contentEl)).toContain(t.admin.jobInvalid);
-    fill(t.admin.jobLabel, "Uhr");
+    expect(texts(lastModal().contentEl)).toContain(t.admin.jobs.invalid);
+    fill(t.admin.jobs.label, "Uhr");
     pressButton(t.form.save);
     await settle();
     expect(o.view.groups.rules.jobs.slice(0, 2)).toEqual([first, "Uhr"]);

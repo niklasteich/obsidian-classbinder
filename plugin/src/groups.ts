@@ -6,8 +6,8 @@
 import { z } from "zod";
 import { studentId } from "../../src/core/index.js";
 import { jobForNewcomer, passJobsOn, withoutJobs } from "./group-jobs.js";
-import { JOB_MAX } from "./group-rules.js";
 import { homeCount, TOPICS_MAX, TOPICS_MIN } from "./jigsaw-plan.js";
+import { TEXT_MAX } from "./text-list.js";
 import { divisionsOf, missingTopics, topicCount, topicFor, topicsIn, withFirstTopics, withTopic, withTopics } from "./jigsaw.js";
 
 export const SET_NAME_MAX = 80;
@@ -16,7 +16,7 @@ export const TOPIC_MAX = 60;
 export const SIZES = [2, 3, 4, 5, 6] as const;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const job = z.string().trim().min(1).max(JOB_MAX);
+const job = z.string().trim().min(1).max(TEXT_MAX);
 const groupSchema = z.strictObject({
   /** Empty: "Gruppe 1", by its place. */
   name: z.string().max(GROUP_NAME_MAX),

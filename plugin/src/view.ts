@@ -30,6 +30,7 @@ import { renderPanel } from "./view-panel.js";
 import { renderStats } from "./view-stats.js";
 import { renderTabBar, renderToolbar } from "./view-toolbar.js";
 import { renderTable } from "./view-table.js";
+import type { TextList } from "./text-list-store.js";
 import type { StoreState } from "./store-setup.js";
 import { backUpOncePerDay, isEditingSettings, loadLists, reloadCourse, reloadStore, rememberCourse, selectCourse } from "./view-data.js";
 import { inOrder, reloadAfter, reloadKeepingStatus, saveEntries, setTermClosed, undoLast, writeChanges } from "./view-write.js";
@@ -67,6 +68,8 @@ export class GradesView extends ItemView {
   /** The groups of the store with the constellation rules, and the control on the page of a set that keeps the keyboard. */
   groups: LoadedGroups = noGroups();
   groupsFocus: string | null = null;
+  /** The snippets offered for a remark. */
+  snippets: TextList = { texts: [], isBroken: false };
   /** Read when the print dialog opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
   /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tabs "Listen" and "Gruppen" (null: the class of the grades); kept while the page is drawn again. */

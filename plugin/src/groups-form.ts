@@ -1,7 +1,7 @@
 /** The form "Neue Gruppen" / "Gruppeneinstellungen": its fields and what they mean. */
 import { messages } from "../../src/core/index.js";
 import type { FormField, FormProblem } from "./form-modal.js";
-import { cleanJob, knownJob } from "./group-rules.js";
+import { cleanText, knownText } from "./text-list.js";
 import { isHandy, JIGSAW_MIN, jigsawPlan, sizeAdvice, suggestedTopics, topicChoices, topicLimit, TOPICS_MIN } from "./jigsaw-plan.js";
 import { SET_NAME_MAX, SIZES, TOPIC_MAX, type GroupSet, type GroupSetEdit } from "./groups.js";
 
@@ -120,7 +120,7 @@ const ownJobs = (chosen: readonly string[], listed: readonly string[]): string[]
 /** The jobs of a set: those of the administration to tick, and its own. */
 export const jobFields = (chosen: readonly string[], listed: readonly string[]): FormField[] => [
   { key: "jobs", label: t.jobs, description: t.jobsDescription, kind: "checklist", value: listed.filter((job) => chosen.includes(job)).join("\n"), options: listed.map((job) => [job, job] as const) },
-  { key: "ownJobs", label: t.ownJobs, description: t.ownJobsDescription, kind: "list", value: ownJobs(chosen, listed).join("\n"), placeholder: t.ownJobPlaceholder, list: { add: t.addOwnJob, remove: messages.plugin.groups.admin.removeJob } },
+  { key: "ownJobs", label: t.ownJobs, description: t.ownJobsDescription, kind: "list", value: ownJobs(chosen, listed).join("\n"), placeholder: t.ownJobPlaceholder, list: { add: t.addOwnJob, remove: messages.plugin.groups.admin.jobs.remove } },
 ];
 
 export interface ChosenJobs {
@@ -131,9 +131,9 @@ export interface ChosenJobs {
 
 /** The jobs that were chosen. An own job that is also in the list is the one of the list, whatever its case. */
 export function readJobs(v: Record<string, string>, before: readonly string[], listed: readonly string[]): ChosenJobs {
-  const typed = (v.ownJobs ?? "").split("\n").map((line) => knownJob(listed, cleanJob(line)) ?? cleanJob(line));
-  const jobs = [...linesOf(v.jobs), ...typed].filter((job, index, all) => job !== "" && knownJob(all, job) === job && all.indexOf(job) === index);
-  const renamed = ownJobs(before, listed).flatMap((from, line): [string, string][] => (typed[line] ? [[from, knownJob(jobs, typed[line]) ?? typed[line]]] : []));
+  const typed = (v.ownJobs ?? "").split("\n").map((line) => knownText(listed, cleanText(line)) ?? cleanText(line));
+  const jobs = [...linesOf(v.jobs), ...typed].filter((job, index, all) => job !== "" && knownText(all, job) === job && all.indexOf(job) === index);
+  const renamed = ownJobs(before, listed).flatMap((from, line): [string, string][] => (typed[line] ? [[from, knownText(jobs, typed[line]) ?? typed[line]]] : []));
   return { jobs, renamed: renamed.filter(([from, to]) => from !== to) };
 }
 

@@ -4,8 +4,8 @@
  */
 import { z } from "zod";
 import { studentId } from "../../src/core/index.js";
+import { TEXT_MAX } from "./text-list.js";
 
-export const JOB_MAX = 60;
 const MIN_PEOPLE = 2;
 
 /** Every kind of rule is a line in COSTS; "fresh" looks at the groups before and names no people. */
@@ -21,7 +21,7 @@ export const groupRulesSchema = z.strictObject({
   version: z.literal(1),
   /** The first line matters most; every kind stands here once. */
   order: z.array(z.strictObject({ kind: z.enum(RULE_KINDS), isOn: z.boolean() })).refine((order) => RULE_KINDS.every((k) => order.filter((r) => r.kind === k).length === 1)),
-  jobs: z.array(z.string().trim().min(1).max(JOB_MAX)),
+  jobs: z.array(z.string().trim().min(1).max(TEXT_MAX)),
   classes: z.record(z.string(), classRules),
 });
 
@@ -53,25 +53,6 @@ export function moveRule(rules: GroupRules, index: number, by: 1 | -1): GroupRul
 }
 
 export const switchRule = (rules: GroupRules, kind: RuleKind, isOn: boolean): GroupRules => ({ ...rules, order: rules.order.map((r) => (r.kind === kind ? { kind, isOn } : r)) });
-
-export const cleanJob = (name: string): string => name.replace(/\s+/g, " ").trim().slice(0, JOB_MAX).trim();
-/** A job of the list, whatever its case. */
-export const knownJob = (jobs: readonly string[], name: string): string | undefined => jobs.find((j) => j.toLowerCase() === name.toLowerCase());
-
-/** Null when the job is there already or empty. */
-export function addJob(rules: GroupRules, name: string): GroupRules | null {
-  const clean = cleanJob(name);
-  return clean === "" || knownJob(rules.jobs, clean) !== undefined ? null : { ...rules, jobs: [...rules.jobs, clean] };
-}
-
-/** The job keeps its place; `name` is how it is called now. Null when another job has that name or it is empty. */
-export function renameListedJob(rules: GroupRules, job: string, name: string): { rules: GroupRules; name: string } | null {
-  const clean = cleanJob(name);
-  if (clean === "" || knownJob(rules.jobs.filter((j) => j !== job), clean) !== undefined) return null;
-  return { rules: { ...rules, jobs: rules.jobs.map((j) => (j === job ? clean : j)) }, name: clean };
-}
-
-export const removeJob = (rules: GroupRules, name: string): GroupRules => ({ ...rules, jobs: rules.jobs.filter((j) => j !== name) });
 
 /** What the arrangement is judged by: the rules of the class and the groups its people were in before. */
 export interface Constellation {

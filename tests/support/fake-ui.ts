@@ -138,6 +138,9 @@ export class FakeEl {
   fire(name: string, event: object = {}) {
     for (const fn of this.listeners.get(name) ?? []) fn({ ...event });
   }
+  click() {
+    this.fire("click", { stopPropagation: () => undefined });
+  }
   /** Every element below this one, in document order. */
   all(): FakeEl[] {
     return this.children.flatMap((c) => [c, ...c.all()]);
@@ -227,6 +230,10 @@ export class FakeSetting {
       options,
       addOption(value: string, label: string) {
         options.push([value, label]);
+        return d;
+      },
+      addOptions(all: Record<string, string>) {
+        options.push(...Object.entries(all));
         return d;
       },
       setValue(v: string) {

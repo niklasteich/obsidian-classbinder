@@ -9,6 +9,7 @@ import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { onLessonKey, renderLesson, setMark } from "../../plugin/src/view-lesson.js";
 import type { Mark } from "../../plugin/src/grade-book.js";
+import { sortRows } from "../../plugin/src/table-model.js";
 import { FakeEl, focused } from "../support/fake-ui.js";
 import { ENTRIES, openGradesView, settle } from "../support/grades-view.js";
 
@@ -90,5 +91,59 @@ describe("plugin: saving in \"grade a lesson\"", () => {
     t.disk.failWrite.clear();
     await t.mark("TZ547", 2);
     expect(t.ofLesson().map((e) => [e.studentId, e.value])).toEqual([["TZ547", 2]]);
+  });
+});
+
+describe("plugin: snippets for the remark in \"grade a lesson\"", () => {
+  const REMARKS = "Store/courses/AX23-D/remarks.json";
+  const saved = (t: Awaited<ReturnType<typeof open>>, id: string) => (JSON.parse(t.disk.files.get(REMARKS)!) as { studentId: string; date: string; note: string }[]).find((r) => r.studentId === id && r.date === lesson.date)?.note;
+  const draw = (t: Awaited<ReturnType<typeof open>>) => {
+    const root = new FakeEl("div");
+    const mode = t.view.mode as unknown as { date: string; category: never };
+    renderLesson(t.view, root as never, t.view.table()!, mode.date, mode.category);
+    return root;
+  };
+  const chip = (root: FakeEl, label: string) => root.all().find((e) => e.classes.has("classbinder-chip") && e.textContent === label)!;
+  const start = async () => {
+    const t = await open();
+    const root = draw(t);
+    root.querySelector(".classbinder-remark-open")!.fire("click");
+    return { t, root, input: root.querySelector(".classbinder-remark-input")!, editor: root.querySelector(".classbinder-remark-editor")! };
+  };
+  const enter = async (input: FakeEl, editor: FakeEl) => {
+    editor.fire("keydown", { key: "Enter", target: input, preventDefault: () => undefined });
+    await settle();
+  };
+
+  it("go in and out by a tap and are saved with what was typed", async () => {
+    const { t, root, input, editor } = await start();
+    const [first, second] = text.snippets.start as readonly string[];
+    input.value = "Tafel";
+    input.fire("input");
+    chip(root, first!).fire("click");
+    chip(root, second!).fire("click");
+    expect(input.value).toBe(`Tafel, ${first}, ${second}`);
+    expect(chip(root, first!).attrs["aria-pressed"]).toBe("true");
+    chip(root, first!).fire("click");
+    expect(chip(root, first!).attrs["aria-pressed"]).toBe("false");
+    await enter(input, editor);
+    const id = sortRows(t.view.table()!.rows, { column: "name", ascending: true })[0]!.studentId;
+    expect(saved(t, id)).toBe(`Tafel, ${second}`);
+  });
+
+  it("say when there is no room left, and change nothing", async () => {
+    const { root, input } = await start();
+    input.value = "x".repeat(499);
+    chip(root, text.snippets.start[0]!).fire("click");
+    expect(input.value).toHaveLength(499);
+    expect(shown).toEqual([text.snippets.full(500)]);
+  });
+
+  it("opens the remark with the key B, not the note of the person", async () => {
+    const t = await open();
+    const root = draw(t);
+    (t.view as unknown as { contentEl: FakeEl }).contentEl.appendChild(root);
+    press(t.view, "b");
+    expect(root.querySelector(".classbinder-remark-input")).not.toBeNull();
   });
 });

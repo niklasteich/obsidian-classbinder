@@ -153,10 +153,4 @@ describe("the rules themselves", () => {
     expect(r.moveRule(base, 0, -1)).toBe(base);
     expect(r.moveRule(base, 0, 1).order.map((o) => o.kind)).toEqual(["together", "apart", "spread", "fresh"]);
   });
-  it("know every job once", () => {
-    expect(r.addJob(base, " zeitwache ")).toBeNull();
-    expect(r.addJob(base, "  ")).toBeNull();
-    expect(r.addJob(base, "Technik")!.jobs).toEqual(["Zeitwache", "Technik"]);
-    expect(r.removeJob(base, "Zeitwache").jobs).toEqual([]);
-  });
 });
