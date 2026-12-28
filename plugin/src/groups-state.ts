@@ -64,15 +64,12 @@ export function drawState(main: HTMLElement, set: GroupSet, count: { open: numbe
   line.createSpan({ text: hint });
 }
 
-/** The constellation rules: whether they are kept, the switch and the way to them. Never whom they are about, so the class may see the line. */
+/**
+ * The constellation rules: the switch, the way to them and whether they are kept. Never whom they are about, so the class
+ * may see the line. While they are off the verdict only keeps its place, so nothing moves under the pointer.
+ */
 export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, isComplete: boolean, openRules: () => void): void {
-  const broken = hasPeople(set) && isComplete && set.usesRules ? brokenRules(divisionsOf(set), constellationOf(view, set)) : null;
   const rules = main.createDiv({ cls: "classbinder-groups-state classbinder-groups-rules" });
-  if (broken !== null) {
-    const kept = rules.createSpan({ cls: "classbinder-groups-verdict" });
-    setIcon(kept.createSpan({ cls: broken.length > 0 ? "classbinder-groups-broken" : "classbinder-groups-kept", attr: { "aria-hidden": "true" } }), broken.length > 0 ? "alert-triangle" : "check");
-    kept.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) : t.page.rulesKept });
-  }
   const label = rules.createEl("label", { cls: "classbinder-check" });
   const box = label.createEl("input", { type: "checkbox", attr: { "data-key": "use-rules" } });
   box.checked = set.usesRules;
@@ -82,4 +79,13 @@ export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, is
     void changeSet(view, set.id, (s) => ({ ...s, usesRules: box.checked }), t.status.mixingSaved);
   });
   rules.createEl("button", { cls: "classbinder-groups-link", text: t.page.rulesLink, attr: { type: "button" } }).addEventListener("click", openRules);
+  if (hasPeople(set) && isComplete) drawVerdict(view, rules, set);
+}
+
+function drawVerdict(view: GradesView, rules: HTMLElement, set: GroupSet): void {
+  const broken = brokenRules(divisionsOf(set), constellationOf(view, set));
+  const isKept = broken.length === 0;
+  const verdict = rules.createSpan({ cls: `classbinder-groups-verdict${set.usesRules ? "" : " is-off"}` });
+  setIcon(verdict.createSpan({ cls: isKept ? "classbinder-groups-kept" : "classbinder-groups-broken", attr: { "aria-hidden": "true" } }), isKept ? "check" : "alert-triangle");
+  verdict.createSpan({ text: isKept ? t.page.rulesKept : t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) });
 }

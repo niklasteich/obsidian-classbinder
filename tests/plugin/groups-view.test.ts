@@ -476,6 +476,25 @@ describe("the page while the class may see it", () => {
     for (const id of ids) expect(said).not.toContain(labelOf(id));
   });
 
+  it("says it behind the switch and the link, and keeps the place free while the rules are off", async () => {
+    await create();
+    await press(byText(page(), t.page.distribute));
+    const line = () => page().all().find((e) => e.classes.has("classbinder-groups-rules"))!;
+    const verdict = () => line().children.at(-1)!;
+    expect(line().children).toHaveLength(3);
+    expect(line().children[0]!.classes.has("classbinder-check")).toBe(true);
+    expect(line().children[1]!.textContent).toBe(t.page.rulesLink);
+    expect(texts(verdict())).toContain(t.page.rulesKept);
+    expect(verdict().classes.has("is-off")).toBe(false);
+    const box = key(line(), "use-rules")!;
+    box.checked = false;
+    box.fire("change");
+    await settle();
+    expect(line().children).toHaveLength(3);
+    expect(texts(verdict())).toContain(t.page.rulesKept);
+    expect(verdict().classes.has("is-off")).toBe(true);
+  });
+
   it("keeps the keyboard on the button that was used, or on its neighbour when it is gone", async () => {
     await create();
     await press(byText(page(), t.page.distribute));

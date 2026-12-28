@@ -2552,6 +2552,10 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   gap: var(--size-4-3);
 }
 
+.classbinder-groups-verdict.is-off {
+  visibility: hidden;
+}
+
 .classbinder-groups-kept,
 .classbinder-groups-broken {
   display: inline-flex;
