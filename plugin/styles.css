@@ -2902,7 +2902,9 @@ body.is-mobile .classbinder-groups-grip {
   width: 100%;
 }
 
+/* Obsidian's own ×, which newer versions call "header button": the wheel has one of its own in its bar. */
 .classbinder-wheel > .modal-close-button,
+.classbinder-wheel > .modal-header-button,
 .classbinder-wheel > .modal-header {
   display: none;
 }
@@ -2911,6 +2913,8 @@ body.is-mobile .classbinder-groups-grip {
   height: 100%;
   margin: 0;
   overflow: auto;
+  /* The frame of the focused button stands outside of it and would be cut off. */
+  padding: var(--size-4-1);
 }
 
 .classbinder-wheel-page {

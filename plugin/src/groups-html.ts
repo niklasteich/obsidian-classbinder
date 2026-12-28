@@ -19,6 +19,8 @@ export interface GroupsPrint {
 
 const t = messages.plugin.groups;
 const CARDS_PER_PAGE = 8;
+/** More people than this do not fit on half a sheet in the large letters. */
+const LARGE_LETTERS = 9;
 
 const STYLE = `<style>
 @page { size: A4; margin: 10mm; }
@@ -41,7 +43,9 @@ h2 { font-size: 12pt; font-weight: 600; margin: 6mm 0 2mm; }
 .side.back { transform: rotate(180deg); }
 .side.front { border-top: 0.4pt dashed #888; }
 .side .title { font-size: 40pt; font-weight: 700; line-height: 1.1; margin-bottom: 6mm; overflow-wrap: anywhere; }
-.side .member { font-size: 17pt; margin-top: 1.5mm; }
+.side .member { font-size: 17pt; margin-top: 1.5mm; max-width: 100%; overflow-wrap: anywhere; }
+.side.many .title { font-size: 28pt; margin-bottom: 3mm; }
+.side.many .member { font-size: 12pt; margin-top: 0.8mm; }
 .side .job { color: #444; }
 .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .group { border: 0.6pt solid #333; border-radius: 2mm; padding: 3mm 4mm; break-inside: avoid; }
@@ -90,7 +94,7 @@ function cards(p: GroupsPrint): string {
 }
 
 function tents(p: GroupsPrint): string {
-  const half = (g: PrintedGroup, cls: string) => `<div class="side ${cls}"><div class="title">${e(g.title)}</div>${g.members.map((m) => `<div class="member">${e(m.name)}${m.note === "" ? "" : ` <span class="job">· ${e(m.note)}</span>`}</div>`).join("")}</div>`;
+  const half = (g: PrintedGroup, cls: string) => `<div class="side ${cls}${g.members.length > LARGE_LETTERS ? " many" : ""}"><div class="title">${e(g.title)}</div>${g.members.map((m) => `<div class="member">${e(m.name)}${m.note === "" ? "" : ` <span class="job">· ${e(m.note)}</span>`}</div>`).join("")}</div>`;
   return sidesToPrint(p).flatMap((side) => groupsOf(p, side)).map((g) => `<div class="page tent">${half(g, "back")}${half(g, "front")}</div>`).join("");
 }
 

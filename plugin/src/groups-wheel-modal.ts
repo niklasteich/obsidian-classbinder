@@ -6,7 +6,8 @@ import { Modal, Notice, setIcon, setTooltip } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { coverJobs } from "./group-jobs.js";
 import { openPeople, readyForPeople, takeSeat, type GroupSet } from "./groups.js";
-import { currentGroup, drawNext, firstNames, nextPerson, shownWheel, startWheel, stopAngle, type Wheel } from "./group-wheel.js";
+import { firstNamesOf } from "./first-names.js";
+import { currentGroup, drawNext, nextPerson, shownWheel, startWheel, stopAngle, type Wheel } from "./group-wheel.js";
 import { sidesOf, type GroupSide } from "./jigsaw.js";
 import { sideLabel } from "./groups-cards.js";
 import { absentNow, begunToday, changeSet, mixInput } from "./groups-save.js";
@@ -36,17 +37,6 @@ export function openWheel(view: GradesView, set: GroupSet): void {
 /** The finished groups for the class, without the wheel. */
 export const showGroups = (view: GradesView, set: GroupSet): void => new WheelModal(view, set, shownWheel(set, sidesOf(set)[0]!, absentNow(view))).open();
 
-/** First names for the class; codes while the names are hidden or for whom none is known. */
-function labelsOf(view: GradesView, ids: readonly string[]): (id: string) => string {
-  if (!view.plugin.settings.showNames) return (id) => id;
-  const people = ids.flatMap((id) => {
-    const person = view.people.get(id);
-    return person ? [{ id, firstName: person.firstName, lastName: person.lastName }] : [];
-  });
-  const names = firstNames(people);
-  return (id) => names.get(id) ?? id;
-}
-
 class WheelModal extends Modal {
   /** The kind of groups on show: another one than the wheel fills only when all are full. */
   private side: GroupSide;
@@ -67,7 +57,7 @@ class WheelModal extends Modal {
     this.side = wheel.side;
     this.openedBy = view.groupsFocus;
     this.undoBefore = view.undoSteps.length;
-    this.labelOf = labelsOf(view, wheel.groups.flatMap((g) => g.members));
+    this.labelOf = firstNamesOf(view, wheel.groups.flatMap((g) => g.members));
   }
 
   onOpen(): void {

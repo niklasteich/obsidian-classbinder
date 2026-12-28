@@ -32,6 +32,12 @@ describe("printing the groups", () => {
     expect(count(html, 'class="page tent"')).toBe(3);
     expect(count(html, "Name P000")).toBe(2);
   });
+  it("sets the letters of a sign smaller when many people are on it", () => {
+    let set = build("groups");
+    expect(print(set, "tents")).not.toContain("side front many");
+    for (const id of people) set = movePerson(set, id, 0, new Set());
+    expect(count(print(set, "tents"), "side front many")).toBe(1);
+  });
   it("prints cards of their own for the expert groups and the home groups", () => {
     const set = build("jigsaw", ["Klassen", "Vererbung"]);
     const experts = print(set, "cards", ["experts"]);

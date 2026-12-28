@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { defaultGroupRules, type Constellation } from "../../plugin/src/group-rules.js";
 import type { MixInput } from "../../plugin/src/group-mix.js";
-import { currentGroup, drawNext, firstNames, nextPerson, startWheel, stopAngle, type Wheel } from "../../plugin/src/group-wheel.js";
+import { currentGroup, drawNext, nextPerson, startWheel, stopAngle, type Wheel } from "../../plugin/src/group-wheel.js";
+import { firstNames } from "../../plugin/src/first-names.js";
 import { movePerson, newGroupSet, type GroupSet } from "../../plugin/src/groups.js";
 import { colorOf } from "../../plugin/src/wheel-drawing.js";
 
