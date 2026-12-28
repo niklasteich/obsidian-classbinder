@@ -4,7 +4,7 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 
 ## 1.7.1 – 2026-12-28
 
-- Changed: the English interface calls the lists of a class **checklists**: tab, buttons, dialogs, messages and print. Nothing changes in the German interface, in how the plugin works, in your data or in calculated grades.
+- Changed: the English interface calls the lists of a class **checklists**: tab, buttons, dialogs, messages and print. Groups for the **jigsaw method** are called by that full name. Nothing changes in the German interface, in how the plugin works, in your data or in calculated grades.
 
 ## 1.7.0 – 2026-12-28
 

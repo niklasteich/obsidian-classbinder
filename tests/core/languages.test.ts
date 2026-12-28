@@ -49,6 +49,12 @@ describe("core: languages", () => {
     expect(settings.openViewDescription).toContain("checklists");
   });
 
+  it("names the jigsaw method in full in English, as the word alone is a puzzle or a saw", () => {
+    const { groups } = translations.en!.plugin;
+    expect(texts(groups).filter((text) => /jigsaw(?! method)/i.test(text))).toEqual([]);
+    expect(groups.jigsaw).toBe("Jigsaw method");
+  });
+
   it("keeps the text groups when switching, so captured groups stay valid", () => {
     const group = messages.plugin;
     useLanguage("en");
