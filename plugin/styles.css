@@ -2893,6 +2893,11 @@ body.is-mobile .classbinder-groups-grip {
   min-height: 100%;
 }
 
+/* In a window without a title bar the buttons of the window lie over the page: the top line stays free for them. */
+.is-hidden-frameless:not(.is-fullscreen) .classbinder-wheel-page {
+  padding-top: var(--header-height);
+}
+
 .classbinder-wheel-bar,
 .classbinder-wheel-duration {
   align-items: center;
