@@ -81,11 +81,11 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Lists and make-up**
 
-- **Tick lists** (own tab *Lists*): per class, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, an optional due date (an overdue list is flagged in words and with a warning on the tab), an optional remark per person, the filter *Open only* and a totals row ("22 of 24", "€270 of €360"). Lists can be exported as CSV (you choose names and codes, the columns and the rows: all, open only or done only) and printed with ticks, empty to tick by hand, or open only (A4, black and white, up to 30 on one page). They hold codes, never names. A list with amounts is a tally, not a till; check with your school first.
+- **Checklists** (own tab *Lists*): per class, with columns to tick for every student ("slip handed in", "money paid"), an optional amount per person, an optional due date (an overdue list is flagged in words and with a warning on the tab), an optional remark per person, the filter *Open only* and a totals row ("22 of 24", "€270 of €360"). Lists can be exported as CSV (you choose names and codes, the columns and the rows: all, open only or done only) and printed with ticks, empty to tick by hand, or open only (A4, black and white, up to 30 on one page). They hold codes, never names. A list with amounts is a tally, not a till; check with your school first.
 - **Make-up list:** in the print dialog of the grades (*Make-up list*): worked out from the entries, with no upkeep: who was excused from a written or partial assessment and has no result yet, for the class (all subjects) or for all classes. You untick people who should not be on the sheet; the choice is not saved.
 - **Results from a file:** *Fill from CSV* in the entry of an assessment fills the table from a CSV file with code or name and value (the code is the unambiguous choice). Unclear lines are listed and decided by you, existing entries are never overwritten silently, and nothing is saved until you press *Save results*.
 
-![Tick list of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export, archive and delete](docs/assets/en/lists.png)
+![Checklist of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export, archive and delete](docs/assets/en/lists.png)
 
 **Groups**
 
