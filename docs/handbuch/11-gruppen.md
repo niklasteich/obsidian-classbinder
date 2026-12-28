@@ -44,9 +44,9 @@ Mit dem **Glücksrad** lost du die Gruppen vor der Klasse aus. Es füllt das gan
 
 ![Glücksrad während des Auslosens: links das Rad mit Vornamen, rechts die Gruppen, die sich füllen](bilder/groups-wheel.png)
 
-Wer schon in einer Gruppe ist, steht von Anfang an dort: Das Glücksrad nimmt, was feststeht, und lost nur die Offenen aus. Auch dabei gelten deine Konstellationsregeln; zu sehen ist davon nichts. Die **Drehdauer** (2 bis 10 Sekunden) und das Klickgeräusch stellst du oben ein.
+Wer schon in einer Gruppe ist, bleibt dort; nur die Offenen verteilt das Glücksrad neu. Gezeigt werden trotzdem alle Namen von vorn, damit die Klasse nicht sieht, was schon feststand. Auch dabei gelten deine Konstellationsregeln; zu sehen ist davon nichts. Die **Drehdauer** (2 bis 10 Sekunden) und das Klickgeräusch stellst du oben ein.
 
-Sind alle eingeteilt, zeigt das Symbol **Anzeigen** die Gruppen auch ohne Glücksrad groß an.
+Sind alle eingeteilt, zeigt das Symbol **Anzeigen** die Gruppen auch ohne Glücksrad groß an. Beide Seiten sind hell oder dunkel, je nachdem, wie du Obsidian eingestellt hast.
 
 ## Konstellationsregeln
 
