@@ -94,7 +94,8 @@ export default class ClassbinderPlugin extends Plugin {
     }
   }
 
-  private async openView(): Promise<GradesView> {
+  /** Opens the grades view, or shows the one that is open. */
+  async openView(): Promise<GradesView> {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = workspace.getLeavesOfType(VIEW_TYPE)[0] ?? null;
     if (!leaf) {

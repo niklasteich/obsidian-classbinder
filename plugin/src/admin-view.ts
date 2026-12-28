@@ -1,6 +1,6 @@
 import { GRADES_ICON } from "./view-shared.js";
 import type { AdminClass, StoreData } from "./store.js";
-import type { CourseResult } from "../../src/core/index.js";
+import type { Course, CourseResult } from "../../src/core/index.js";
 import type { FileAccess } from "./file-access.js";
 import type { FileChange } from "./changes.js";
 import type { PendingDialog } from "./next-step.js";
@@ -61,6 +61,9 @@ export interface AdminContext {
   write: (changes: FileChange[], status: string) => Promise<void>;
   /** Calculated result of a course, for taking its final grades into the next term. */
   courseResult: (courseId: string) => Promise<CourseResult>;
+  /** The subject to start grading a class with, while the class has students and no grade yet; otherwise null. */
+  firstCourse: (c: AdminClass) => Promise<Course | null>;
+  openCourse: (course: Course) => void;
   /** For moving the files of a removed subject and for the backups. */
   files: FileAccess;
   rerender: () => void;

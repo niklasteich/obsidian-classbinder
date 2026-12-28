@@ -444,6 +444,9 @@ const de = {
       editSubject: (code: string) => `Fach ${code} bearbeiten`,
       catalogSubjectChanged: (code: string) => `Fach ${code} gespeichert; die Änderung gilt in allen Klassen.`,
       noCatalogSubjects: "Noch keine Fächer vorhanden. Lege sie mit „Fach anlegen“ an.",
+      nextIsClass: "Als Nächstes legst du deine erste Klasse an.",
+      nextIsGrades: "Die Klasse hat noch keine Noten.",
+      toGrades: "Zu den Noten",
       assignSubject: "Fach zuweisen",
       assignSubjectTitle: (name: string) => `Fach zuweisen · ${name}`,
       assignSubjectDescription: "Der Notenschlüssel folgt dem Schlüssel der Klasse; ein anderer lässt sich danach beim Fach einstellen.",
@@ -1527,6 +1530,7 @@ const de = {
       disclaimerTitle: "Verantwortung für die Noten",
       moved: "Alle Einstellungen findest du in der Verwaltung von Classbinder: Noten, Fächer, Klassen, Druck, Datenablage und Sicherung.",
       openAdmin: "Verwaltung öffnen",
+      openViewDescription: "Noten, Notizen, Listen und Gruppen deiner Klassen.",
       gradeColors: "Endnoten mit Farbpunkt",
       gradeColorsDescription:
         "Setzt in der Spalte Endnote einen farbigen Punkt vor die Note, wie bei einer Ampel. „Nur Auffälliges“: 4 orange, 5 und 6 rot. „Ganze Skala“: dazu 1 und 2 grün, 3 gelb. Punkte zählen wie die Note, für die sie stehen. Sind die Namen ausgeblendet (Beamer), bleibt die Tabelle ohne Farbpunkte.",
@@ -1580,11 +1584,11 @@ const de = {
       title: "Noch keine Datenablage",
       lines: (folder: string) => [
         `Im Ordner „${folder}“ liegt noch keine Datenablage.`,
-        "Beim Anlegen entsteht ein Ordner mit der Grundeinstellung (Gewichtungen 50/20/20/10, Vornote zunächst nicht einbezogen). Danach legst du in der Verwaltung Klassen und Fächer an.",
+        "Beim Anlegen entsteht ein Ordner mit der Grundeinstellung (Gewichtungen 50/20/20/10, Vornote zunächst nicht einbezogen). Danach legst du in der Verwaltung zuerst ein Fach an, dann eine Klasse und zuletzt ihre Schüler.",
       ],
       create: "Datenablage anlegen",
       otherFolder: "Anderen Ordner wählen",
-      created: (folder: string) => `Datenablage in „${folder}“ angelegt. Lege jetzt deine Fächer an, danach die erste Klasse.`,
+      created: (folder: string) => `Datenablage in „${folder}“ angelegt. Lege jetzt dein erstes Fach an, dann eine Klasse und ihre Schüler.`,
       partial: (folder: string) =>
         `Im Ordner „${folder}“ fehlt courses.json oder settings.json. Damit nichts überschrieben wird, lege ich dort nichts an. Bitte die fehlende Datei prüfen oder einen anderen Ordner wählen.`,
     },

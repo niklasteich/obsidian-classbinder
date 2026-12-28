@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting, type App, type SettingDefinitionItem } from "obsidian";
+import { Platform, PluginSettingTab, Setting, type App, type SettingDefinitionItem } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import type ClassbinderPlugin from "./main.js";
 
@@ -12,23 +12,40 @@ export class ClassbinderSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /** The settings window covers the workspace; close it so the administration is seen. */
-  private openAdmin(): void {
+  /** The settings window covers the workspace, and on a phone so does the sidebar it was opened from: close them so the view is seen. */
+  private showWorkspace(): void {
     (this.app as unknown as { setting?: { close(): void } }).setting?.close();
+    if (Platform.isPhone) this.app.workspace.leftSplit.collapse();
+  }
+
+  private openView(): void {
+    this.showWorkspace();
+    void this.plugin.openView();
+  }
+
+  private openAdmin(): void {
+    this.showWorkspace();
     void this.plugin.openAdmin("data");
   }
 
-  /** Obsidian 1.13 and later draw this row themselves and list it in the settings search; display() below is for older versions. */
+  /** Obsidian 1.13 and later draw these rows themselves and list them in the settings search; display() below is for older versions. */
   getSettingDefinitions(): SettingDefinitionItem[] {
-    return [{ name: messages.plugin.tabs.admin, desc: text.moved, aliases: [text.openAdmin], action: () => this.openAdmin() }];
+    return [
+      { name: messages.plugin.ribbon, desc: text.openViewDescription, action: () => this.openView() },
+      { name: messages.plugin.tabs.admin, desc: text.moved, aliases: [text.openAdmin], action: () => this.openAdmin() },
+    ];
   }
 
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
     new Setting(containerEl)
+      .setName(messages.plugin.ribbon)
+      .setDesc(text.openViewDescription)
+      .addButton((button) => button.setButtonText(messages.plugin.commands.open).setCta().onClick(() => this.openView()));
+    new Setting(containerEl)
       .setName(messages.plugin.tabs.admin)
       .setDesc(text.moved)
-      .addButton((button) => button.setButtonText(text.openAdmin).setCta().onClick(() => this.openAdmin()));
+      .addButton((button) => button.setButtonText(text.openAdmin).onClick(() => this.openAdmin()));
   }
 }

@@ -5,12 +5,12 @@ import { SettingsPanels } from "./settings-panels.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
 import { asDate, today } from "./view-helpers.js";
 import { button, renderStatus } from "./view-widgets.js";
-import { loadClasses, loadCourse, type AdminClass, type StoreData } from "./store.js";
-import { messages } from "../../src/core/index.js";
+import { loadClasses, loadCourse, type AdminClass, StoreError, type StoreData } from "./store.js";
+import { messages, type Course } from "../../src/core/index.js";
 import { newStoreFiles, storeState } from "./store-setup.js";
 import { ensureKeyFile } from "./key-file-setup.js";
 import { renderAdmin, type AdminContext } from "./admin-view.js";
-import { termsOf, currentTerm, termOfDate } from "./grade-book.js";
+import { subjectsOf, termsOf, currentTerm, termOfDate } from "./grade-book.js";
 import { text } from "./view-shared.js";
 
 /** Opens the administration, on a page if given; without a data store only its settings pages work. */
@@ -121,10 +121,28 @@ function adminContext(view: GradesView, store: StoreData): AdminContext {
     shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
     write: async (changes, status) => mustBeSaved(await view.write(changes, status)),
     courseResult: async (courseId) => (await loadCourse(view.plugin.files, store, courseId)).result,
+    firstCourse: (c) => firstCourse(view, store, c),
+    openCourse: (course) => void view.selectCourse(course),
     files: view.plugin.files,
     rerender: () => view.render(),
     button: (parent, options) => button(view, parent, options),
   };
+}
+
+/** Read from the files, because only the open course is loaded; a course that cannot be read is no first start. */
+async function firstCourse(view: GradesView, store: StoreData, c: AdminClass): Promise<Course | null> {
+  const courses = store.courses.courses.filter((x) => x.className === c.name);
+  if (c.info?.isArchived || !c.members.some((m) => m.to === undefined)) return null;
+  try {
+    for (const { id } of courses) {
+      const { entries, manualGrades } = await loadCourse(view.plugin.files, store, id);
+      if (entries.entries.length > 0 || manualGrades.length > 0) return null;
+    }
+  } catch (error) {
+    if (error instanceof StoreError) return null;
+    throw error;
+  }
+  return subjectsOf(store.courses, c.name, currentTermName(view))[0] ?? null;
 }
 
 /** A key file that was only made or found now, or that has changed since, is read before the dialog opens: its names must not get lost. */

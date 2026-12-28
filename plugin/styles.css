@@ -1332,6 +1332,11 @@ body.is-mobile .classbinder-conversation button {
   font-size: var(--font-ui-smaller);
 }
 
+/* The next step of the first start, below the rows: the line between rows. */
+.classbinder-group-box > * + .classbinder-admin-hint {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
 .classbinder-admin-table-narrow {
   width: auto;
   min-width: 22em;

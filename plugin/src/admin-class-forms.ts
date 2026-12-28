@@ -31,7 +31,8 @@ function subjectFields(ctx: AdminContext): FormField[] {
       label: admin.classSubjects,
       description: admin.classSubjectsDescription,
       kind: "checklist",
-      value: "",
+      // The only subject there is will be the one; it can be unticked.
+      value: subjects.length === 1 ? subjects[0]!.code : "",
       options: subjects.map((s) => [s.code, s.name ? `${s.code} · ${s.name}` : s.code] as const),
     },
     { key: "subjectsHint", label: "", description: admin.classMissingSubjectHint, kind: "note", value: "" },

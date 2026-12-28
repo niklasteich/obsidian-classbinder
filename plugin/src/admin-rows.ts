@@ -32,6 +32,13 @@ export function groupNote(box: HTMLElement, text: string): HTMLElement {
   return box.createDiv({ cls: "classbinder-group-note", text });
 }
 
+/** The next step of the first start, inside the group it belongs to: one sentence and one button. */
+export function nextStepHint(box: HTMLElement, sentence: string, action: GroupAction): void {
+  const hint = box.createDiv({ cls: "classbinder-admin-hint" });
+  hint.createEl("p", { text: sentence });
+  actionButton(hint, { ...action, isPrimary: true });
+}
+
 /** A group: heading with an optional button at its right, then the box that holds the rows. Returns the box. */
 export function group(parent: HTMLElement, title: string, actions: GroupAction | GroupAction[] = []): HTMLElement {
   const wrap = parent.createDiv({ cls: "classbinder-group" });

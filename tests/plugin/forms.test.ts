@@ -33,6 +33,7 @@ async function context(): Promise<AdminContext> {
     closedTerms: [],
     term: "2026/27-1",
     write: async () => undefined,
+    firstCourse: async () => null,
   } as unknown as AdminContext;
 }
 

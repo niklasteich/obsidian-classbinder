@@ -9,8 +9,8 @@ const base = { hasStore: true, classes: [], courses: [], catalogSize: 0, term: "
 describe("the hint after creating the data store", () => {
   it("names the subjects first, because the administration opens there, then the class", () => {
     expect(nextStep({ ...base, hasStore: true })).toEqual({ kind: "add-catalog-subject" });
-    expect(inLanguage("de", () => messages.plugin.setup.created("Classbinder"))).toContain("deine Fächer an, danach die erste Klasse");
-    expect(inLanguage("en", () => messages.plugin.setup.created("Classbinder"))).toContain("add your subjects, then the first class");
+    expect(inLanguage("de", () => messages.plugin.setup.created("Classbinder"))).toContain("dein erstes Fach an, dann eine Klasse und ihre Schüler");
+    expect(inLanguage("en", () => messages.plugin.setup.created("Classbinder"))).toContain("create your first subject, then a class and its students");
   });
 });
 

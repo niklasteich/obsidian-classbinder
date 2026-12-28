@@ -11,7 +11,7 @@ import { classPaths, REGISTER_PATH, type AdminClass } from "./store.js";
 import { cleanNickname, formatKeyFile, sortName } from "./key-file.js";
 import { createStudentIds, takenStudentIds, type ClassInfo, type ClassMember, translations } from "../../src/core/index.js";
 import { editClass } from "./admin-class-forms.js";
-import { group, groupNote } from "./admin-rows.js";
+import { group, groupNote, nextStepHint } from "./admin-rows.js";
 import { json } from "./view-helpers.js";
 import { keyName } from "./admin-keys.js";
 import { schoolYearOf } from "./notes.js";
@@ -54,6 +54,10 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
   ]);
   students.addClass("is-table");
   renderStudents(students, ctx, c);
+  void ctx.firstCourse(c).then((course) => {
+    // With the subjects, not under the names: below a whole class nobody would see it.
+    if (course) nextStepHint(subjects, admin.nextIsGrades, { label: admin.toGrades, icon: "award", onClick: () => ctx.openCourse(course) });
+  });
 }
 
 // ── Students ───────────────────────────────────────────────────────────────

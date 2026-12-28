@@ -10,7 +10,7 @@ import { Notice, Setting } from "obsidian";
 import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject } from "./catalog.js";
 import { coursePaths, SUBJECTS_PATH, type AdminClass } from "./store.js";
 import { editClass } from "./admin-class-forms.js";
-import { group, groupNote } from "./admin-rows.js";
+import { group, groupNote, nextStepHint } from "./admin-rows.js";
 import { json } from "./view-helpers.js";
 import { keyName } from "./admin-keys.js";
 import { type Course, type SubjectCatalog, translations } from "../../src/core/index.js";
@@ -127,6 +127,15 @@ export function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
       .addExtraButton((button) => button.setIcon("pencil").setTooltip(admin.editSubject(subject.code)).onClick(() => catalogForm(ctx, subject)))
       .addExtraButton((button) => button.setIcon("trash-2").setTooltip(admin.removeCatalogSubject(subject.code)).onClick(() => void withoutDialog(removeFromCatalog(ctx, subject.code))));
   }
+  if (ctx.classes.length > 0) return;
+  nextStepHint(box, admin.nextIsClass, {
+    label: admin.addClass,
+    icon: "plus",
+    onClick: () => {
+      ctx.state.then = "add-class";
+      showPage(ctx, "classes");
+    },
+  });
 }
 
 async function removeFromCatalog(ctx: AdminContext, code: string): Promise<void> {

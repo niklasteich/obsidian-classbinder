@@ -428,6 +428,9 @@ export const en: Messages = {
       editSubject: (code: string) => `Edit subject ${code}`,
       catalogSubjectChanged: (code: string) => `Subject ${code} saved; the change applies in all classes.`,
       noCatalogSubjects: "No subjects yet. Create them with \"Create subject\".",
+      nextIsClass: "Next, create your first class.",
+      nextIsGrades: "The class has no grades yet.",
+      toGrades: "Go to the grades",
       assignSubject: "Assign subject",
       assignSubjectTitle: (name: string) => `Assign subject · ${name}`,
       assignSubjectDescription: "The grading key follows the class's key; you can set another one for the subject afterwards.",
@@ -1497,6 +1500,7 @@ export const en: Messages = {
       disclaimerTitle: "Responsibility for grades",
       moved: "You find all settings in the administration of Classbinder: classes, subjects and grades, print, data storage and backup.",
       openAdmin: "Open administration",
+      openViewDescription: "Grades, notes, lists and groups of your classes.",
       gradeColors: "Colour dot for final grades",
       gradeColorsDescription:
         "Puts a coloured dot before the final grade, like a traffic light. \"Notable only\": 4 orange, 5 and 6 red. \"Full scale\": also 1 and 2 green, 3 yellow. Points count like the grade they stand for. While names are hidden (projector), the table has no colour dots.",
@@ -1550,11 +1554,11 @@ export const en: Messages = {
       title: "No data store yet",
       lines: (folder: string) => [
         `There is no data store in the folder "${folder}" yet.`,
-        "Creating it adds a folder with the defaults (weights 50/20/20/10, previous grade not included at first). Then you create classes and subjects in the administration.",
+        "Creating it adds a folder with the defaults (weights 50/20/20/10, previous grade not included at first). Then you create a subject first in the administration, then a class, and last its students.",
       ],
       create: "Create data store",
       otherFolder: "Choose another folder",
-      created: (folder: string) => `Data store created in "${folder}". Now add your subjects, then the first class.`,
+      created: (folder: string) => `Data store created in "${folder}". Now create your first subject, then a class and its students.`,
       partial: (folder: string) =>
         `In the folder "${folder}" courses.json or settings.json is missing. To avoid overwriting anything, nothing is created there. Please check the missing file or choose another folder.`,
     },
