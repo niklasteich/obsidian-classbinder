@@ -13,7 +13,7 @@ function seeded(seed: number) {
 const input = (over: Partial<MixInput> = {}): MixInput => ({ people, absent: nobody, constellation: { order: defaultGroupRules([]).order, people: { apart: [], together: [], spread: [] }, before: [] }, random: seeded(1), ...over });
 const largestFirst = (set: GroupSet): GroupSet => ({ ...set, groups: [...set.groups].sort((a, b) => b.members.length - a.members.length) });
 /** Groups of 4, 4 and 3 people. */
-const start = (...jobs: string[]): GroupSet => largestFirst(mixed(newGroupSet({ id: "gjobs1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "smaller", jobs, topics: [], startsWith: "experts", returns: true }, people.length), input()));
+const start = (...jobs: string[]): GroupSet => largestFirst(filled(newGroupSet({ id: "gjobs1", className: "AX23", date: "2026-09-01", name: "P", kind: "groups", size: 4, rest: "smaller", jobs, topics: [], startsWith: "experts", returns: true }, people.length), people, input()));
 const inGroups = (set: GroupSet) => set.groups.map((g) => g.members.flatMap((id) => set.roles[id] ?? []).sort());
 const loads = (set: GroupSet, group: number) => set.groups[group]!.members.map((id) => set.roles[id]?.length ?? 0).sort();
 

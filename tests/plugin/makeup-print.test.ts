@@ -1,3 +1,4 @@
+import { choices } from "../support/form-choices.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { hasOpenRows, makeupFields, makeupPage, openRows, type MakeupSource } from "../../plugin/src/makeup-print.js";
@@ -56,9 +57,9 @@ describe("plugin: the make-up list in the print dialog", () => {
     const ofClass = fields.find((f) => f.key === "makeupClass")!;
     expect(ofClass.kind).toBe("checklist");
     expect(ofClass.value.split("\n")).toHaveLength(3);
-    expect(ofClass.options?.map(([, text]) => text)[0]).toMatch(/^Beispiel, Zoe · AX23 · D · SL 1 · 16\.11\./);
+    expect(choices(ofClass).map(([, text]) => text)[0]).toMatch(/^Beispiel, Zoe · AX23 · D · SL 1 · 16\.11\./);
     expect(fields.find((f) => f.key === "makeupAll")!.value.split("\n")).toHaveLength(4);
-    expect(fields.find((f) => f.key === "makeupScope")!.options?.map(([v]) => v)).toEqual(["class", "all"]);
+    expect(choices(fields.find((f) => f.key === "makeupScope")!).map(([v]) => v)).toEqual(["class", "all"]);
   });
 
   it("shows the lists only for the choice and its scope", () => {

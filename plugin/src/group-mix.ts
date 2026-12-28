@@ -1,8 +1,8 @@
 /** Mixing the groups and filling what is open. */
 import { coverJobs, handOutJobs, jobForNewcomer } from "./group-jobs.js";
 import { costOf, type Constellation } from "./group-rules.js";
-import { emptied, fitGroups, isAssigned, readyForPeople, type GroupSet } from "./groups.js";
-import { divisionsOf, withTopics } from "./jigsaw.js";
+import { isAssigned, readyForPeople, type GroupSet } from "./groups.js";
+import { divisionsOf, missingTopics, topicFor, withTopic } from "./jigsaw.js";
 import { pick, shuffled, type Random } from "./random.js";
 
 export interface MixInput {
@@ -17,17 +17,35 @@ export interface MixInput {
 const STARTS = 8;
 const EXCHANGES = 1500;
 
-/** Places for `count` more people, each in the smallest open group; in a jigsaw every place has its topic. */
-function openPlaces(set: GroupSet, count: number, random: Random): GroupSet {
-  const open = shuffled(set.groups.flatMap((g, i) => (g.isLocked ? [] : [i])), random);
-  let next = set;
-  for (let n = 0; n < count; n++) {
-    const smallest = open.reduce((best, i) => (next.groups[i]!.members.length < next.groups[best]!.members.length ? i : best));
-    next = { ...next, groups: next.groups.map((g, i) => (i === smallest ? { ...g, members: [...g.members, placeId(n)] } : g)) };
-  }
-  return withTopics(next, isPlace);
+/** Places for more people, each in the smallest open group. */
+function openPlaces(set: GroupSet, people: readonly string[], absent: ReadonlySet<string>, random: Random): GroupSet {
+  if (set.kind === "jigsaw") return placesWithTopics(set, people, absent, random);
+  const open = openGroups(set, random);
+  return people.reduce((next, _, n) => withPlace(next, smallestOf(open, (i) => next.groups[i]!.members.length), n), set);
 }
 
+/**
+ * In a jigsaw every place has its topic: groups that lack one come first, then the smallest, and of the topics the one with the fewest experts.
+ * Who is absent stands for no topic today, so only the people who are here are counted, unless it is the absent who are placed.
+ */
+function placesWithTopics(set: GroupSet, people: readonly string[], absent: ReadonlySet<string>, random: Random): GroupSet {
+  const open = openGroups(set, random);
+  const counts = people.every((id) => absent.has(id)) ? () => true : (id: string) => !absent.has(id);
+  const counted = (now: GroupSet): GroupSet => ({ ...now, groups: now.groups.map((g) => ({ ...g, members: g.members.filter(counts) })) });
+  return people.reduce((now, _, n) => {
+    const here = counted(now);
+    const membersIn = (i: number) => here.groups[i]!.members;
+    const at = smallestOf(open, (i) => (missingTopics(here, membersIn(i)).length > 0 ? 0 : MANY * MANY) + membersIn(i).length * MANY + now.groups[i]!.members.length);
+    return withTopic(withPlace(now, at, n), placeId(n), topicFor(here, membersIn(at)));
+  }, set);
+}
+
+const openGroups = (set: GroupSet, random: Random): number[] => shuffled(set.groups.flatMap((g, i) => (g.isLocked ? [] : [i])), random);
+const smallestOf = (groups: readonly number[], size: (index: number) => number): number => groups.reduce((best, i) => (size(i) < size(best) ? i : best));
+const withPlace = (set: GroupSet, at: number, n: number): GroupSet => ({ ...set, groups: set.groups.map((g, i) => (i === at ? { ...g, members: [...g.members, placeId(n)] } : g)) });
+
+/** More than a group can have people. */
+const MANY = 1000;
 const PLACE = "place-";
 const placeId = (n: number): string => `${PLACE}${n}`;
 const isPlace = (id: string): boolean => id.startsWith(PLACE);
@@ -68,38 +86,49 @@ function tryPlaces(places: GroupSet, people: readonly string[], cost: (divisions
   return { set: seated(places, order), cost: best };
 }
 
-/** The groups with these people added, as well as the rules allow; whoever is in a group already stays there. */
-export function placed(set: GroupSet, people: readonly string[], input: MixInput): GroupSet {
-  if (people.length === 0 || set.groups.every((g) => g.isLocked)) return set;
+/** Seats the people on places, as well as the rules allow. */
+function arranged(set: GroupSet, people: readonly string[], input: MixInput, places: () => GroupSet): GroupSet {
   const cost = (divisions: string[][][]) => (set.usesRules ? costOf(divisions, input.constellation) : 0);
   let best: { set: GroupSet; cost: number } | null = null;
   for (let n = 0; n < STARTS && best?.cost !== 0; n++) {
-    const next = tryPlaces(openPlaces(set, people.length, input.random), people, cost, input.random);
+    const next = tryPlaces(places(), people, cost, input.random);
     if (best === null || next.cost < best.cost) best = next;
   }
   return best!.set;
 }
 
-/** What the wheel is going to show: everybody who is here has a place, and whoever had one before still has it. */
-export function plannedFor(set: GroupSet, input: MixInput): GroupSet {
-  const here = input.people.filter((id) => !input.absent.has(id));
-  const ready = readyForPeople(set, input.people.length, here.length);
-  return placed(ready, here.filter((id) => !isAssigned(ready, id)), input);
+/** The groups with these people added; whoever is in a group already stays there. */
+function placed(set: GroupSet, people: readonly string[], input: MixInput): GroupSet {
+  if (people.length === 0 || set.groups.every((g) => g.isLocked)) return set;
+  return arranged(set, people, input, () => openPlaces(set, people, input.absent, input.random));
 }
 
-/** Everybody who is here is mixed anew, except in locked groups; absent people wait without a group and are assigned at the end. */
+const isHere = (input: MixInput) => (id: string) => !input.absent.has(id);
+const ready = (set: GroupSet, input: MixInput) => readyForPeople(set, input.people.length, input.people.filter(isHere(input)).length);
+
+/** What the wheel is going to show: everybody who is here has a place, and whoever had one before still has it. */
+export function plannedFor(set: GroupSet, input: MixInput): GroupSet {
+  const start = ready(set, input);
+  return placed(start, input.people.filter((id) => isHere(input)(id) && !isAssigned(start, id)), input);
+}
+
+/** Who changes places when the groups are mixed: everybody in an open group who is here. */
+const movable = (set: GroupSet, absent: ReadonlySet<string>): string[] => set.groups.flatMap((g) => (g.isLocked ? [] : g.members.filter((id) => !absent.has(id))));
+export const canMix = (set: GroupSet, absent: ReadonlySet<string>): boolean => movable(set, absent).length > 0;
+
+/** The people in the groups change places. Every group keeps its size, its topics and who is absent; who is open stays open. */
 export function mixed(set: GroupSet, input: MixInput): GroupSet {
-  const here = input.people.filter((id) => !input.absent.has(id));
-  const fresh = fitGroups({ ...emptied(set), byHand: set.byHand, roles: set.roles }, input.people.length, here.length);
-  const next = placed(fresh, here.filter((id) => !isAssigned(fresh, id)), input);
-  const inGroup = (id: string) => isAssigned(next, id);
-  const kept = { ...next, byHand: next.byHand.filter(inGroup), roles: Object.fromEntries(Object.entries(next.roles).filter(([id]) => inGroup(id))) };
-  return handOutJobs(kept, input.absent, input.random);
+  const people = movable(set, input.absent);
+  if (people.length === 0) return set;
+  const place = new Map(people.map((id, n) => [id, placeId(n)]));
+  const onPlace = (id: string) => place.get(id) ?? id;
+  const places = { ...set, groups: set.groups.map((g) => ({ ...g, members: g.members.map(onPlace) })), topicOf: Object.fromEntries(Object.entries(set.topicOf).map(([id, topic]) => [onPlace(id), topic])) };
+  return handOutJobs(arranged(set, people, input, () => places), input.absent, input.random);
 }
 
 /** Adds these people to the groups; those in a group keep their jobs unless somebody has several, and no job is left over. */
 export function filled(set: GroupSet, people: readonly string[], input: MixInput): GroupSet {
-  const next = placed(set, people, input);
+  const next = placed(ready(set, input), people, input);
   const withNew = shuffled(people, input.random).reduce((now, id) => (isAssigned(now, id) ? jobForNewcomer(now, id, input.absent) : now), next);
   return coverJobs(withNew, input.absent, input.random);
 }

@@ -221,6 +221,7 @@ export class FakeSetting {
   addDropdown(build: (d: unknown) => void) {
     const select = this.controlEl.createEl("select");
     const options: [string, string][] = [];
+    select.empty = () => void (options.length = 0);
     const d = {
       selectEl: select,
       options,

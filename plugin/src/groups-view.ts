@@ -16,6 +16,7 @@ import { renderGroupRules } from "./groups-rules-view.js";
 import { absentNow, changeSet, setAbsent, setOf } from "./groups-save.js";
 import { groupSetChange } from "./groups-store.js";
 import { openWheel } from "./groups-wheel-modal.js";
+import { topicCount } from "./jigsaw.js";
 import { currentIds, labelOf } from "./lists-people.js";
 import { loadClasses } from "./store.js";
 import { asDate, shortDate, today } from "./view-helpers.js";
@@ -99,17 +100,18 @@ function setRow(view: GradesView, box: HTMLElement, stored: GroupSet, showClass:
   });
 }
 
-const formInput = (view: GradesView, className: string, edit: GroupSetEdit, isNew: boolean): GroupsFormInput => ({
+/** `set`: the one that is edited; new groups start without anybody absent. */
+const formInput = (view: GradesView, className: string, edit: GroupSetEdit, set?: GroupSet): GroupsFormInput => ({
   edit,
-  isNew,
+  isNew: set === undefined,
   jobs: view.groups.rules.jobs,
   people: currentIds(view, className).map((id) => [id, labelOf(view, id)] as const),
-  absent: absentNow(view),
+  absent: set ? absentNow(view, set) : new Set(),
 });
 
 /** The form for new groups; only "Anlegen" saves, and the new page opens. */
 function createSet(view: GradesView, className: string, start: GroupSetEdit): void {
-  const input = formInput(view, className, start, true);
+  const input = formInput(view, className, start);
   if (input.people.length === 0) return void new Notice(t.noStudents);
   new FormModal(view.app, t.form.newTitle, groupsFields(input), t.form.create, async (v) => {
     const read = readGroupsForm(v, input);
@@ -125,18 +127,21 @@ function createSet(view: GradesView, className: string, start: GroupSetEdit): vo
   }).open();
 }
 
-const editOf = ({ name, kind, size, rest, jobs, topics, startsWith, returns }: GroupSet): GroupSetEdit => ({ name, kind, size, rest, jobs, topics, startsWith, returns });
+const editOf = (set: GroupSet): GroupSetEdit => {
+  const { name, kind, rest, jobs, topics, startsWith, returns } = set;
+  return { name, kind, size: kind === "jigsaw" ? topicCount(set) : set.size, rest, jobs, topics, startsWith, returns };
+};
 
 const copySet = (view: GradesView, set: GroupSet): void => createSet(view, set.className, { ...editOf(set), name: t.copyName(set.name) });
 
 function editSet(view: GradesView, set: GroupSet): void {
-  const input = formInput(view, set.className, editOf(set), false);
+  const input = formInput(view, set.className, editOf(set), set);
   new FormModal(view.app, t.form.editTitle, groupsFields(input), t.form.save, async (v) => {
     const read = readGroupsForm(v, input);
     if ("message" in read) return read;
     const change = (s: GroupSet) => {
       const named = read.renamed.reduce((next, [from, to]) => renameJob(next, from, to), s);
-      const next = editGroupSet(needsNewGroups(s, read.edit) ? arrangedOn(named, today()) : named, read.edit, input.people.length);
+      const next = editGroupSet(needsNewGroups(s, read.edit) ? arrangedOn(named, today()) : named, read.edit, input.people.length, input.people.length - read.absent.size);
       const isSame = next.jobs.length === named.jobs.length && next.jobs.every((job) => named.jobs.includes(job));
       return isSame ? next : handOutJobs(next, read.absent, Math.random);
     };

@@ -89,11 +89,11 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Groups**
 
-- **Groups of a class** (own tab *Groups*): set a size, then mix with one click, drag people from group to group, or draw them with the **wheel** in front of the class: name by name, over the whole window. The wheel takes who has a group already and draws only the others.
-- **Constellation rules** per class: not together, together, spread evenly, other groups than last time. You set once which of them comes first. *These are sensitive statements about people:* only codes are stored, no reason is asked for, and they never appear with the wheel, when groups are shown to the class, in print or in an export. The page of the groups says which rule failed, never whom it is about.
-- **Absences** for today, kept on the device only: absent people are neither mixed nor drawn and get a group at the end.
+- **Groups of a class** (own tab *Groups*): set a size, then distribute and shuffle everybody with one click, drag people from group to group, or draw them with the **wheel** in front of the class: name by name, over the whole window. The wheel takes who has a group already and draws only the others.
+- **Constellation rules** per class: not together, together, spread evenly, other groups than last time. Duplicate and contradicting entries are refused. You set once which of them comes first. *These are sensitive statements about people:* only codes are stored, no reason is asked for, and they never appear with the wheel, when groups are shown to the class, in print or in an export. The page of the groups says which rule failed, never whom it is about.
+- **Absences** per set of groups and for today only, kept on the device only: absent people are neither mixed nor drawn and get a group at the end.
 - **Roles** such as timekeeper or presenter, given to each group by chance or by hand, from your own list.
-- **Jigsaw** with expert groups and home groups: topics, which of them the lesson starts with, and each kind shown and printed on its own.
+- **Jigsaw** with expert groups and home groups: Classbinder works out which number of topics and groups goes with the people who are here, and says so when that changes. You choose which kind the lesson starts with; each can be shown and printed on its own, with the names of the topics.
 - Finished groups can be shown in large letters or **printed** (A4, black and white): table signs per group to fold, cards per person, or an overview; with full names, first names only, or codes.
 
 **Planning**

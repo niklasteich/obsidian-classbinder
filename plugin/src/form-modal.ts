@@ -8,6 +8,8 @@ import { SaveLock, withoutDialog } from "./dialog-save.js";
 
 const text = messages.plugin;
 
+type Options = readonly (readonly [string, string])[];
+
 export interface FormField {
   key: string;
   label: string;
@@ -22,8 +24,10 @@ export interface FormField {
   /** For "checklist": people, in even columns. */
   arePeople?: boolean;
   placeholder?: string;
-  /** For "select": value and label. */
-  options?: readonly (readonly [string, string])[];
+  /** For "select": value and label; a function when they depend on other fields. A chosen value that is gone becomes the last one there is. */
+  options?: Options | ((value: (key: string) => string) => Options);
+  /** For "select" with changing options: the value that follows the other fields until somebody chooses one. */
+  preset?: (value: (key: string) => string) => string;
   /** For "list": the labels of its buttons. */
   list?: { add: string; remove: (name: string) => string };
   /** For "text": the keyboard on touch devices, e.g. "decimal" for numbers. */
@@ -62,6 +66,8 @@ export class FormModal extends Modal {
   /** The row of the buttons: the error stands before it unless it belongs to a field. */
   private errorHome: HTMLElement | null = null;
   private readonly lock = new SaveLock();
+  /** Selects whose options depend on other fields. */
+  private readonly liveSelects: (() => void)[] = [];
 
   constructor(
     app: App,
@@ -90,12 +96,13 @@ export class FormModal extends Modal {
     let first: HTMLElement | null = null;
     const conditional: { el: HTMLElement; visible: (value: (key: string) => string) => boolean }[] = [];
     const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
-    const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
+    const current = this.current;
     const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
     const placed = new Map<string, { row: HTMLElement; control: HTMLElement | null }>();
     let secondButton: HTMLElement | null = null;
     let mainButton: HTMLElement | null = null;
     const updateVisible = () => {
+      for (const refill of this.liveSelects) refill();
       const second = this.more?.second;
       if (second?.visible && secondButton) secondButton.toggleClass("classbinder-hidden", !second.visible(current));
       if (this.more?.mainVisible && mainButton) mainButton.toggleClass("classbinder-hidden", !this.more.mainVisible(current));
@@ -152,6 +159,9 @@ export class FormModal extends Modal {
     window.setTimeout(() => (this.focusSubmit ? submitButton : (first ?? submitButton))?.focus(), 0);
   }
 
+  private readonly current = (key: string): string => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
+  private readonly optionsOf = (field: FormField): Options => (typeof field.options === "function" ? field.options(this.current) : (field.options ?? []));
+
   /** The control for one field; returns the element that takes the first focus, or null where none should (a path field would open its list). */
   private addControl(setting: Setting, field: FormField, error: HTMLElement, updateVisible: () => void): HTMLElement | null {
     if (field.kind === "checklist") return this.addChecklist(setting, field, updateVisible);
@@ -161,7 +171,7 @@ export class FormModal extends Modal {
       return addListField(setting.controlEl, { label: field.label, value: field.value, placeholder: field.placeholder ?? "", addLabel: field.list!.add, removeLabel: field.list!.remove, onChange: (value) => (this.values[field.key] = value) });
     }
     if (field.kind === "select") return this.addSelect(setting, field, updateVisible);
-    if (field.kind === "textarea") return this.addTextArea(setting, field, error);
+    if (field.kind === "textarea") return this.addTextArea(setting, field, error, updateVisible);
     if (field.path) return this.addPathField(setting, field, error);
     return this.addTextField(setting, field, error);
   }
@@ -171,7 +181,7 @@ export class FormModal extends Modal {
     setting.settingEl.addClass("classbinder-setting-stacked");
     const group = setting.controlEl.createDiv({ cls: `classbinder-checklist${field.scroll ? " is-scrolling" : ""}${field.arePeople ? " is-people" : ""}`, attr: { role: "group", "aria-label": field.label } });
     const chosen = new Set(field.value.split("\n").filter(Boolean));
-    for (const [value, label] of field.options ?? []) {
+    for (const [value, label] of this.optionsOf(field)) {
       const row = group.createEl("label", { cls: "classbinder-check" });
       const box = row.createEl("input", { type: "checkbox" });
       box.checked = chosen.has(value);
@@ -179,7 +189,7 @@ export class FormModal extends Modal {
       box.addEventListener("change", () => {
         if (box.checked) chosen.add(value);
         else chosen.delete(value);
-        this.values[field.key] = (field.options ?? []).map(([v]) => v).filter((v) => chosen.has(v)).join("\n");
+        this.values[field.key] = this.optionsOf(field).map(([v]) => v).filter((v) => chosen.has(v)).join("\n");
         updateVisible();
       });
       first ??= box;
@@ -190,8 +200,24 @@ export class FormModal extends Modal {
   private addSelect(setting: Setting, field: FormField, updateVisible: () => void): HTMLElement | null {
     let first: HTMLElement | null = null;
     setting.addDropdown((d) => {
-      for (const [value, label] of field.options ?? []) d.addOption(value, label);
-      d.setValue(field.value).onChange((v) => {
+      let drawn = "";
+      let isChosen = false;
+      const fill = () => {
+        const options = this.optionsOf(field);
+        if (JSON.stringify(options) !== drawn) {
+          d.selectEl.empty();
+          for (const [value, label] of options) d.addOption(value, label);
+          drawn = JSON.stringify(options);
+        }
+        const wanted = (isChosen ? undefined : field.preset?.(this.current)) ?? this.current(field.key);
+        const value = typeof field.options !== "function" || options.some(([v]) => v === wanted) ? wanted : (options[options.length - 1]?.[0] ?? "");
+        this.values[field.key] = value;
+        d.setValue(value);
+      };
+      fill();
+      if (typeof field.options === "function") this.liveSelects.push(fill);
+      d.onChange((v) => {
+        isChosen = true;
         this.values[field.key] = v;
         updateVisible();
       });
@@ -200,11 +226,14 @@ export class FormModal extends Modal {
     return first;
   }
 
-  private addTextArea(setting: Setting, field: FormField, error: HTMLElement): HTMLElement | null {
+  private addTextArea(setting: Setting, field: FormField, error: HTMLElement, updateVisible: () => void): HTMLElement | null {
     let first: HTMLElement | null = null;
     setting.settingEl.addClass("classbinder-setting-stacked");
     setting.addTextArea((t) => {
-      t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => (this.values[field.key] = v));
+      t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => {
+        this.values[field.key] = v;
+        updateVisible();
+      });
       t.inputEl.rows = 6;
       t.inputEl.setAttr("aria-label", field.label);
       // Cmd/Ctrl+Enter submits; Enter alone starts a new line.

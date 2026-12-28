@@ -24,7 +24,7 @@ Die Ansichtsklassen halten nur den Zustand und schalten zwischen den Modi um. Wa
 | `view-start.ts`, `view-notes.ts`, `view-print.ts` | Erster Start und Einrichtung, Tab Notizen, Drucken |
 | `lists-view.ts` und `list*.ts` | Tab Listen |
 | `groups-view.ts`, `groups-page.ts`, `groups-cards.ts`, `groups-rules-view.ts`, `groups-wheel-modal.ts` | Tab Gruppen: Übersicht, eine Einteilung, ihre Karten, Regeln je Klasse, Glücksrad |
-| `groups.ts`, `jigsaw.ts`, `group-rules.ts`, `group-mix.ts`, `group-wheel.ts` | Gruppen ohne Obsidian: Änderungen, Experten- und Stammgruppen, Regeln und ihre Kosten, Mischen, Reihenfolge am Glücksrad |
+| `groups.ts`, `jigsaw.ts`, `jigsaw-plan.ts`, `jigsaw-fit.ts`, `group-rules.ts`, `group-rules-check.ts`, `group-mix.ts`, `group-wheel.ts` | Gruppen ohne Obsidian: Änderungen, Experten- und Stammgruppen, ihre Zahl und Größe, Anpassen an die Anwesenden, Regeln und ihre Kosten, doppelte und widersprüchliche Einträge, Verteilen und Mischen, Reihenfolge am Glücksrad |
 | `admin-view.ts` und `admin-*.ts` | Verwaltung: Bereiche Noten (Schlüssel, Gewichte), Fächer, Klassen, Gruppen, Druck, Datenablage, Sicherung; `admin-areas.ts` kennt Reihenfolge und Startseite |
 
 Regeln: eine Datei bleibt unter etwa 400 Zeilen, eine Funktion unter etwa 40 (Ausnahmen werden vor jedem Release begründet); keine zirkulären Importe; neue Logik beginnt als einfaches Modul mit Test und wird danach an die Ansicht angeschlossen.

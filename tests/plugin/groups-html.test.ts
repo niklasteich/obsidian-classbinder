@@ -42,17 +42,17 @@ describe("printing the groups", () => {
     const set = build("jigsaw", ["Klassen", "Vererbung"]);
     const experts = print(set, "cards", ["experts"]);
     expect(count(experts, 'class="card"')).toBe(12);
-    expect(experts).toContain('<div class="station">Experten A: Klassen</div>');
-    expect(experts).toContain(`<div class="way">${t.then("Team Rot")}</div><div class="way">${t.last("Experten A")}</div>`);
+    expect(experts).toContain(`<div class="station">${t.expertTitle("Klassen")}</div>`);
+    expect(experts).toContain(`<div class="way">${t.then("Team Rot")}</div><div class="way">${t.last(t.expertGroup("Klassen"))}</div>`);
     const mixed = print(set, "cards", ["homes"]);
     expect(mixed).toContain('<div class="station">Team Rot</div>');
-    expect(mixed).toContain(`<div class="way">${t.last("Experten A")}</div>`);
+    expect(mixed).toContain(`<div class="way">${t.last(t.expertGroup("Klassen"))}</div>`);
     expect(mixed).not.toContain("Danach");
     expect(count(print(set, "cards"), 'class="card"')).toBe(24);
   });
   it("follows the order of the lesson and says nothing about going back when nobody does", () => {
     const set: GroupSet = { ...build("jigsaw", ["Klassen", "Vererbung"]), startsWith: "homes", returns: false };
-    expect(print(set, "cards", ["homes"])).toContain(`<div class="way">${t.then("Experten A")}</div>`);
+    expect(print(set, "cards", ["homes"])).toContain(`<div class="way">${t.then(t.expertGroup("Klassen"))}</div>`);
     expect(print(set, "cards", ["experts"])).not.toContain('class="way"');
     const html = print(set, "overview");
     expect(html.indexOf(t.first(t.sides.homes))).toBeGreaterThan(0);
@@ -65,6 +65,19 @@ describe("printing the groups", () => {
     expect(count(print(set, "overview"), "Name P000")).toBe(2);
     expect(print(set, "overview", ["homes"])).toContain(`<h2>${t.sides.homes}</h2>`);
   });
+  it("names the topic behind every name of a home group, and letters only where no topic was entered", () => {
+    const set = build("jigsaw", ["Klassen", "Vererbung"]);
+    for (const what of ["cards", "tents", "overview"] as const) expect(print(set, what)).not.toContain("Experten A");
+    expect(print(set, "tents", ["homes"])).toContain('Name P000 <span class="job">(Klassen)</span>');
+    expect(print(set, "overview", ["homes"])).toContain('<span>Name P000</span><span class="job">Klassen</span>');
+    expect(print(build("jigsaw"), "tents", ["homes"])).toContain('<span class="job">(Experten A)</span>');
+    expect(print(build("jigsaw"), "cards", ["experts"])).toContain('<div class="station">Experten A</div>');
+  });
+  it("sets a long topic smaller on the cards", () => {
+    const html = print(build("jigsaw", ["Klassen", "Vererbung und Schnittstellen in Projekten"]), "cards", ["experts"]);
+    expect(count(html, 'class="station long"')).toBe(6);
+    expect(count(html, 'class="station"')).toBe(6);
+  });
   it("escapes what was typed", () => {
     expect(print(build("groups"), "overview")).toContain("Projekt &lt;b&gt;");
   });
@@ -75,15 +88,24 @@ describe("printing the groups", () => {
 });
 
 describe("the form for groups", () => {
-  const typed = { name: " Projekt  A ", kind: "groups", size: "3", rest: "smaller", topics: "", jobs: "A\nB", ownJobs: "Technik\n", absent: "P001" };
-  const known = { edit: newEdit("P"), jobs: ["A", "B", "Moderation"] };
+  const typed = { name: " Projekt  A ", kind: "groups", size: "3", topicCount: "2", rest: "smaller", topics: "", jobs: "A\nB", ownJobs: "Technik\n", absent: "P001" };
+  const known = { edit: newEdit("P"), jobs: ["A", "B", "Moderation"], isNew: true, people: Array.from({ length: 9 }, (_, i) => [`P00${i}`, "N"] as const) };
   it("reads what was typed", () => {
     expect(readGroupsForm(typed, known)).toEqual({ edit: { name: "Projekt A", kind: "groups", size: 3, rest: "smaller", jobs: ["A", "B", "Technik"], topics: [], startsWith: "experts", returns: false }, absent: new Set(["P001"]), renamed: [] });
   });
-  it("gives a jigsaw topics instead of jobs, at most one per place", () => {
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "X\n\nY\nX" }, known)).toMatchObject({ edit: { jobs: [], topics: ["X", "Y"] } });
+  it("gives a jigsaw topics instead of jobs, as many as were chosen or none", () => {
+    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "X\n\nY\nX" }, known)).toMatchObject({ edit: { jobs: [], size: 2, topics: ["X", "Y"] } });
+    expect(readGroupsForm({ ...typed, kind: "jigsaw" }, known)).toMatchObject({ edit: { size: 2, topics: [] } });
     expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1\n2\n3\n4" }, known)).toMatchObject({ field: "topics" });
     expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1" }, known)).toMatchObject({ field: "topics" });
+  });
+  it("keeps the number of topics within what the people who are here allow", () => {
+    const read = (topicCount: string, over = {}, absent = "") => readGroupsForm({ ...typed, kind: "jigsaw", topicCount, absent }, { ...known, ...over });
+    expect(read("4")).toMatchObject({ edit: { size: 4 } });
+    expect(read("5")).toMatchObject({ field: "topicCount", message: t.form.topicsTooMany(4, 9) });
+    expect(read("", {}, "P000\nP001\nP002\nP003\nP004\nP005")).toMatchObject({ field: "topicCount", message: t.form.jigsawTooFew(4, 3) });
+    // A set that is there already can be saved with its number, however many are absent.
+    expect(read("5", { isNew: false, edit: { ...newEdit("P"), kind: "jigsaw", size: 5 } })).toMatchObject({ edit: { size: 5 } });
   });
   it("reads the order of a jigsaw", () => {
     expect(readGroupsForm({ ...typed, kind: "jigsaw", startsWith: "homes", returns: "returns" }, known)).toMatchObject({ edit: { startsWith: "homes", returns: true } });
@@ -95,7 +117,7 @@ describe("the form for groups", () => {
     expect(readGroupsForm({ ...typed, ownJobs: "Technik\n  Foto  graf \ntechnik\nmoderation\na" }, known)).toMatchObject({ edit: { jobs: ["A", "B", "Technik", "Foto graf", "Moderation"] } });
   });
   it("tells an own job that was typed over from one that was removed", () => {
-    const before = { edit: { ...newEdit("P"), jobs: ["A", "X", "Y", "Z"] }, jobs: ["A"] };
+    const before = { ...known, edit: { ...newEdit("P"), jobs: ["A", "X", "Y", "Z"] }, jobs: ["A"] };
     expect(readJobs({ jobs: "A", ownJobs: "X\n\nZett\nNeu" }, before.edit.jobs, before.jobs)).toEqual({ jobs: ["A", "X", "Zett", "Neu"], renamed: [["Z", "Zett"]] });
   });
   it("needs a name", () => {

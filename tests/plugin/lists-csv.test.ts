@@ -1,3 +1,4 @@
+import { choices } from "../support/form-choices.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
@@ -133,18 +134,18 @@ describe("plugin: the dialog of the CSV export", () => {
     expect(valueOf(fields, "columns").value).toBe("c1\nc2");
     expect(valueOf(fields, "persons").value).toBe("name");
     expect(valueOf(fields, "rows").value).toBe("open");
-    expect(valueOf(fields, "persons").options?.map(([v]) => v)).toEqual(["both", "name", "code"]);
+    expect(choices(valueOf(fields, "persons")).map(([v]) => v)).toEqual(["both", "name", "code"]);
   });
 
   it("offers the remark only for a list that has remarks", () => {
-    expect(valueOf(csvFields(base, people, true, remembered), "columns").options?.map(([v]) => v)).toEqual(["c1", "c2"]);
+    expect(choices(valueOf(csvFields(base, people, true, remembered), "columns")).map(([v]) => v)).toEqual(["c1", "c2"]);
     const withRemarks = editChecklist(base, { name: "x", hasRemarks: true, columns: base.columns, excluded: [] });
-    expect(valueOf(csvFields(withRemarks, people, true, remembered), "columns").options?.map(([v]) => v)).toEqual(["c1", "c2", REMARK]);
+    expect(choices(valueOf(csvFields(withRemarks, people, true, remembered), "columns")).map(([v]) => v)).toEqual(["c1", "c2", REMARK]);
   });
 
   it("offers only the code while there are no names, whatever was chosen last", () => {
     const fields = csvFields(base, people, false, { persons: "name", rows: "all" });
-    expect(valueOf(fields, "persons").options?.map(([v]) => v)).toEqual(["code"]);
+    expect(choices(valueOf(fields, "persons")).map(([v]) => v)).toEqual(["code"]);
     expect(valueOf(fields, "persons").value).toBe("code");
     expect(valueOf(fields, "persons").description).toBeTruthy();
   });

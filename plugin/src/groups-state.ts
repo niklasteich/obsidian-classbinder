@@ -1,10 +1,13 @@
 /** What the page of a set says about it: how far it is, a topic that is missing and the rules. */
 import { setIcon } from "obsidian";
 import { messages } from "../../src/core/index.js";
+import { actionButton } from "./admin-rows.js";
 import { brokenRules } from "./group-rules.js";
 import { hasPeople, type GroupSet } from "./groups.js";
 import { groupLabel, topicLabel } from "./groups-cards.js";
-import { changeSet, constellationOf } from "./groups-save.js";
+import { fitHomes, homesToday } from "./jigsaw-fit.js";
+import { changeSet, constellationOf, mixInput } from "./groups-save.js";
+import { currentIds } from "./lists-people.js";
 import { divisionsOf, missingTopics, sidesOf, topicCount } from "./jigsaw.js";
 import type { GradesView } from "./view.js";
 
@@ -14,7 +17,7 @@ const t = messages.plugin.groups;
 export function drawMissingTopics(main: HTMLElement, set: GroupSet, absent: ReadonlySet<string>): void {
   if (set.kind !== "jigsaw") return;
   const here = set.groups.flatMap((g) => g.members).filter((id) => !absent.has(id)).length;
-  if (topicCount(set) > here) return drawWarning(main, t.page.tooManyTopics(topicCount(set), here));
+  if (topicCount(set) > here) return void drawWarning(main, t.page.tooManyTopics(topicCount(set), here));
   const gaps = set.groups.flatMap((g, index) => {
     const missing = g.members.length === 0 ? [] : missingTopics(set, g.members.filter((id) => !absent.has(id)));
     return missing.length === 0 ? [] : [t.page.missingIn(groupLabel(set, index), missing.map((topic) => topicLabel(set, topic)).join(", "))];
@@ -23,10 +26,27 @@ export function drawMissingTopics(main: HTMLElement, set: GroupSet, absent: Read
   drawWarning(main, t.page.missingTopics(gaps.join("; ")));
 }
 
-function drawWarning(main: HTMLElement, message: string): void {
+function drawWarning(main: HTMLElement, message: string): HTMLElement {
   const line = main.createDiv({ cls: "classbinder-groups-state is-warning" });
   setIcon(line.createSpan({ cls: "classbinder-groups-broken", attr: { "aria-hidden": "true" } }), "alert-triangle");
   line.createSpan({ text: message });
+  return line;
+}
+
+const ADJUST_KEY = "action:adjust";
+
+/** Whether the home groups of a jigsaw still go with the people of today; the teacher decides whether they are adjusted. True when the line stands there. */
+export function drawHomesToday(view: GradesView, main: HTMLElement, set: GroupSet, absent: ReadonlySet<string>): boolean {
+  const today = homesToday(set, currentIds(view, set.className), absent);
+  if (today === null) return false;
+  const line = drawWarning(main, [t.page.homesToday(today), today.canAdjust ? "" : t.page.homesLocked].filter(Boolean).join(" "));
+  if (!today.canAdjust) return true;
+  const adjust = () => {
+    view.groupsFocus = ADJUST_KEY;
+    void changeSet(view, set.id, (s) => fitHomes(s, mixInput(view, s)), t.status.adjusted);
+  };
+  actionButton(line, { label: t.page.adjust, icon: "refresh-cw", key: ADJUST_KEY, isPrimary: false, onClick: adjust });
+  return true;
 }
 
 /** In a jigsaw the kind of groups in which a rule fails, unless it fails in both. */

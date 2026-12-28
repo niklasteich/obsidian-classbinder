@@ -21,11 +21,11 @@ export function setOf(view: GradesView, id: string): GroupSet | undefined {
   return set && forClass(set, currentIds(view, set.className));
 }
 
-export const absentNow = (view: GradesView): Set<string> => absentToday(view.app, today());
+export const absentNow = (view: GradesView, set: Pick<GroupSet, "id">): Set<string> => absentToday(view.app, today(), set.id);
 
 export const constellationOf = (view: GradesView, set: GroupSet): Constellation => ({ order: view.groups.rules.order, people: rulesOfClass(view.groups.rules, set.className), before: groupsBefore(set, view.groups.sets) });
 
-export const mixInput = (view: GradesView, set: GroupSet): MixInput => ({ people: currentIds(view, set.className), absent: absentNow(view), constellation: constellationOf(view, set), random: Math.random });
+export const mixInput = (view: GradesView, set: GroupSet): MixInput => ({ people: currentIds(view, set.className), absent: absentNow(view, set), constellation: constellationOf(view, set), random: Math.random });
 
 /** The first people of an empty set make it one of today; a later correction does not. */
 export const begunToday = (set: GroupSet): GroupSet => (hasPeople(set) ? set : arrangedOn(set, today()));
@@ -72,15 +72,12 @@ export function changeRules(view: GradesView, change: (rules: GroupRules) => Gro
   });
 }
 
-/** Notes who of the class is absent today. In the open set, whoever is missing hands the job on. */
+/** Notes who is absent from this set today; whoever is missing hands the job on. */
 export async function setAbsent(view: GradesView, setId: string, absent: ReadonlySet<string>): Promise<WriteOutcome> {
-  const before = absentNow(view);
-  const set = setOf(view, setId);
-  const inClass = new Set(set ? currentIds(view, set.className) : []);
-  const all = new Set([...[...before].filter((id) => !inClass.has(id)), ...absent]);
-  saveAbsent(view.app, today(), all);
+  const before = absentNow(view, { id: setId });
+  saveAbsent(view.app, today(), setId, absent);
   const missing = [...absent].filter((id) => !before.has(id));
-  const outcome = missing.length === 0 ? "saved" : await changeSet(view, setId, (s) => missing.reduce((next, id) => passJobsOn(next, id, all), s), t.status.absent);
+  const outcome = missing.length === 0 ? "saved" : await changeSet(view, setId, (s) => missing.reduce((next, id) => passJobsOn(next, id, absent), s), t.status.absent);
   redraw(view, outcome === "saved" && !view.status?.canUndo ? t.status.absent : undefined);
   return outcome;
 }

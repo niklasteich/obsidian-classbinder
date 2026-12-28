@@ -35,7 +35,7 @@ export function openWheel(view: GradesView, set: GroupSet): void {
 }
 
 /** The finished groups for the class, without the wheel. */
-export const showGroups = (view: GradesView, set: GroupSet): void => new WheelModal(view, set, shownWheel(set, sidesOf(set)[0]!, absentNow(view))).open();
+export const showGroups = (view: GradesView, set: GroupSet): void => new WheelModal(view, set, shownWheel(set, sidesOf(set)[0]!, absentNow(view, set))).open();
 
 class WheelModal extends Modal {
   /** The kind of groups on show: another one than the wheel fills only when all are full. */
@@ -97,7 +97,7 @@ class WheelModal extends Modal {
     const stage = page.createDiv({ cls: `classbinder-wheel-stage${isDone ? " is-done" : ""}` });
     this.disc = isDone ? null : drawWheel(stage, wheel.left.map(this.labelOf));
     const groups = stage.createDiv({ cls: "classbinder-wheel-groups" });
-    const shown = this.side === wheel.side ? wheel : shownWheel(wheel.plan, this.side, absentNow(this.view));
+    const shown = this.side === wheel.side ? wheel : shownWheel(wheel.plan, this.side, absentNow(this.view, this.set));
     shown.groups.forEach((g, i) => {
       const card = groups.createEl("section", { cls: `classbinder-wheel-group${i === now ? " is-current" : ""}` });
       card.createEl("h3", { text: sideLabel(this.set, this.side, g.index) });

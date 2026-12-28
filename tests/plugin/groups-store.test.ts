@@ -66,16 +66,33 @@ describe("who is absent today", () => {
   };
   it("counts only on the day it was noted", () => {
     const d = device();
-    saveAbsent(d, "2026-09-01", new Set(["AB123"]));
-    expect([...absentToday(d, "2026-09-01")]).toEqual(["AB123"]);
-    expect(absentToday(d, "2026-09-02").size).toBe(0);
+    saveAbsent(d, "2026-09-01", "gone1", new Set(["AB123"]));
+    expect([...absentToday(d, "2026-09-01", "gone1")]).toEqual(["AB123"]);
+    expect(absentToday(d, "2026-09-02", "gone1").size).toBe(0);
   });
   it("leaves nothing behind when nobody is absent, and survives damaged data", () => {
     const d = device();
-    saveAbsent(d, "2026-09-01", new Set(["AB123"]));
-    saveAbsent(d, "2026-09-01", new Set());
+    saveAbsent(d, "2026-09-01", "gone1", new Set(["AB123"]));
+    saveAbsent(d, "2026-09-01", "gone1", new Set());
     expect(d.kept.size).toBe(0);
     d.kept.set(ABSENCES_KEY, "nonsense");
-    expect(absentToday(d, "2026-09-01").size).toBe(0);
+    expect(absentToday(d, "2026-09-01", "gone1").size).toBe(0);
+  });
+  it("holds for one set of groups, not for the others of the day", () => {
+    const d = device();
+    saveAbsent(d, "2026-09-01", "gone1", new Set(["AB123"]));
+    saveAbsent(d, "2026-09-01", "gone2", new Set(["CD456"]));
+    expect([...absentToday(d, "2026-09-01", "gone1")]).toEqual(["AB123"]);
+    expect([...absentToday(d, "2026-09-01", "gone2")]).toEqual(["CD456"]);
+    expect(absentToday(d, "2026-09-01", "gone3").size).toBe(0);
+  });
+  it("still counts for every set without its own list when it was noted for the whole day", () => {
+    const d = device();
+    d.kept.set(ABSENCES_KEY, { day: "2026-09-01", people: ["AB123"] });
+    expect([...absentToday(d, "2026-09-01", "gone1")]).toEqual(["AB123"]);
+    saveAbsent(d, "2026-09-01", "gone1", new Set());
+    expect(absentToday(d, "2026-09-01", "gone1").size).toBe(0);
+    expect(absentToday(d, "2026-09-01", "gone2").size).toBe(1);
+    expect(absentToday(d, "2026-09-02", "gone2").size).toBe(0);
   });
 });

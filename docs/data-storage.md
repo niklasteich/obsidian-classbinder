@@ -37,7 +37,7 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
 - **Umstellung auf 1.5:** Eine Ablage aus 1.4 wird beim ersten Öffnen umgestellt, nach einer vollständigen Sicherung in `.backups/vor-1-5` (Näheres in `docs/schema.md`).
 - **Listen (seit 1.6):** Der Ordner `lists/` ist neu; Schema 3 der übrigen Dateien bleibt unverändert, und Version 1.5 liest eine Ablage mit diesem Ordner weiter (er wird dort ignoriert; ein Test prüft das). Die Listen werden mit der täglichen Sicherung kopiert und beim Zurückholen wiederhergestellt; geschrieben werden sie mit demselben Überschreibschutz wie die Noten.
 - **Gruppen (seit 1.7):** Der Ordner `groups/` ist neu; alle übrigen Dateien bleiben unverändert, Version 1.6 übergeht ihn. Sicherung, Zurückholen und Überschreibschutz gelten wie bei den Listen. Ist `rules.json` beschädigt, sagt das Plugin es, mischt ohne die eigenen Einträge und schreibt nicht über die Datei.
-- **Abwesenheiten** stehen nicht in der Ablage: Sie gelten nur für den Tag und liegen nur auf dem Gerät (Kürzel, im lokalen Speicher von Obsidian), damit keine Fehlzeitenliste entsteht.
+- **Abwesenheiten** stehen nicht in der Ablage: Sie gelten je Einteilung und nur für den Tag und liegen nur auf dem Gerät (Kürzel, im lokalen Speicher von Obsidian), damit keine Fehlzeitenliste entsteht.
 - Formate der Dateien: `docs/schema.md`.
 
 ## Kommandozeile

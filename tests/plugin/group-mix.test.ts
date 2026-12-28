@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as r from "../../plugin/src/group-rules.js";
 import { chooseJobs, handOutJobs, jobText } from "../../plugin/src/group-jobs.js";
-import { filled, mixed, type MixInput } from "../../plugin/src/group-mix.js";
+import { canMix, filled, mixed, type MixInput } from "../../plugin/src/group-mix.js";
 import { movePerson, newGroupSet, openPeople, setLocked, type GroupSet } from "../../plugin/src/groups.js";
 
 const people = Array.from({ length: 26 }, (_, i) => `P${String(i).padStart(3, "0")}`);
@@ -18,57 +18,83 @@ const groupOf = (set: GroupSet, id: string) => set.groups.findIndex((x) => x.mem
 
 describe("mixing", () => {
   it("puts everybody into exactly one group, evenly", () => {
-    const set = mixed(start(), input());
+    const set = filled(start(), people, input());
     expect(members(set).flat().sort()).toEqual(people);
     expect(members(set).map((m) => m.length).sort()).toEqual([4, 4, 4, 4, 5, 5]);
   });
   it.each([1, 2, 3, 4, 5])("keeps all rules when that is possible (%i)", (seed) => {
     const constellation = rules({ apart: [people.slice(0, 3)], together: [[people[5]!, people[6]!]], spread: [people.slice(10, 16)] });
-    const set = mixed(start(), input({ constellation, random: seeded(seed) }));
+    const set = filled(start(), people, input({ constellation, random: seeded(seed) }));
     expect(r.brokenRules([members(set)], constellation)).toEqual([]);
     expect(new Set(people.slice(0, 3).map((id) => groupOf(set, id))).size).toBe(3);
     expect(groupOf(set, people[5]!)).toBe(groupOf(set, people[6]!));
     expect(new Set(people.slice(10, 16).map((id) => groupOf(set, id))).size).toBe(6);
   });
   it("brings people together with others than last time", () => {
-    const before = members(mixed(start(), input()));
+    const before = members(filled(start(), people, input()));
     const constellation = rules({}, before);
-    const set = mixed(start(), input({ constellation, random: seeded(7) }));
+    const set = filled(start(), people, input({ constellation, random: seeded(7) }));
     expect(r.brokenRules([members(set)], constellation)).toEqual([]);
     // Six groups have room for the five people of a former group, so nobody meets anybody again.
     for (const former of before) expect(new Set(former.map((id) => groupOf(set, id))).size).toBe(former.length);
   });
   it("does not look at the rules when the set goes without them", () => {
     const set = { ...start(), usesRules: false };
-    expect(mixed(set, input({ constellation: rules({ apart: [people.slice(0, 6)] }) }))).toEqual(mixed(set, input()));
+    expect(filled(set, people, input({ constellation: rules({ apart: [people.slice(0, 6)] }) }))).toEqual(filled(set, people, input()));
   });
   it("follows the more important rule when two contradict", () => {
     const pair = [people[0]!, people[1]!];
     const constellation = rules({ apart: [pair], together: [pair] });
-    expect(r.brokenRules([members(mixed(start(), input({ constellation })))], constellation).map((b) => b.kind)).toEqual(["together"]);
+    expect(r.brokenRules([members(filled(start(), people, input({ constellation })))], constellation).map((b) => b.kind)).toEqual(["together"]);
     const turned = { ...constellation, order: r.moveRule(r.defaultGroupRules([]), 1, -1).order };
-    expect(r.brokenRules([members(mixed(start(), input({ constellation: turned })))], turned).map((b) => b.kind)).toEqual(["apart"]);
+    expect(r.brokenRules([members(filled(start(), people, input({ constellation: turned })))], turned).map((b) => b.kind)).toEqual(["apart"]);
   });
   it("leaves absent people without a group", () => {
     const absent = new Set(people.slice(0, 2));
-    const set = mixed(movePerson(start(), people[0]!, 0, new Set()), input({ absent }));
-    expect(openPeople(set, people)).toEqual(people.slice(0, 2));
+    const set = filled(start(), people.slice(2), input({ absent }));
+    expect(openPeople(mixed(set, input({ absent })), people)).toEqual(people.slice(0, 2));
     expect(set.groups).toHaveLength(6);
   });
   it("does not touch a locked group, even with absent people in it", () => {
     let set = start();
     for (const id of people.slice(0, 4)) set = movePerson(set, id, 2, new Set());
     set = setLocked(set, 2, true);
-    const next = mixed(set, input({ absent: new Set([people[0]!]) }));
+    const next = mixed(filled(set, people.slice(4), input()), input({ absent: new Set([people[0]!]) }));
     expect(next.groups[2]).toEqual(set.groups[2]);
-    for (const id of people.slice(0, 4)) expect(next.roles[id]).toBe(set.roles[id]);
+    for (const id of people.slice(0, 4)) expect(next.roles[id]).toEqual(set.roles[id]);
     expect(members(next).flat().sort()).toEqual(people);
   });
   it("is fast enough for a click", () => {
     const pair = [people[0]!, people[1]!];
     const began = performance.now();
-    mixed(start(), input({ constellation: rules({ apart: [pair], together: [pair] }) }));
+    filled(start(), people, input({ constellation: rules({ apart: [pair], together: [pair] }) }));
     expect(performance.now() - began).toBeLessThan(1000);
+  });
+});
+
+describe("mixing who is in the groups", () => {
+  const some = () => people.slice(0, 7).reduce((set, id, i) => movePerson(set, id, i < 5 ? 0 : 1, new Set()), start());
+  it("changes who is with whom, but neither the sizes nor who is open", () => {
+    const set = some();
+    const next = mixed(set, input({ random: seeded(3) }));
+    expect(members(next).map((m) => m.length)).toEqual([5, 2, 0, 0, 0, 0]);
+    expect(members(next).flat().sort()).toEqual(people.slice(0, 7));
+    expect(members(next)).not.toEqual(members(set));
+  });
+  it("leaves absent people where they are", () => {
+    const set = some();
+    const absent = new Set([people[0]!, people[6]!]);
+    for (const seed of [1, 2, 3]) {
+      const next = mixed(set, input({ absent, random: seeded(seed) }));
+      expect([groupOf(next, people[0]!), groupOf(next, people[6]!)]).toEqual([0, 1]);
+    }
+  });
+  it("does nothing, and is not offered, while nobody who is here is in an open group", () => {
+    expect(mixed(start(), input())).toEqual(start());
+    expect(canMix(start(), new Set())).toBe(false);
+    expect(canMix(some(), new Set())).toBe(true);
+    expect(canMix(some(), new Set(people))).toBe(false);
+    expect(canMix(setLocked(setLocked(some(), 0, true), 1, true), new Set())).toBe(false);
   });
 });
 
@@ -83,7 +109,7 @@ describe("filling what is open", () => {
   });
   it("gives absent people a group at the end, but no job", () => {
     const absent = new Set([people[0]!]);
-    const next = filled(mixed(start(), input({ absent })), [people[0]!], input({ absent }));
+    const next = filled(filled(start(), people, input({ absent })), [people[0]!], input({ absent }));
     expect(groupOf(next, people[0]!)).toBeGreaterThanOrEqual(0);
     expect(next.roles[people[0]!]).toBeUndefined();
   });
@@ -96,7 +122,7 @@ describe("filling what is open", () => {
 
 describe("handing out the jobs", () => {
   it("gives every job once per group and keeps what was chosen by hand", () => {
-    const first = mixed(start(), input());
+    const first = filled(start(), people, input());
     const id = first.groups[0]!.members[0]!;
     const set = handOutJobs(chooseJobs(first, id, ["C"]), new Set(), seeded(3));
     expect(set.roles[id]).toEqual(["C"]);

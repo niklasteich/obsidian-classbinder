@@ -8,8 +8,8 @@ import { drawExperts, drawGrip, drawGroupCard, droppedTopic, groupLabel, sideHea
 import { enableDragging } from "./groups-drag.js";
 import { absentNow, begunToday, changeSet, mixInput, redraw, setAbsent } from "./groups-save.js";
 import { currentIds, labelOf } from "./lists-people.js";
-import { drawActions, drawGroupActions, type PageActions } from "./groups-actions.js";
-import { drawMissingTopics, drawRules, drawState } from "./groups-state.js";
+import { drawActions, drawGroupActions, FILL_KEY, type PageActions } from "./groups-actions.js";
+import { drawHomesToday, drawMissingTopics, drawRules, drawState } from "./groups-state.js";
 import { loadShownSides, saveShownSides, type ShownSides } from "./groups-shown.js";
 import type { GradesView } from "./view.js";
 import { button, renderStatus } from "./view-widgets.js";
@@ -18,7 +18,7 @@ const t = messages.plugin.groups;
 
 export function renderGroupsPage(view: GradesView, root: HTMLElement, set: GroupSet, actions: PageActions): void {
   const people = currentIds(view, set.className);
-  const absent = absentNow(view);
+  const absent = absentNow(view, set);
   const missing = people.filter((id) => absent.has(id)).length;
   const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main classbinder-groups-page" });
   backBar(main, t.page.back, actions.back);
@@ -32,9 +32,10 @@ export function renderGroupsPage(view: GradesView, root: HTMLElement, set: Group
   const here = open.filter((id) => !absent.has(id));
   drawState(main, set, { open: here.length, placed: people.filter((id) => !absent.has(id)).length - here.length });
   drawRules(view, main, set, here.length === 0, actions.openRules);
-  drawPool(view, main, set, here, t.page.openPeople);
-  drawPool(view, main, set, open.filter((id) => absent.has(id)), t.page.absentPeople);
-  if (hasPeople(set) && here.length === 0) drawMissingTopics(main, set, absent);
+  drawPool(view, main, set, here, { title: t.page.openPeople, key: FILL_KEY });
+  drawPool(view, main, set, open.filter((id) => absent.has(id)), { title: t.page.absentPeople, key: `${FILL_KEY}-absent` });
+  const isUnfit = drawHomesToday(view, main, set, absent);
+  if (!isUnfit && hasPeople(set) && here.length === 0) drawMissingTopics(main, set, absent);
   drawSides(view, main, cardContext(view, set, absent));
   enableDragging(main, view.contentEl, { labelOf: (id) => labelOf(view, id), onDrop: (id, target) => drop(view, set, id, target) });
   renderStatus(view, root);
@@ -74,11 +75,14 @@ function drawSides(view: GradesView, main: HTMLElement, context: CardContext): v
   if (isJigsaw && set.returns) main.createEl("p", { cls: "classbinder-groups-state", text: t.page.goesBack[set.startsWith] });
 }
 
-function drawPool(view: GradesView, main: HTMLElement, set: GroupSet, people: readonly string[], title: (count: number) => string): void {
+function drawPool(view: GradesView, main: HTMLElement, set: GroupSet, people: readonly string[], pool: { title: (count: number) => string; key: string }): void {
   if (people.length === 0) return;
-  const canFill = hasPeople(set) && !allLocked(set);
-  const fill = () => void changeSet(view, set.id, (s) => filled(s, people, mixInput(view, s)), t.status.distributed);
-  const box = group(main, title(people.length), canFill ? { label: t.page.distribute, icon: "import", isPrimary: false, onClick: fill } : []);
+  const canFill = !allLocked(set);
+  const fill = () => {
+    view.groupsFocus = pool.key;
+    void changeSet(view, set.id, (s) => filled(begunToday(s), people, mixInput(view, s)), t.status.distributed);
+  };
+  const box = group(main, pool.title(people.length), canFill ? { label: t.page.distribute, icon: "import", key: pool.key, isPrimary: false, onClick: fill } : []);
   box.addClass("classbinder-groups-pool");
   box.setAttr("data-group", "");
   for (const id of people) {
@@ -115,11 +119,11 @@ function cardContext(view: GradesView, set: GroupSet, absent: ReadonlySet<string
 
 function move(view: GradesView, set: GroupSet, id: string, target: number | null): void {
   const who = labelOf(view, id);
-  void changeSet(view, set.id, (s) => movePerson(begunToday(s), id, target, absentNow(view)), target === null ? t.status.takenOut(who) : t.status.moved(who, groupLabel(set, target)));
+  void changeSet(view, set.id, (s) => movePerson(begunToday(s), id, target, absentNow(view, set)), target === null ? t.status.takenOut(who) : t.status.moved(who, groupLabel(set, target)));
 }
 
 function changeTopic(view: GradesView, set: GroupSet, id: string, topic: number): void {
-  void changeSet(view, set.id, (s) => moveToTopic(begunToday(s), id, topic, absentNow(view)), t.status.moved(labelOf(view, id), sideLabel(set, "experts", topic)));
+  void changeSet(view, set.id, (s) => moveToTopic(begunToday(s), id, topic, absentNow(view, set)), t.status.moved(labelOf(view, id), sideLabel(set, "experts", topic)));
 }
 
 function drop(view: GradesView, set: GroupSet, id: string, target: string): void {
@@ -128,11 +132,11 @@ function drop(view: GradesView, set: GroupSet, id: string, target: string): void
   else changeTopic(view, set, id, topic);
 }
 
-/** A change draws the page again; the keyboard stays on the control that was used, or goes to "Mischen" when that is gone. */
+/** A change draws the page again; the keyboard stays on the control that was used, or goes to the mixing when that is gone. */
 function restoreFocus(view: GradesView, main: HTMLElement): void {
   const key = view.groupsFocus;
   view.groupsFocus = null;
   if (key === null) return;
   const find = (k: string) => main.querySelector<HTMLElement>(`[data-key="${k}"]`);
-  (find(key) ?? find("action:mix"))?.focus({ preventScroll: true });
+  (find(key) ?? find("action:mix") ?? find(FILL_KEY))?.focus({ preventScroll: true });
 }

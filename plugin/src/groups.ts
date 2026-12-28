@@ -7,6 +7,7 @@ import { z } from "zod";
 import { studentId } from "../../src/core/index.js";
 import { jobForNewcomer, passJobsOn, withoutJobs } from "./group-jobs.js";
 import { JOB_MAX } from "./group-rules.js";
+import { homeCount, TOPICS_MAX, TOPICS_MIN } from "./jigsaw-plan.js";
 import { divisionsOf, missingTopics, topicCount, topicFor, topicsIn, withFirstTopics, withTopic, withTopics } from "./jigsaw.js";
 
 export const SET_NAME_MAX = 80;
@@ -29,19 +30,20 @@ export const groupSetSchema = z.strictObject({
   name: z.string().trim().min(1).max(SET_NAME_MAX),
   className: z.string().min(1),
   kind: z.enum(["groups", "jigsaw"]),
-  size: z.number().int().min(SIZES[0]).max(SIZES[SIZES.length - 1]!),
+  /** People per group; in a jigsaw the number of topics. */
+  size: z.number().int().min(TOPICS_MIN).max(TOPICS_MAX),
   /** Where the class does not divide evenly: fewer, larger groups or more, smaller ones. */
   rest: z.enum(["larger", "smaller"]),
   usesRules: z.boolean(),
   jobs: z.array(job),
-  /** Topics of the expert groups of a jigsaw; empty: one per place in a group. */
+  /** What the topics of a jigsaw are called; empty: "Thema A" and so on. */
   topics: z.array(z.string().trim().min(1).max(TOPIC_MAX)),
   /** The groups a jigsaw begins with: everybody with the same topic, or one expert per topic. */
   startsWith: z.enum(["experts", "homes"]).default("experts"),
   /** Whether everybody goes back to the first group at the end. */
   returns: z.boolean().default(true),
   /** Student → number of the topic in a jigsaw. */
-  topicOf: z.record(z.string(), z.number().int().min(0).max(SIZES[SIZES.length - 1]! - 1)).default({}),
+  topicOf: z.record(z.string(), z.number().int().min(0).max(TOPICS_MAX - 1)).default({}),
   isArchived: z.boolean().optional(),
   /** Day the people were last arranged. */
   date: day,
@@ -72,10 +74,10 @@ export const openPeople = (set: GroupSet, people: readonly string[]): string[] =
 
 /**
  * How many groups the class needs; absent people count, as they get a group in the end.
- * In a jigsaw a topic twice is better than one that is missing: only as many groups as get every topic from the people who are here.
+ * In a jigsaw only as many as get every topic from the people who are here.
  */
 export function groupCount(set: Pick<GroupSet, "kind" | "size" | "rest" | "topics">, people: number, here = people): number {
-  if (set.kind === "jigsaw") return Math.max(1, Math.min(Math.floor(people / set.size), Math.floor(here / topicCount(set))));
+  if (set.kind === "jigsaw") return homeCount(here, topicCount(set));
   return Math.max(1, set.rest === "larger" ? Math.floor(people / set.size) : Math.ceil(people / set.size));
 }
 
@@ -101,8 +103,8 @@ export function newGroupSet(input: GroupSetEdit & { id: string; className: strin
   return fitGroups({ version: 1, ...input, usesRules: true, groups: [], roles: {}, topicOf: {}, byHand: [] }, people, here);
 }
 
-/** A jigsaw nobody is in yet gets as many groups as the people of today can fill with every topic. */
-export const readyForPeople = (set: GroupSet, people: number, here: number): GroupSet => (set.kind === "jigsaw" && !hasPeople(set) ? fitGroups(set, people, here) : set);
+/** A set nobody is in yet gets as many groups as the class needs, a jigsaw as many as the people of today can fill with every topic. */
+export const readyForPeople = (set: GroupSet, people: number, here: number): GroupSet => (!hasPeople(set) ? fitGroups(set, people, here) : set);
 
 /** The people who are in the class now: who has left is in no group any more. */
 export function forClass(set: GroupSet, people: readonly string[]): GroupSet {
@@ -164,15 +166,15 @@ export function nameGroup(set: GroupSet, index: number, name: string): GroupSet 
 
 export const setLocked = (set: GroupSet, index: number, isLocked: boolean): GroupSet => changeGroup(set, index, ({ isLocked: _was, ...g }) => (isLocked ? { ...g, isLocked } : g));
 
-/** Whether the edit changes the groups themselves: another size takes the people out again. What does not divide evenly makes no difference in a jigsaw. */
-export const needsNewGroups = (set: GroupSet, edit: GroupSetEdit): boolean => set.size !== edit.size || (edit.kind !== "jigsaw" && set.rest !== edit.rest);
+/** Whether the edit changes the groups themselves: another size or number of topics takes the people out again. What does not divide evenly makes no difference in a jigsaw. */
+export const needsNewGroups = (set: GroupSet, edit: GroupSetEdit): boolean => (set.kind === "jigsaw" ? topicCount(set) : set.size) !== edit.size || (edit.kind !== "jigsaw" && set.rest !== edit.rest);
 
 /** Saving the form unchanged changes nothing. Jobs that are no longer used are taken from everybody outside a locked group. */
-export function editGroupSet(set: GroupSet, edit: GroupSetEdit, people: number): GroupSet {
+export function editGroupSet(set: GroupSet, edit: GroupSetEdit, people: number, here = people): GroupSet {
   const next = withTopics({ ...set, ...edit });
-  if (needsNewGroups(set, edit)) return fitGroups(emptied(next), people);
+  if (needsNewGroups(set, edit)) return fitGroups(emptied(next), people, here);
   const dropped = set.jobs.filter((j) => !edit.jobs.includes(j));
-  if (dropped.length === 0) return readyForPeople(next, people, people);
+  if (dropped.length === 0) return readyForPeople(next, people, here);
   return withoutJobs(next, dropped);
 }
 

@@ -4,7 +4,7 @@ import { actionButton } from "./admin-rows.js";
 import { mustBeSaved } from "./dialog-save.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
 import { jobsAnew } from "./group-jobs.js";
-import { mixed } from "./group-mix.js";
+import { canMix, mixed } from "./group-mix.js";
 import { allLocked, arrangedOn, emptied, hasPeople, openPeople, type GroupSet } from "./groups.js";
 import { jobFields, readJobs } from "./groups-form.js";
 import { openGroupsPrint } from "./groups-print.js";
@@ -27,6 +27,8 @@ export interface PageActions {
 
 /** The keyboard goes back to this button when the page has been drawn again. */
 const focusKey = (name: string): string => `action:${name}`;
+/** The button at the people who are still open. */
+export const FILL_KEY = focusKey("fill");
 export const WHEEL_KEY = focusKey("wheel");
 
 interface Action {
@@ -54,7 +56,7 @@ function drawAction(view: GradesView, parent: HTMLElement, set: GroupSet, a: Act
 export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, actions: PageActions): void {
   const bar = head.createDiv({ cls: "classbinder-group-actions" });
   const isDrawn = hasPeople(set);
-  const absent = absentNow(view);
+  const absent = absentNow(view, set);
   const isComplete = isDrawn && openPeople(set, currentIds(view, set.className)).every((id) => absent.has(id));
   const draw = (parent: HTMLElement, action: Action, look: Look) => drawAction(view, parent, set, action, look);
   draw(bar, { key: "edit", label: t.page.edit, icon: "sliders-horizontal", onClick: actions.edit }, "text");
@@ -68,17 +70,17 @@ export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, 
 
 /** Above the groups: what changes who is in them and what they do there. */
 export function drawGroupActions(view: GradesView, line: HTMLElement, set: GroupSet): void {
+  if (!hasPeople(set)) return;
   const bar = line.createDiv({ cls: "classbinder-group-actions" });
   const draw = (action: Omit<Action, "isChange">) => drawAction(view, bar, set, { ...action, isChange: true }, "text");
-  draw({ key: "mix", label: t.page.mix, icon: "shuffle", onClick: () => mix(view, set) });
-  if (!hasPeople(set)) return;
+  if (canMix(set, absentNow(view, set))) draw({ key: "mix", label: t.page.mix, icon: "shuffle", onClick: () => mix(view, set) });
   if (set.kind === "groups") draw({ key: "jobs", label: t.page.handOutJobs, icon: "drama", onClick: () => handOut(view, set) });
   draw({ key: "reset", label: t.page.reset, icon: "x", onClick: () => askReset(view, set) });
 }
 
 /** Without a job there is nothing to hand out, so the button asks which ones. */
 function handOut(view: GradesView, set: GroupSet): void {
-  const deal = (jobs?: string[]) => changeSet(view, set.id, (s) => jobsAnew(jobs ? { ...s, jobs } : s, absentNow(view), Math.random), t.status.jobs);
+  const deal = (jobs?: string[]) => changeSet(view, set.id, (s) => jobsAnew(jobs ? { ...s, jobs } : s, absentNow(view, set), Math.random), t.status.jobs);
   if (set.jobs.length > 0) return void deal();
   const listed = view.groups.rules.jobs;
   new FormModal(view.app, t.page.handOutJobs, jobFields([], listed), t.form.handOut, async (v) => {
@@ -101,8 +103,8 @@ function askReset(view: GradesView, set: GroupSet): void {
   const count = set.groups.filter((g) => !g.isLocked).reduce((n, g) => n + g.members.length, 0);
   const lines = [t.page.resetBody(count), ...(set.groups.some((g) => g.isLocked) ? [t.page.resetLocked] : [])];
   new ConfirmModal(view.app, t.page.resetTitle, lines, t.page.reset, async () => {
-    // The button is gone with the people; mixing stands next to it.
-    view.groupsFocus = focusKey("mix");
+    // The button is gone with the people; the next step stands above the groups.
+    view.groupsFocus = FILL_KEY;
     await changeSet(view, set.id, (s) => emptied(arrangedOn(s, today())), t.status.reset);
   }).open();
 }

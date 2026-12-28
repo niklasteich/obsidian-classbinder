@@ -8,6 +8,8 @@ export interface GroupAction {
   onClick: () => void;
   /** Accent colour. Default: the first button of a group, its main action; the others are grey. */
   isPrimary?: boolean;
+  /** Finds the button again after the page was drawn anew, so the keyboard stays there. */
+  key?: string;
 }
 
 /** The one look of every text button: icon, then label; accent only for creating, adding and assigning. */
@@ -23,6 +25,7 @@ export function styleButton(button: HTMLElement, label: string, icon: string, is
 export function actionButton(parent: HTMLElement, action: GroupAction): HTMLButtonElement {
   const button = parent.createEl("button", { attr: { type: "button" } });
   styleButton(button, action.label, action.icon, action.isPrimary);
+  if (action.key) button.setAttr("data-key", action.key);
   button.addEventListener("click", () => action.onClick());
   return button;
 }

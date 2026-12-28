@@ -89,11 +89,11 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 **Gruppen**
 
-- **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann mit einem Klick mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Das Glücksrad nimmt, wer schon eine Gruppe hat, und lost nur die anderen aus.
-- **Konstellationsregeln** je Klasse: nicht zusammen, zusammen, gleichmäßig verteilen, andere Gruppen als zuletzt. Was Vorrang hat, legst du einmal fest. *Das sind sensible Angaben:* Gespeichert werden nur Kürzel, nach einem Grund wird nicht gefragt, und sie erscheinen nie beim Glücksrad, beim Anzeigen vor der Klasse, im Druck oder in einem Export. Auf der Seite der Gruppen steht, welche Regel nicht aufging, nie, um wen es geht.
-- **Abwesenheiten** für heute, nur auf dem Gerät gemerkt: Wer fehlt, wird weder gemischt noch ausgelost und bekommt am Ende eine Gruppe.
+- **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann alle mit einem Klick verteilen und mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Das Glücksrad nimmt, wer schon eine Gruppe hat, und lost nur die anderen aus.
+- **Konstellationsregeln** je Klasse: nicht zusammen, zusammen, gleichmäßig verteilen, andere Gruppen als zuletzt. Doppelte und widersprüchliche Einträge werden abgelehnt. Was Vorrang hat, legst du einmal fest. *Das sind sensible Angaben:* Gespeichert werden nur Kürzel, nach einem Grund wird nicht gefragt, und sie erscheinen nie beim Glücksrad, beim Anzeigen vor der Klasse, im Druck oder in einem Export. Auf der Seite der Gruppen steht, welche Regel nicht aufging, nie, um wen es geht.
+- **Abwesenheiten** je Einteilung und nur für heute, nur auf dem Gerät gemerkt: Wer fehlt, wird weder gemischt noch ausgelost und bekommt am Ende eine Gruppe.
 - **Rollen** wie Zeitwächter:in oder Präsentator:in, je Gruppe zufällig oder von Hand vergeben, aus deiner eigenen Liste.
-- **Gruppenpuzzle** mit Expertengruppen und Stammgruppen: Themen, womit die Stunde beginnt, und jede Art einzeln anzeigen und drucken.
+- **Gruppenpuzzle** mit Expertengruppen und Stammgruppen: Classbinder rechnet aus, welche Zahl von Themen und Gruppen zu den Anwesenden passt, und sagt es, wenn sich das ändert. Du wählst, womit die Stunde beginnt, und kannst jede Art einzeln anzeigen und drucken, mit den Namen der Themen.
 - Fertige Gruppen groß anzeigen oder **drucken** (A4, schwarz-weiß): Aufsteller je Gruppe zum Falten, Tischkarten je Person oder eine Übersicht; mit vollen Namen, nur Vornamen oder Kürzeln.
 
 **Planung**

@@ -1,9 +1,11 @@
-/** Who is absent today: kept on this device for the day only, never in the data store, so no record of absences builds up. */
+/** Who is absent today, per set of groups: kept on this device for the day only, never in the data store, so no record of absences builds up. */
 import { z } from "zod";
 import { studentId } from "../../src/core/index.js";
 
 export const ABSENCES_KEY = "classbinder-absent-today";
-const schema = z.object({ day: z.string(), people: z.array(studentId) });
+const people = z.array(studentId);
+/** `people` is the form from before every set had its own absences; it holds for the sets without an entry. */
+const schema = z.object({ day: z.string(), sets: z.record(z.string(), people).default({}), people: people.default([]) });
 
 /** The part of Obsidian's App that keeps something on the device. */
 export interface DeviceStorage {
@@ -11,10 +13,20 @@ export interface DeviceStorage {
   saveLocalStorage(key: string, data: unknown): void;
 }
 
-export function absentToday(device: DeviceStorage, today: string): Set<string> {
+function storedToday(device: DeviceStorage, today: string): z.infer<typeof schema> {
   const stored = schema.safeParse(device.loadLocalStorage(ABSENCES_KEY));
-  return new Set(stored.success && stored.data.day === today ? stored.data.people : []);
+  return stored.success && stored.data.day === today ? stored.data : { day: today, sets: {}, people: [] };
 }
 
-/** Null removes what is stored, so nothing stays when nobody is absent. */
-export const saveAbsent = (device: DeviceStorage, today: string, people: ReadonlySet<string>): void => device.saveLocalStorage(ABSENCES_KEY, people.size === 0 ? null : { day: today, people: [...people] });
+export function absentToday(device: DeviceStorage, today: string, setId: string): Set<string> {
+  const stored = storedToday(device, today);
+  return new Set(stored.sets[setId] ?? stored.people);
+}
+
+/** Nothing stays on the device when nobody is absent from any set. */
+export function saveAbsent(device: DeviceStorage, today: string, setId: string, absent: ReadonlySet<string>): void {
+  const stored = storedToday(device, today);
+  const sets = { ...stored.sets, [setId]: [...absent] };
+  const isEmpty = stored.people.length === 0 && Object.values(sets).every((ids) => ids.length === 0);
+  device.saveLocalStorage(ABSENCES_KEY, isEmpty ? null : { ...stored, sets });
+}

@@ -23,14 +23,16 @@ const numbered = (set: GroupSet, index: number): string => (set.kind === "jigsaw
 export const groupLabel = (set: GroupSet, index: number): string => set.groups[index]?.name || numbered(set, index);
 
 const topicLetter = (topic: number): string => String.fromCharCode(LETTER_A + topic);
-export const expertName = (topic: number): string => t.expertName(topicLetter(topic));
+/** An expert group behind the name of a person: its topic, or "Experten A" without one. */
+export const expertNote = (set: GroupSet, topic: number): string => set.topics[topic] ?? t.expertName(topicLetter(topic));
+/** An expert group within a sentence: "Expertengruppe „Klassen“", or "Experten A". */
+export const expertPlace = (set: GroupSet, topic: number): string => (set.topics[topic] === undefined ? expertNote(set, topic) : t.expertGroup(set.topics[topic]));
 /** The topic alone: its name, or "Thema A". */
 export const topicLabel = (set: GroupSet, topic: number): string => set.topics[topic] ?? t.topicName(topicLetter(topic));
-/** A group of either kind: "Stammgruppe 1", "Experten A: Klassen". */
+/** A group of either kind: "Stammgruppe 1", "Experten: Klassen", without a topic "Experten A". */
 export function sideLabel(set: GroupSet, side: GroupSide, index: number): string {
   if (side === "homes") return groupLabel(set, index);
-  const topic = set.topics[index];
-  return topic === undefined ? expertName(index) : `${expertName(index)}: ${topic}`;
+  return set.topics[index] === undefined ? expertNote(set, index) : t.expertTitle(set.topics[index]);
 }
 /** "Zuerst: Expertengruppen". */
 export const sideHeading = (set: GroupSet, side: GroupSide): string => (sidesOf(set)[0] === side ? t.first : t.then)(t.sides[side]);
@@ -42,8 +44,9 @@ export const droppedTopic = (target: string): number | null => (target.startsWit
 
 /** "4 Gruppen zu 4 bis 5", "9 Paare", "4 Expertengruppen, 5 Stammgruppen" or that nobody has a group yet. */
 export function sizeText(set: GroupSet): string {
-  if (!hasPeople(set)) return t.notArranged(set.groups.length);
-  if (set.kind === "jigsaw") return t.jigsawSizes(topicCount(set), set.groups.length);
+  const jigsaw = set.kind === "jigsaw" ? t.jigsawSizes(topicCount(set), set.groups.length) : null;
+  if (!hasPeople(set)) return t.notArranged(jigsaw ?? t.groupCount(set.groups.length));
+  if (jigsaw !== null) return jigsaw;
   const sizes = set.groups.map((g) => g.members.length);
   const [from, to] = [Math.min(...sizes), Math.max(...sizes)];
   return from === 2 && to === 2 && sizes.length > 1 ? t.pairs(sizes.length) : t.sizes(sizes.length, from, to);
@@ -81,7 +84,7 @@ function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: bo
 /** What stands behind the name of a person: "fehlt", the expert group of a jigsaw, or the job. */
 const noteOf = (c: CardContext, id: string): string => {
   if (c.absent.has(id)) return t.page.absent;
-  if (c.set.kind === "jigsaw") return expertName(c.set.topicOf[id]!);
+  if (c.set.kind === "jigsaw") return expertNote(c.set, c.set.topicOf[id]!);
   return jobText(c.set, id);
 };
 

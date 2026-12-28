@@ -1,3 +1,4 @@
+import { choices } from "../support/form-choices.js";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SHEET_CONTENTS } from "../../plugin/src/data-sheet.js";
 import { contentsField, parseContents } from "../../plugin/src/sheet-contents.js";
@@ -11,6 +12,6 @@ describe("plugin: choosing the sheet contents", () => {
   });
 
   it("never offers the notes", () => {
-    expect(contentsField(DEFAULT_SHEET_CONTENTS).options!.map(([k]) => k)).not.toContain("notes");
+    expect(choices(contentsField(DEFAULT_SHEET_CONTENTS)).map(([k]) => k)).not.toContain("notes");
   });
 });
