@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.7.1 – 2026-12-28
+
+- Changed: the English interface calls the lists of a class **checklists**: tab, buttons, dialogs, messages and print. Nothing changes in the German interface, in how the plugin works, in your data or in calculated grades.
+
 ## 1.7.0 – 2026-12-28
 
 - New: **groups** in their own tab *Groups* (filter: one class or all classes). Groups of a class have a name, a size, a rule for classes that do not divide evenly, and roles. They start empty; *Put into groups* places everybody who is still open, *Shuffle students* exchanges those who are in groups already, or people are dragged (on a touch screen by the handle) and taken out with the ×. Every group can be given a name and locked: nothing in a locked group changes until it is unlocked. *Reset* asks first and keeps the names of the groups. Groups can be copied without people, archived, deleted and undone.
