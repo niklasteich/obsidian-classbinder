@@ -8,6 +8,13 @@ function shape(value: unknown, path = ""): string[] {
   return Object.entries(value).flatMap(([key, child]) => shape(child, `${path}.${key}`));
 }
 
+/** Every text of a tree as it is shown, functions called with a sample. */
+function texts(value: unknown): string[] {
+  if (typeof value === "function") return texts(value("x", "y"));
+  if (typeof value === "string") return [value];
+  return typeof value === "object" && value !== null ? Object.values(value).flatMap(texts) : [];
+}
+
 describe("core: languages", () => {
   afterEach(() => useLanguage("de"));
 
@@ -33,6 +40,13 @@ describe("core: languages", () => {
       const texts = translations[language];
       if (texts) expect(shape(texts), language).toEqual(german);
     }
+  });
+
+  it("calls the lists of a class checklists everywhere in English", () => {
+    const { tabs, lists, settings } = translations.en!.plugin;
+    expect(tabs.lists).toBe("Checklists");
+    expect(texts(lists).filter((text) => /\blists?\b/i.test(text))).toEqual([]);
+    expect(settings.openViewDescription).toContain("checklists");
   });
 
   it("keeps the text groups when switching, so captured groups stay valid", () => {
