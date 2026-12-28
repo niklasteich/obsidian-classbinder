@@ -16,7 +16,8 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - New: the **first start** leads from step to step: from the first subject to the first class, and from its students to the grades (only until there is a class, and a first grade). The only subject there is comes ticked in a new class.
 - New: *Open Classbinder* at the top of the plugin's page in Obsidian's settings, for phones and new vaults, where Obsidian shows no ribbon.
 - Changed: the message about the last change and its *Undo* stay in sight at the bottom of every page.
-- Fixed on phones: tick boxes in the administration and in dialogs were stretched over their labels; paths were cut off and their list of suggestions reached over the left edge; the end of a page was hidden behind the bar of Obsidian; the buttons above the grades reached over the right edge.
+- Fixed on phones: tick boxes in the administration and in dialogs were stretched over their labels; paths were cut off and their list of suggestions reached over the left edge; the end of a page was hidden behind the bar of Obsidian; the buttons above the grades reached over the right edge; the button of the school years squeezed the text beside it into a narrow column.
+- Manual: new chapter on groups; the chapters on setting up, privacy and devices describe the key file that is created by itself and how to open Classbinder on a phone.
 - Data: groups are stored in the new folder `groups/` (codes only, no names); all other files stay as they are, and version 1.6 reads a store that has the folder. Groups are part of the backup and its restoring.
 
 ## 1.6.1 – 2026-12-27

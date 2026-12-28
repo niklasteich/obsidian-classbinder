@@ -13,7 +13,14 @@ describe("the look on a phone", () => {
     expect(box).toContain("width: 24px");
     expect(box).toContain("height: 24px");
     expect(box).toContain("min-height: 24px");
+    // Obsidian draws the tick in a square of this size: a smaller one would leave it in the corner.
+    expect(box).toContain("--checkbox-size: 24px");
     expect(rule("body.is-mobile .classbinder-check")).toContain("min-height: 44px");
+  });
+
+  it("puts the buttons of a page below its description where both do not fit next to each other", () => {
+    expect(rule(".classbinder-admin-head")).toContain("flex-wrap: wrap");
+    expect(rule(".classbinder-admin-head > div:first-child")).toContain("flex: 1 1 14em");
   });
 
   it("leaves room for the floating bar of Obsidian at the end of a page", () => {

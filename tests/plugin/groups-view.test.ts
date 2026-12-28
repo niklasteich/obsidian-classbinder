@@ -13,6 +13,7 @@ import { loadShownSides } from "../../plugin/src/groups-shown.js";
 import { today } from "../../plugin/src/view-helpers.js";
 import { wheelLabel } from "../../plugin/src/wheel-drawing.js";
 import { renderAdminSection } from "../../plugin/src/view-start.js";
+import { changeRules } from "../../plugin/src/groups-save.js";
 import { nameOfDay } from "../../plugin/src/groups-form.js";
 import { currentIds } from "../../plugin/src/lists-people.js";
 import { FakeEl, focused, rowsIn, settingsOf } from "../support/fake-ui.js";
@@ -360,6 +361,7 @@ describe("the constellation rules of a class", () => {
     await startGroups(o.view);
     o.view.mode = { kind: "groups", rulesOf: "AX23" };
     expect(texts(page())).toContain(t.rulesLocked);
+    expect(await changeRules(o.view, (rules) => ({ ...rules, jobs: [] }))).toBe("failed");
     expect(o.disk.files.get("Store/groups/rules.json")).toBe("{ no");
   });
 });

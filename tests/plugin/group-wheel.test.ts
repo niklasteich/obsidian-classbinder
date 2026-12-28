@@ -27,6 +27,11 @@ function turnAll(start: Wheel): { turns: number; placed: Map<string, number>; wh
 }
 
 describe("the wheel", () => {
+  it("plans no place for who is absent, so the groups of the others come out even", () => {
+    const absent = new Set(people.slice(0, 3));
+    const { plan } = startWheel(empty(), input({ absent }))!;
+    expect(plan.groups.flatMap((g) => g.members).sort()).toEqual(people.slice(3));
+  });
   it("draws everybody once, group by group, and the last group without turning", () => {
     const { turns, placed, wheel } = turnAll(startWheel(empty(), input())!);
     expect([...placed.keys()].sort()).toEqual(people);

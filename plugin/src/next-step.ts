@@ -18,7 +18,7 @@ export interface StartState {
   term: string;
 }
 
-/** Store, subject in the catalogue (nothing else works without one), class, subject for the class, subject for the class, students: the first step that is missing; null when none is. */
+/** Store, subject in the catalogue (nothing else works without one), class, subject for the class, students: the first step that is missing; null when none is. */
 export function nextStep(state: StartState): NextStep | null {
   if (!state.hasStore) return { kind: "create-store" };
   const classes = state.classes.filter((c) => !c.isArchived);

@@ -79,6 +79,12 @@ describe("jigsaw: changes by hand", () => {
     expect(gaps(next)).toEqual([]);
     expect(Math.max(...Object.values(next.topicOf))).toBe(2);
   });
+  it("gives a new topic to somebody whose own one is there twice", () => {
+    const three = mixed(start({ topics: ["X", "Y", "Z"] }), input());
+    const next = g.editGroupSet(three, { ...edit, topics: ["X", "Y", "Z", "W"] }, people.length);
+    expect(next.groups.map((x) => x.members)).toEqual(three.groups.map((x) => x.members));
+    for (const group of next.groups) expect(missingTopics(next, group.members)).toHaveLength(Math.max(0, 4 - group.members.length));
+  });
   it("reads a file from before the topics were stored", () => {
     const { topicOf: _topics, startsWith: _start, returns: _returns, ...old } = set;
     const read = g.forClass(g.groupSetSchema.parse(old), people);

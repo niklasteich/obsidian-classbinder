@@ -15,7 +15,8 @@ import { messages } from "../../src/core/index.js";
 import { movePerson, newGroupSet, type GroupSet } from "../../plugin/src/groups.js";
 import { openGroupsPrint } from "../../plugin/src/groups-print.js";
 import { currentIds } from "../../plugin/src/lists-people.js";
-import { lastModal, openGradesView, settle } from "../support/grades-view.js";
+import { firstNamesOf } from "../../plugin/src/first-names.js";
+import { fill, lastModal, openGradesView, settle } from "../support/grades-view.js";
 
 const t = messages.plugin.groups;
 const print = async () => {
@@ -61,6 +62,20 @@ describe("the print dialog of the groups", () => {
     const html = await print();
     expect(html).toContain("Vorname0");
     expect(html).not.toContain("Muster0");
+  });
+
+  it("prints codes and no names when codes are chosen", async () => {
+    openGroupsPrint(o.view, set);
+    fill(messages.plugin.lists.print.display, "ids");
+    const html = await print();
+    expect(html).toContain(ids[0]);
+    expect(html).not.toMatch(/Vorname|Muster/);
+  });
+
+  it("calls people by their codes while names are hidden", () => {
+    expect(firstNamesOf(o.view, ids)(ids[0]!)).toBe("Vorname0");
+    o.view.plugin.settings.showNames = false;
+    expect(firstNamesOf(o.view, ids)(ids[0]!)).toBe(ids[0]);
   });
 
   it("offers no last names while names are hidden", () => {

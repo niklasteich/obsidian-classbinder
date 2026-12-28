@@ -76,6 +76,9 @@ describe("groups: editing", () => {
   it("changes nothing when nothing was changed", () => {
     expect(g.editGroupSet(withPeople(), edit, people.length)).toEqual(withPeople());
   });
+  it("leaves everybody in the groups when the set only gets another name", () => {
+    expect(g.editGroupSet(withPeople(), { ...edit, name: "Anders" }, people.length)).toEqual({ ...withPeople(), name: "Anders" });
+  });
   it("keeps the names of the groups when they are reset", () => {
     const set = g.emptied(g.nameGroup(withPeople(), 0, "  Team   Rot "));
     expect(set.groups[0]).toEqual({ name: "Team Rot", members: [] });
@@ -94,7 +97,7 @@ describe("groups: editing", () => {
 describe("groups: the groups before", () => {
   const other = { ...withPeople(), id: "gtest0", date: "2026-08-20" };
   it("come from the last set of the class that has people", () => {
-    const elsewhere = { ...other, id: "gtest9", className: "BY25", date: "2026-08-30" };
+    const elsewhere = { ...g.movePerson(other, c, 0, nobody), id: "gtest9", className: "BY25", date: "2026-08-30" };
     const empty = { ...fresh(), id: "gtest8", date: "2026-08-31" };
     expect(g.groupsBefore(fresh(), [other, elsewhere, empty, fresh()])).toEqual([[a, b], [c]]);
   });

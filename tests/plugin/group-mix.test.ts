@@ -35,6 +35,12 @@ describe("mixing", () => {
     const constellation = rules({}, before);
     const set = mixed(start(), input({ constellation, random: seeded(7) }));
     expect(r.brokenRules([members(set)], constellation)).toEqual([]);
+    // Six groups have room for the five people of a former group, so nobody meets anybody again.
+    for (const former of before) expect(new Set(former.map((id) => groupOf(set, id))).size).toBe(former.length);
+  });
+  it("does not look at the rules when the set goes without them", () => {
+    const set = { ...start(), usesRules: false };
+    expect(mixed(set, input({ constellation: rules({ apart: [people.slice(0, 6)] }) }))).toEqual(mixed(set, input()));
   });
   it("follows the more important rule when two contradict", () => {
     const pair = [people[0]!, people[1]!];
