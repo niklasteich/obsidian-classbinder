@@ -96,6 +96,8 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - **Gruppenpuzzle** mit Expertengruppen und Stammgruppen: Classbinder rechnet aus, welche Zahl von Themen und Gruppen zu den Anwesenden passt, und sagt es, wenn sich das ändert. Du wählst, womit die Stunde beginnt, und kannst jede Art einzeln anzeigen und drucken, mit den Namen der Themen.
 - Fertige Gruppen groß anzeigen oder **drucken** (A4, schwarz-weiß): Aufsteller je Gruppe zum Falten, Tischkarten je Person oder eine Übersicht; mit vollen Namen, nur Vornamen oder Kürzeln.
 
+![Gruppen einer Klasse mit Rollen, eine Gruppe mit eigenem Namen und eine gesperrte Gruppe](docs/assets/groups.png)
+
 **Planung**
 - Geplante Zahl der Leistungen je Bereich, je Fach selbst festgelegt (eine Zahl oder ein Bereich wie 2–3); bleibt sie leer, zeigt die Tabelle die gehaltene Zahl ohne „von“.
 - Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.
@@ -230,7 +232,7 @@ Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüs
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
 | Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Gruppen in `groups/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
-| Schlüsseldatei | `Classbinder/Schluessel/Namen.csv`, entsteht mit der Datenablage | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Wird dein Vault synchronisiert, kannst du die Datei aus Datenschutzgründen am Computer auch außerhalb des Vaults ablegen. |
+| Schlüsseldatei | `Classbinder/Schluessel/Namen.csv`, entsteht mit der Datenablage | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Für einen anderen Ort verschiebst du zuerst die Datei selbst und wählst sie dann hier; ein geleertes Feld führt zurück zur Datei am Standardort. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Wird dein Vault synchronisiert, kannst du die Datei aus Datenschutzgründen am Computer auch außerhalb des Vaults ablegen. |
 | Ordner für Notizen | `Classbinder/Notizen` | Ordner im Vault für die Notizen zu Klassen, Fächern und Personen, je Schuljahr und Klasse ein Unterordner. Schlägt beim Tippen Ordner vor. Nicht in den Sicherungen. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
 | Ordner für PDFs | `Classbinder/Ausdrucke` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |

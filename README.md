@@ -96,6 +96,8 @@ The user interface is German or English, following Obsidian's language. Code, id
 - **Jigsaw** with expert groups and home groups: Classbinder works out which number of topics and groups goes with the people who are here, and says so when that changes. You choose which kind the lesson starts with; each can be shown and printed on its own, with the names of the topics.
 - Finished groups can be shown in large letters or **printed** (A4, black and white): table signs per group to fold, cards per person, or an overview; with full names, first names only, or codes.
 
+![Groups of a class with roles, one group with a name of its own and one locked group](docs/assets/en/groups.png)
+
 **Planning**
 - Planned number of assessments per category, set per subject (single number or range such as 2–3); left empty, the table shows the number held without "of".
 - Planned but not yet written assessments appear as open columns that can be filled directly.
@@ -230,7 +232,7 @@ These settings are in the administration: data store folder and key file under *
 | Setting | Default | Description |
 |---|---|---|
 | Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, groups in `groups/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
-| Key file | `Classbinder/Key/Names.csv` (German interface: `Classbinder/Schluessel/Namen.csv`), created with the data store | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. If your vault is synchronised, you can keep the file outside the vault on a computer for reasons of data protection. |
+| Key file | `Classbinder/Key/Names.csv` (German interface: `Classbinder/Schluessel/Namen.csv`), created with the data store | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. For another place, move the file itself first and then choose it here; an emptied field leads back to the file in the default place. Reports how many IDs of the data store have a name. Not part of the backups. If your vault is synchronised, you can keep the file outside the vault on a computer for reasons of data protection. |
 | Folder for notes | `Classbinder/Notes` (German: `Classbinder/Notizen`) | Vault folder for the notes of classes, subjects and students, one subfolder per school year and class. Suggests folders while typing. Not part of the backups. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
 | Folder for PDFs | `Classbinder/Printouts` (German: `Classbinder/Ausdrucke`) | Target folder in or outside the vault; one subfolder per school year and class. |
