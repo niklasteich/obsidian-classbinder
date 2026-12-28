@@ -1,10 +1,12 @@
 /** The buttons at the head of a set of groups, and what they do. */
 import { messages } from "../../src/core/index.js";
 import { actionButton } from "./admin-rows.js";
+import { mustBeSaved } from "./dialog-save.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
-import { handOutJobs, mixed } from "./group-mix.js";
+import { jobsAnew } from "./group-jobs.js";
+import { mixed } from "./group-mix.js";
 import { allLocked, arrangedOn, emptied, hasPeople, openPeople, type GroupSet } from "./groups.js";
-import { absentField, linesOf } from "./groups-form.js";
+import { absentField, jobFields, linesOf, readJobs } from "./groups-form.js";
 import { openGroupsPrint } from "./groups-print.js";
 import { absentNow, changeSet, mixInput, setAbsent } from "./groups-save.js";
 import { openWheel, showGroups } from "./groups-wheel-modal.js";
@@ -36,7 +38,7 @@ interface Action {
   isChange?: boolean;
 }
 
-/** What is used in the lesson stands first with its name; the rest are icons in groups: the set, taking everybody out, putting it away. */
+/** What fills the groups stands first with its name, then taking everybody out; the rest are icons: the set, putting it away. */
 export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, actions: PageActions): void {
   const bar = head.createDiv({ cls: "classbinder-group-actions" });
   const isDrawn = hasPeople(set);
@@ -53,21 +55,34 @@ export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, 
   const absent = absentNow(view);
   const isComplete = isDrawn && openPeople(set, currentIds(view, set.className)).every((id) => absent.has(id));
   draw(bar, { key: "wheel", label: t.page.wheel, icon: "ferris-wheel", onClick: () => openWheel(view, set), isChange: !isDrawn }, "primary");
-  if (isComplete) draw(bar, { key: "show", label: t.page.show, icon: "presentation", onClick: () => showGroups(view, set) }, "text");
   draw(bar, { key: "mix", label: t.page.mix, icon: "shuffle", onClick: () => mix(view, set), isChange: true }, "text");
   draw(bar, { key: "absences", label: t.page.absences, icon: "user-x", onClick: () => editAbsences(view, set) }, "text");
+  if (isDrawn) draw(bar, { key: "reset", label: t.page.reset, icon: "x", onClick: () => askReset(view, set), isChange: true }, "text");
   const own = bar.createDiv({ cls: "classbinder-groups-icons" });
   draw(own, { key: "edit", label: t.page.edit, icon: "pencil", onClick: actions.edit }, "icon");
-  if (isDrawn && set.jobs.length > 0) draw(own, { key: "jobs", label: t.page.handOutJobs, icon: "clipboard-list", onClick: () => void changeSet(view, set.id, (s) => handOutJobs(s, absentNow(view), Math.random), t.status.jobs), isChange: true }, "icon");
+  if (isDrawn && set.kind === "groups") draw(own, { key: "jobs", label: t.page.handOutJobs, icon: "clipboard-list", onClick: () => handOut(view, set), isChange: true }, "icon");
+  if (isComplete) draw(own, { key: "show", label: t.page.show, icon: "presentation", onClick: () => showGroups(view, set) }, "icon");
   if (isDrawn) draw(own, { key: "print", label: t.page.print, icon: "printer", onClick: () => openGroupsPrint(view, set) }, "icon");
-  if (isDrawn) draw(bar, { key: "reset", label: t.page.reset, icon: "x", onClick: () => askReset(view, set), isChange: true }, "text");
   const away = bar.createDiv({ cls: "classbinder-groups-icons" });
   draw(away, { key: "archive", label: set.isArchived ? t.page.unarchive : t.page.archive, icon: set.isArchived ? "archive-restore" : "archive", onClick: actions.archive }, "icon");
   draw(away, { key: "delete", label: t.page.delete, icon: "trash-2", onClick: actions.remove }, "icon");
 }
 
+/** Without a job there is nothing to hand out, so the button asks which ones. */
+function handOut(view: GradesView, set: GroupSet): void {
+  const deal = (jobs?: string[]) => changeSet(view, set.id, (s) => jobsAnew(jobs ? { ...s, jobs } : s, absentNow(view), Math.random), t.status.jobs);
+  if (set.jobs.length > 0) return void deal();
+  const listed = view.groups.rules.jobs;
+  new FormModal(view.app, t.page.handOutJobs, jobFields([], listed), t.form.handOut, async (v) => {
+    const { jobs } = readJobs(v, [], listed);
+    if (jobs.length === 0) return { field: "jobs", message: t.form.jobsEmpty };
+    view.groupsFocus = focusKey("jobs");
+    mustBeSaved(await deal(jobs));
+    return null;
+  }).open();
+}
+
 function mix(view: GradesView, set: GroupSet): void {
-  view.groupsPerson = null;
   void changeSet(view, set.id, (s) => {
     const next = arrangedOn(s, today());
     return mixed(next, mixInput(view, next));
@@ -78,7 +93,6 @@ function askReset(view: GradesView, set: GroupSet): void {
   const count = set.groups.filter((g) => !g.isLocked).reduce((n, g) => n + g.members.length, 0);
   const lines = [t.page.resetBody(count), ...(set.groups.some((g) => g.isLocked) ? [t.page.resetLocked] : [])];
   new ConfirmModal(view.app, t.page.resetTitle, lines, t.page.reset, async () => {
-    view.groupsPerson = null;
     // The button is gone with the people; mixing stands next to it.
     view.groupsFocus = focusKey("mix");
     await changeSet(view, set.id, (s) => emptied(arrangedOn(s, today())), t.status.reset);

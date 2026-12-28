@@ -1,5 +1,6 @@
 /** Printable A4 pages of the groups: table cards, signs to fold and an overview. Black and white, no scripts, nothing loaded from outside, never a rule or who is absent. */
 import { messages } from "../../src/core/index.js";
+import { jobText } from "./group-jobs.js";
 import type { GroupSet } from "./groups.js";
 import { membersOf, otherSide, sidesOf, type GroupSide } from "./jigsaw.js";
 import { expertName, sideHeading, sideLabel } from "./groups-cards.js";
@@ -63,7 +64,7 @@ function groupOf(set: GroupSet, side: GroupSide, id: string): string {
 
 /** Behind each name stands the job, in a jigsaw the other group. */
 function groupsOf(p: GroupsPrint, side: GroupSide): PrintedGroup[] {
-  const note = (id: string) => (p.set.kind === "jigsaw" ? groupOf(p.set, otherSide(side), id) : (p.set.roles[id] ?? ""));
+  const note = (id: string) => (p.set.kind === "jigsaw" ? groupOf(p.set, otherSide(side), id) : jobText(p.set, id));
   return membersOf(p.set, side).map((members, index) => ({ title: sideLabel(p.set, side, index), members: members.map((id) => ({ id, name: p.labelOf(id), note: note(id) })) })).filter((g) => g.members.length > 0);
 }
 

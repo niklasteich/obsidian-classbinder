@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { studentId } from "../../src/core/index.js";
+import { jobForNewcomer, passJobsOn, withoutJobs } from "./group-jobs.js";
 import { JOB_MAX } from "./group-rules.js";
 import { divisionsOf, missingTopics, topicCount, topicFor, topicsIn, withFirstTopics, withTopic, withTopics } from "./jigsaw.js";
 
@@ -14,6 +15,7 @@ export const TOPIC_MAX = 60;
 export const SIZES = [2, 3, 4, 5, 6] as const;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const job = z.string().trim().min(1).max(JOB_MAX);
 const groupSchema = z.strictObject({
   /** Empty: "Gruppe 1", by its place. */
   name: z.string().max(GROUP_NAME_MAX),
@@ -31,7 +33,7 @@ export const groupSetSchema = z.strictObject({
   /** Where the class does not divide evenly: fewer, larger groups or more, smaller ones. */
   rest: z.enum(["larger", "smaller"]),
   usesRules: z.boolean(),
-  jobs: z.array(z.string().trim().min(1).max(JOB_MAX)),
+  jobs: z.array(job),
   /** Topics of the expert groups of a jigsaw; empty: one per place in a group. */
   topics: z.array(z.string().trim().min(1).max(TOPIC_MAX)),
   /** The groups a jigsaw begins with: everybody with the same topic, or one expert per topic. */
@@ -46,9 +48,9 @@ export const groupSetSchema = z.strictObject({
   /** The groups before the last mixing on another day, for the rule "other groups than last time". */
   before: z.array(z.array(studentId)).optional(),
   groups: z.array(groupSchema),
-  /** Student → job. */
-  roles: z.record(z.string(), z.string().max(JOB_MAX)),
-  /** Whose job was chosen by hand: handing out the jobs leaves it alone. */
+  /** Student → jobs; a single one may stand there as text. */
+  roles: z.record(z.string(), z.union([job.transform((one) => [one]), z.array(job).min(1)])),
+  /** Whose job was chosen by hand: mixing leaves it alone. */
   byHand: z.array(studentId),
 });
 
@@ -109,18 +111,6 @@ export function forClass(set: GroupSet, people: readonly string[]): GroupSet {
   return withFirstTopics({ ...set, groups: set.groups.map((g) => ({ ...g, members: g.members.filter((id) => current.has(id)) })) });
 }
 
-/** A person in a group without a job gets the first one nobody in the group has. A job chosen by hand stays, and absent people get none. */
-function withJobFor(set: GroupSet, id: string, absent: ReadonlySet<string>): GroupSet {
-  const mates = set.groups.find((g) => g.members.includes(id))?.members.filter((m) => m !== id) ?? [];
-  const taken = new Set(mates.map((m) => set.roles[m]));
-  if (set.byHand.includes(id) || absent.has(id)) return set;
-  const own = set.roles[id];
-  if (own !== undefined && !taken.has(own)) return set;
-  const job = set.jobs.find((j) => !taken.has(j));
-  const roles = without(set.roles, new Set([id]));
-  return { ...set, roles: job === undefined ? roles : { ...roles, [id]: job } };
-}
-
 /** In a jigsaw a person keeps the topic unless somebody else in the group has it and another one is missing there. */
 function withTopicFor(set: GroupSet, id: string): GroupSet {
   if (set.kind !== "jigsaw") return set;
@@ -131,7 +121,7 @@ function withTopicFor(set: GroupSet, id: string): GroupSet {
   return withTopic(set, id, topicFor(others, mates));
 }
 
-/** Puts a person into a group, or back among those without one (null). A locked group neither takes nor gives anybody. */
+/** Puts a person into a group, or back among those without one (null); the group before keeps its jobs. A locked group neither takes nor gives anybody. */
 export function movePerson(set: GroupSet, id: string, to: number | null, absent: ReadonlySet<string>): GroupSet {
   const target = to === null ? null : set.groups[to];
   if (target === undefined || target?.isLocked || target?.members.includes(id) || isLockedPerson(set, id)) return set;
@@ -139,8 +129,11 @@ export function movePerson(set: GroupSet, id: string, to: number | null, absent:
     const members = g.members.filter((m) => m !== id);
     return i === to ? { ...g, members: [...members, id] } : members.length === g.members.length ? g : { ...g, members };
   });
-  if (to === null) return { ...set, groups, roles: without(set.roles, new Set([id])), topicOf: without(set.topicOf, new Set([id])), byHand: set.byHand.filter((m) => m !== id) };
-  return withTopicFor(withJobFor({ ...set, groups }, id, absent), id);
+  const left = passJobsOn(set, id, absent);
+  if (to === null) return { ...left, groups, topicOf: without(set.topicOf, new Set([id])), byHand: left.byHand.filter((m) => m !== id) };
+  const own = set.roles[id];
+  const roles = own === undefined ? left.roles : { ...left.roles, [id]: own };
+  return withTopicFor(jobForNewcomer({ ...left, groups, roles, byHand: set.byHand }, id, absent), id);
 }
 
 /** Puts a person into the expert group of a topic. Who has no home group yet gets one: where the topic is missing, else the smallest. */
@@ -162,38 +155,6 @@ export function takeSeat(set: GroupSet, plan: GroupSet, id: string, absent: Read
   return next === set || topic === undefined ? next : withTopic(next, id, topic);
 }
 
-const swapped = <T>(values: Record<string, T>, a: string, b: string): Record<string, T> => {
-  const next = without(values, new Set([a, b]));
-  if (values[a] !== undefined) next[b] = values[a];
-  if (values[b] !== undefined) next[a] = values[b];
-  return next;
-};
-
-/** Two people change places: group, topic and, unless one was chosen by hand, job. No group gets larger and no topic gets lost. */
-export function swapPeople(set: GroupSet, a: string, b: string, absent: ReadonlySet<string>): GroupSet {
-  if (a === b || isLockedPerson(set, a) || isLockedPerson(set, b)) return set;
-  const other = (id: string) => (id === a ? b : id === b ? a : id);
-  const next = { ...set, groups: set.groups.map((g) => ({ ...g, members: g.members.map(other) })), topicOf: swapped(set.topicOf, a, b) };
-  if ([a, b].some((id) => set.byHand.includes(id) || absent.has(id))) return next;
-  return { ...next, roles: swapped(set.roles, a, b) };
-}
-
-/** Whoever is missing today hands the job to somebody in the group who has none. */
-export function passJobOn(set: GroupSet, id: string, absent: ReadonlySet<string>): GroupSet {
-  const group = set.groups.find((g) => g.members.includes(id));
-  const job = set.roles[id];
-  if (!group || group.isLocked || job === undefined) return set;
-  const roles = without(set.roles, new Set([id]));
-  const next = group.members.find((m) => m !== id && !absent.has(m) && set.roles[m] === undefined && !set.byHand.includes(m));
-  return { ...set, roles: next === undefined ? roles : { ...roles, [next]: job }, byHand: set.byHand.filter((m) => m !== id) };
-}
-
-export function chooseJob(set: GroupSet, id: string, job: string): GroupSet {
-  if (isLockedPerson(set, id)) return set;
-  const roles = without(set.roles, new Set([id]));
-  return { ...set, roles: job === "" ? roles : { ...roles, [id]: job }, byHand: [...new Set([...set.byHand, id])] };
-}
-
 const changeGroup = (set: GroupSet, index: number, change: (g: Group) => Group): GroupSet => ({ ...set, groups: set.groups.map((g, i) => (i === index ? change(g) : g)) });
 
 export function nameGroup(set: GroupSet, index: number, name: string): GroupSet {
@@ -212,8 +173,7 @@ export function editGroupSet(set: GroupSet, edit: GroupSetEdit, people: number):
   if (needsNewGroups(set, edit)) return fitGroups(emptied(next), people);
   const dropped = set.jobs.filter((j) => !edit.jobs.includes(j));
   if (dropped.length === 0) return readyForPeople(next, people, people);
-  const gone = new Set(set.groups.filter((g) => !g.isLocked).flatMap((g) => g.members).filter((id) => dropped.includes(set.roles[id] ?? "")));
-  return { ...next, roles: without(set.roles, gone), byHand: set.byHand.filter((id) => !gone.has(id)) };
+  return withoutJobs(next, dropped);
 }
 
 /** Who has worked with whom in a set: its groups, in a jigsaw the expert groups too. */

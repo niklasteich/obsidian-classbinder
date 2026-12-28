@@ -1,6 +1,7 @@
 import { Modal, Setting, type App } from "obsidian";
 import { markDestructive } from "./dom.js";
 import { messages } from "../../src/core/index.js";
+import { addListField } from "./form-list-field.js";
 import { addPathField } from "./path-field.js";
 import { styleButton } from "./admin-rows.js";
 import { SaveLock, withoutDialog } from "./dialog-save.js";
@@ -14,7 +15,8 @@ export interface FormField {
   description?: string | ((value: (key: string) => string) => string);
   /** "note": a line of text without a control (the description), e.g. a hint under a list. */
   /** "checklist": several of `options`; the value holds the chosen ones, one per line; `scroll`: one option per line, a long list scrolls inside the dialog. */
-  kind: "text" | "textarea" | "date" | "select" | "checklist" | "note";
+  /** "list": entries to add, type over and remove, one per line of the value; see form-list-field.ts. */
+  kind: "text" | "textarea" | "date" | "select" | "checklist" | "list" | "note";
   value: string;
   scroll?: boolean;
   /** For "checklist": people, in even columns. */
@@ -22,6 +24,8 @@ export interface FormField {
   placeholder?: string;
   /** For "select": value and label. */
   options?: readonly (readonly [string, string])[];
+  /** For "list": the labels of its buttons. */
+  list?: { add: string; remove: (name: string) => string };
   /** For "text": the keyboard on touch devices, e.g. "decimal" for numbers. */
   inputMode?: "decimal" | "numeric";
   /** For "text": a unit shown behind the field ("%"), and named in the label for screen readers. */
@@ -152,6 +156,10 @@ export class FormModal extends Modal {
   private addControl(setting: Setting, field: FormField, error: HTMLElement, updateVisible: () => void): HTMLElement | null {
     if (field.kind === "checklist") return this.addChecklist(setting, field, updateVisible);
     if (field.kind === "note") return null;
+    if (field.kind === "list") {
+      setting.settingEl.addClass("classbinder-setting-stacked");
+      return addListField(setting.controlEl, { label: field.label, value: field.value, placeholder: field.placeholder ?? "", addLabel: field.list!.add, removeLabel: field.list!.remove, onChange: (value) => (this.values[field.key] = value) });
+    }
     if (field.kind === "select") return this.addSelect(setting, field, updateVisible);
     if (field.kind === "textarea") return this.addTextArea(setting, field, error);
     if (field.path) return this.addPathField(setting, field, error);

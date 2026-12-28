@@ -6,7 +6,7 @@ vi.mock("obsidian", async () => {
 import { messages } from "../../src/core/index.js";
 import { groupsHtml, type GroupsPrintWhat } from "../../plugin/src/groups-html.js";
 import type { GroupSide } from "../../plugin/src/jigsaw.js";
-import { linesOf, readGroupsForm } from "../../plugin/src/groups-form.js";
+import { linesOf, newEdit, readGroupsForm, readJobs } from "../../plugin/src/groups-form.js";
 import { movePerson, nameGroup, newGroupSet, type GroupSet } from "../../plugin/src/groups.js";
 
 const t = messages.plugin.groups;
@@ -69,20 +69,31 @@ describe("printing the groups", () => {
 });
 
 describe("the form for groups", () => {
-  const typed = { name: " Projekt  A ", kind: "groups", size: "3", rest: "smaller", topics: "", jobs: "A\nB", ownJob: "Technik", absent: "P001" };
+  const typed = { name: " Projekt  A ", kind: "groups", size: "3", rest: "smaller", topics: "", jobs: "A\nB", ownJobs: "Technik\n", absent: "P001" };
+  const known = { edit: newEdit("P"), jobs: ["A", "B", "Moderation"] };
   it("reads what was typed", () => {
-    expect(readGroupsForm(typed)).toEqual({ edit: { name: "Projekt A", kind: "groups", size: 3, rest: "smaller", jobs: ["A", "B", "Technik"], topics: [], startsWith: "experts", returns: false }, absent: new Set(["P001"]) });
+    expect(readGroupsForm(typed, known)).toEqual({ edit: { name: "Projekt A", kind: "groups", size: 3, rest: "smaller", jobs: ["A", "B", "Technik"], topics: [], startsWith: "experts", returns: false }, absent: new Set(["P001"]), renamed: [] });
   });
   it("gives a jigsaw topics instead of jobs, at most one per place", () => {
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "X\n\nY\nX" })).toMatchObject({ edit: { jobs: [], topics: ["X", "Y"] } });
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1\n2\n3\n4" })).toMatchObject({ field: "topics" });
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1" })).toMatchObject({ field: "topics" });
+    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "X\n\nY\nX" }, known)).toMatchObject({ edit: { jobs: [], topics: ["X", "Y"] } });
+    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1\n2\n3\n4" }, known)).toMatchObject({ field: "topics" });
+    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1" }, known)).toMatchObject({ field: "topics" });
   });
   it("reads the order of a jigsaw", () => {
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", startsWith: "homes", returns: "returns" })).toMatchObject({ edit: { startsWith: "homes", returns: true } });
+    expect(readGroupsForm({ ...typed, kind: "jigsaw", startsWith: "homes", returns: "returns" }, known)).toMatchObject({ edit: { startsWith: "homes", returns: true } });
+  });
+  it("starts without any job ticked", () => {
+    expect(newEdit("P").jobs).toEqual([]);
+  });
+  it("takes several own jobs, each once, and one of the list under its own name", () => {
+    expect(readGroupsForm({ ...typed, ownJobs: "Technik\n  Foto  graf \ntechnik\nmoderation\na" }, known)).toMatchObject({ edit: { jobs: ["A", "B", "Technik", "Foto graf", "Moderation"] } });
+  });
+  it("tells an own job that was typed over from one that was removed", () => {
+    const before = { edit: { ...newEdit("P"), jobs: ["A", "X", "Y", "Z"] }, jobs: ["A"] };
+    expect(readJobs({ jobs: "A", ownJobs: "X\n\nZett\nNeu" }, before.edit.jobs, before.jobs)).toEqual({ jobs: ["A", "X", "Zett", "Neu"], renamed: [["Z", "Zett"]] });
   });
   it("needs a name", () => {
-    expect(readGroupsForm({ ...typed, name: "  " })).toMatchObject({ field: "name" });
+    expect(readGroupsForm({ ...typed, name: "  " }, known)).toMatchObject({ field: "name" });
     expect(linesOf(undefined)).toEqual([]);
   });
 });

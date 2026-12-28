@@ -4,7 +4,8 @@
  */
 import { Modal, Notice, setIcon, setTooltip } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { readyForPeople, takeSeat, type GroupSet } from "./groups.js";
+import { coverJobs } from "./group-jobs.js";
+import { openPeople, readyForPeople, takeSeat, type GroupSet } from "./groups.js";
 import { currentGroup, drawNext, firstNames, nextPerson, shownWheel, startWheel, stopAngle, type Wheel } from "./group-wheel.js";
 import { sidesOf, type GroupSide } from "./jigsaw.js";
 import { sideLabel } from "./groups-cards.js";
@@ -64,8 +65,6 @@ class WheelModal extends Modal {
   constructor(private readonly view: GradesView, private readonly set: GroupSet, private wheel: Wheel) {
     super(view.app);
     this.side = wheel.side;
-    // The class may see the page behind when this closes.
-    view.groupsOpen = null;
     this.openedBy = view.groupsFocus;
     this.undoBefore = view.undoSteps.length;
     this.labelOf = labelsOf(view, wheel.groups.flatMap((g) => g.members));
@@ -86,10 +85,13 @@ class WheelModal extends Modal {
     this.sound.close();
     this.contentEl.empty();
     const { view } = this;
+    view.isGroupsHelpOpen = false;
     mergeUndo(view, this.undoBefore);
     view.groupsFocus = this.openedBy;
     if (this.placedCount > 0) view.status = { message: t.status.drawn(this.placedCount), canUndo: view.undoSteps.length > 0 };
     view.render();
+    // The class may see the page now: it stands at the groups, not at the rules below them.
+    view.contentEl.scrollTop = 0;
   }
 
   private readonly fit = (): void => {
@@ -220,7 +222,10 @@ class WheelModal extends Modal {
     if (fresh.length > 0) {
       const { people, absent } = mixInput(this.view, this.set);
       const here = people.filter((id) => !absent.has(id)).length;
-      const place = (s: GroupSet) => fresh.reduce((next, p) => takeSeat(next, wheel.plan, p.id, absent), readyForPeople(begunToday(s), people.length, here));
+      const place = (s: GroupSet) => {
+        const next = fresh.reduce((now, p) => takeSeat(now, wheel.plan, p.id, absent), readyForPeople(begunToday(s), people.length, here));
+        return openPeople(next, people).every((id) => absent.has(id)) ? coverJobs(next, absent, Math.random) : next;
+      };
       // The notice has said why; the wheel must not go on showing what is not saved.
       if ((await changeSet(this.view, this.set.id, place, t.status.drawn(fresh.length))) !== "saved") return this.close();
       this.placedCount += fresh.length;

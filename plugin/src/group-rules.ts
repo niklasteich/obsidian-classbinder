@@ -54,11 +54,21 @@ export function moveRule(rules: GroupRules, index: number, by: 1 | -1): GroupRul
 
 export const switchRule = (rules: GroupRules, kind: RuleKind, isOn: boolean): GroupRules => ({ ...rules, order: rules.order.map((r) => (r.kind === kind ? { kind, isOn } : r)) });
 
-/** Null when the job is there already (whatever its case) or empty. */
+export const cleanJob = (name: string): string => name.replace(/\s+/g, " ").trim().slice(0, JOB_MAX).trim();
+/** A job of the list, whatever its case. */
+export const knownJob = (jobs: readonly string[], name: string): string | undefined => jobs.find((j) => j.toLowerCase() === name.toLowerCase());
+
+/** Null when the job is there already or empty. */
 export function addJob(rules: GroupRules, name: string): GroupRules | null {
-  const clean = name.replace(/\s+/g, " ").trim().slice(0, JOB_MAX).trim();
-  const isKnown = rules.jobs.some((j) => j.toLowerCase() === clean.toLowerCase());
-  return clean === "" || isKnown ? null : { ...rules, jobs: [...rules.jobs, clean] };
+  const clean = cleanJob(name);
+  return clean === "" || knownJob(rules.jobs, clean) !== undefined ? null : { ...rules, jobs: [...rules.jobs, clean] };
+}
+
+/** The job keeps its place; `name` is how it is called now. Null when another job has that name or it is empty. */
+export function renameListedJob(rules: GroupRules, job: string, name: string): { rules: GroupRules; name: string } | null {
+  const clean = cleanJob(name);
+  if (clean === "" || knownJob(rules.jobs.filter((j) => j !== job), clean) !== undefined) return null;
+  return { rules: { ...rules, jobs: rules.jobs.map((j) => (j === job ? clean : j)) }, name: clean };
 }
 
 export const removeJob = (rules: GroupRules, name: string): GroupRules => ({ ...rules, jobs: rules.jobs.filter((j) => j !== name) });

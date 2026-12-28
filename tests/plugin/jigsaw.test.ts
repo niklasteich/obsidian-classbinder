@@ -43,13 +43,7 @@ describe("jigsaw: every topic in every home group", () => {
 
 describe("jigsaw: changes by hand", () => {
   const set = mixed(start(), input());
-  const [one, other] = [set.groups[0]!.members[0]!, set.groups[1]!.members.find((id) => set.topicOf[id] !== set.topicOf[set.groups[0]!.members[0]!])!];
-  it("swaps group and topic, so that nothing gets lost", () => {
-    const next = g.swapPeople(set, one, other, nobody);
-    expect(next.topicOf[one]).toBe(set.topicOf[other]);
-    expect(next.topicOf[other]).toBe(set.topicOf[one]);
-    expect(gaps(next)).toEqual([]);
-  });
+  const one = set.groups[0]!.members[0]!;
   it("names the topic that is missing after a move", () => {
     const [group, id] = set.groups.map((x, i) => [i, x.members.length === 4 ? x.members[0]! : null] as const).find(([, m]) => m !== null) as [number, string];
     const next = g.movePerson(set, id, (group + 1) % set.groups.length, nobody);

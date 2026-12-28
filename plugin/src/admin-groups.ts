@@ -4,8 +4,9 @@ import type { AdminContext } from "./admin-view.js";
 import { group, groupNote, pageHead, rowIcon } from "./admin-rows.js";
 import { admin } from "./admin-shared.js";
 import { FormModal } from "./form-modal.js";
-import { addJob, moveRule, removeJob, switchRule, type GroupRules } from "./group-rules.js";
-import { groupRulesChange } from "./groups-store.js";
+import { renameJob } from "./group-jobs.js";
+import { addJob, moveRule, removeJob, renameListedJob, switchRule, type GroupRules } from "./group-rules.js";
+import { groupRulesChange, groupSetChange } from "./groups-store.js";
 import { messages } from "../../src/core/index.js";
 import { withoutDialog } from "./dialog-save.js";
 
@@ -44,6 +45,7 @@ function renderJobs(main: HTMLElement, ctx: AdminContext): void {
   if (rules.jobs.length === 0) groupNote(box, t.admin.noJobs);
   for (const job of rules.jobs) {
     const row = new Setting(box).setName(job);
+    rowIcon(row.controlEl, "pencil", t.admin.renameJob(job), t.admin.renameTitle, () => renameForm(ctx, job));
     rowIcon(row.controlEl, "trash-2", t.admin.removeJob(job), t.page.delete, () => void withoutDialog(save(ctx, removeJob(rules, job), t.status.jobsSaved)));
   }
 }
@@ -53,6 +55,21 @@ function jobForm(ctx: AdminContext): void {
     const next = addJob(ctx.groups.rules, v.job ?? "");
     if (next === null) return { field: "job", message: t.admin.jobInvalid };
     await save(ctx, next, t.status.jobsSaved);
+    return null;
+  }).open();
+}
+
+/** The job gets its new name in the list and in all groups that use it, in one step. */
+function renameForm(ctx: AdminContext, job: string): void {
+  new FormModal(ctx.app, t.admin.renameTitle, [{ key: "job", label: t.admin.jobLabel, description: t.admin.renameNote, kind: "text", value: job }], t.form.save, async (v) => {
+    const next = renameListedJob(ctx.groups.rules, job, v.job ?? "");
+    if (next === null) return { field: "job", message: t.admin.jobInvalid };
+    if (next.name === job) return null;
+    const sets = ctx.groups.sets.flatMap((set) => {
+      const renamed = renameJob(set, job, next.name);
+      return renamed === set ? [] : [groupSetChange(ctx.store.root, set.id, renamed)];
+    });
+    await ctx.write([groupRulesChange(ctx.store.root, next.rules), ...sets], t.status.jobsSaved);
     return null;
   }).open();
 }

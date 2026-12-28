@@ -1,9 +1,10 @@
 /** Changing the groups from the view: always from the state saved last, with undo, and without losing the place on the page. */
 import { absentToday, saveAbsent } from "./absences.js";
 import type { WriteOutcome } from "./dialog-save.js";
+import { passJobsOn } from "./group-jobs.js";
 import type { MixInput } from "./group-mix.js";
 import { rulesOfClass, type Constellation, type GroupRules } from "./group-rules.js";
-import { arrangedOn, forClass, groupsBefore, hasPeople, passJobOn, type GroupSet } from "./groups.js";
+import { arrangedOn, forClass, groupsBefore, hasPeople, type GroupSet } from "./groups.js";
 import { groupRulesChange, groupSetChange } from "./groups-store.js";
 import { currentIds } from "./lists-people.js";
 import { messages } from "../../src/core/index.js";
@@ -74,7 +75,7 @@ export async function setAbsent(view: GradesView, setId: string, absent: Readonl
   const all = new Set([...[...before].filter((id) => !inClass.has(id)), ...absent]);
   saveAbsent(view.app, today(), all);
   const missing = [...absent].filter((id) => !before.has(id));
-  const outcome = missing.length === 0 ? "saved" : await changeSet(view, setId, (s) => missing.reduce((next, id) => passJobOn(next, id, all), s), t.status.absent);
+  const outcome = missing.length === 0 ? "saved" : await changeSet(view, setId, (s) => missing.reduce((next, id) => passJobsOn(next, id, all), s), t.status.absent);
   redraw(view, outcome === "saved" && !view.status?.canUndo ? t.status.absent : undefined);
   return outcome;
 }

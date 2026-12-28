@@ -2,9 +2,10 @@
  * What the wheel shows, name by name: who is in a group already appears there, who is open is drawn into one.
  * The groups are worked out before the first turn, so the rules can hold; the page never says so.
  */
-import { plannedFor, shuffled, type MixInput, type Random } from "./group-mix.js";
+import { plannedFor, type MixInput } from "./group-mix.js";
 import type { GroupSet } from "./groups.js";
 import { membersOf, sidesOf, type GroupSide } from "./jigsaw.js";
+import { shuffled, type Random } from "./random.js";
 
 export interface WheelGroup {
   /** Its place in the set. */

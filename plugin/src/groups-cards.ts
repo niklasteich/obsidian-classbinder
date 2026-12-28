@@ -1,7 +1,8 @@
 /** One group as a card: its name, its people with their jobs, and the lock. A locked group has no controls but the lock. */
 import { setIcon, setTooltip } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { chooseJob, GROUP_NAME_MAX, hasPeople, isLockedPerson, nameGroup, type GroupSet } from "./groups.js";
+import { chooseJobs, jobText } from "./group-jobs.js";
+import { GROUP_NAME_MAX, hasPeople, isLockedPerson, nameGroup, type GroupSet } from "./groups.js";
 import { expertGroups, sidesOf, topicCount, type GroupSide } from "./jigsaw.js";
 
 const t = messages.plugin.groups;
@@ -10,15 +11,10 @@ const LETTER_A = 65;
 export interface CardContext {
   set: GroupSet;
   absent: ReadonlySet<string>;
-  /** The person marked by a tap: the next name changes places with it, a group takes it in. */
-  chosen: string | null;
   labelOf: (id: string) => string;
   /** Saves a change; the control with the key keeps the focus. */
   change: (key: string, next: (set: GroupSet) => GroupSet, status: string) => void;
-  /** `key`: the control that was used. */
-  choose: (id: string, key: string) => void;
-  moveToTopic: (id: string, topic: number) => void;
-  move: (id: string, target: number | null) => void;
+  takeOut: (id: string) => void;
   lock: (index: number, isLocked: boolean) => void;
   toggleAbsent: (id: string, key: string) => void;
 }
@@ -73,8 +69,6 @@ function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: bo
     input.addEventListener("change", () => c.change(`name:${index}`, (s) => nameGroup(s, index, input.value), t.status.named));
     input.addEventListener("keydown", (event) => event.key === "Enter" && input.blur());
   }
-  const { chosen } = c;
-  if (chosen !== null && !isLocked && !c.set.groups[index]!.members.includes(chosen)) return drawPutHere(head, c.labelOf(chosen), label, () => c.move(chosen, index));
   if (c.set.groups[index]!.members.length === 0 && !isLocked) return;
   const lock = head.createEl("button", { cls: "clickable-icon classbinder-groups-lock", attr: { type: "button", "aria-pressed": String(isLocked), "data-key": `lock:${index}` } });
   if (isLocked) lock.createSpan({ text: t.page.locked });
@@ -84,18 +78,17 @@ function drawHead(card: HTMLElement, c: CardContext, index: number, isLocked: bo
   lock.addEventListener("click", () => c.lock(index, !isLocked));
 }
 
-/** While a name is marked, every other group offers to take it in. It stands in the head, so nothing on the page moves. */
-function drawPutHere(head: HTMLElement, who: string, group: string, onClick: () => void): void {
-  const el = head.createEl("button", { cls: "classbinder-button classbinder-groups-put", text: t.page.putHere, attr: { type: "button", "aria-label": t.page.putHereLabel(who, group) } });
-  el.addEventListener("click", onClick);
-}
-
 /** What stands behind the name of a person: "fehlt", the expert group of a jigsaw, or the job. */
 const noteOf = (c: CardContext, id: string): string => {
   if (c.absent.has(id)) return t.page.absent;
   if (c.set.kind === "jigsaw") return expertName(c.set.topicOf[id]!);
-  return c.set.roles[id] ?? "";
+  return jobText(c.set, id);
 };
+
+/** The handle of a person: a finger drags here and scrolls everywhere else. The attribute keeps Obsidian from opening its side bar meanwhile. */
+export function drawGrip(row: HTMLElement): void {
+  setIcon(row.createSpan({ cls: "classbinder-groups-grip", attr: { "aria-hidden": "true", "data-ignore-swipe": "true" } }), "grip-vertical");
+}
 
 function drawLockedPerson(card: HTMLElement, c: CardContext, id: string): void {
   const row = card.createDiv({ cls: `classbinder-groups-person${c.absent.has(id) ? " is-absent" : ""}` });
@@ -118,24 +111,28 @@ function drawPerson(card: HTMLElement, c: CardContext, id: string, expert?: { ho
   const isAbsent = c.absent.has(id);
   const key = (name: string) => `${name}:${id}${expert ? ":topic" : ""}`;
   const row = card.createDiv({ cls: `classbinder-groups-person${isAbsent ? " is-absent" : ""}`, attr: { "data-person": id } });
-  setIcon(row.createSpan({ cls: "classbinder-groups-grip", attr: { "aria-hidden": "true" } }), "grip-vertical");
+  drawGrip(row);
   const absent = iconButton(row, key("absent"), "user-x", t.page.absentLabel(who), t.page.absentTooltip, () => c.toggleAbsent(id, key("absent")));
   absent.addClass("classbinder-groups-absent");
   absent.setAttr("aria-pressed", String(isAbsent));
-  row.createEl("button", { cls: "classbinder-groups-who", text: who, attr: { type: "button", "aria-pressed": String(c.chosen === id), "data-key": key("who") } }).addEventListener("click", () => c.choose(id, key("who")));
+  row.createSpan({ cls: "classbinder-groups-who", text: who });
   if (isAbsent || c.set.kind === "jigsaw") row.createSpan({ cls: "classbinder-groups-note", text: expert && !isAbsent ? groupLabel(c.set, expert.home) : noteOf(c, id) });
   else if (c.set.jobs.length > 0) drawJob(row, c, id);
-  iconButton(row, key("out"), "x", t.page.takeOutLabel(who), t.page.takeOut, () => c.move(id, null));
+  iconButton(row, key("out"), "x", t.page.takeOutLabel(who), t.page.takeOut, () => c.takeOut(id));
 }
 
 function drawJob(row: HTMLElement, c: CardContext, id: string): void {
   const who = c.labelOf(id);
-  const own = c.set.roles[id] ?? "";
+  const own = (c.set.roles[id] ?? []).join("\n");
   const select = row.createEl("select", { cls: "dropdown", attr: { "aria-label": t.page.jobLabel(who), "data-key": `job:${id}` } });
   select.createEl("option", { value: "", text: t.page.noJob });
-  for (const job of new Set([...c.set.jobs, ...(own === "" ? [] : [own])])) select.createEl("option", { value: job, text: job });
+  if (own.includes("\n")) {
+    row.addClass("has-several");
+    select.createEl("option", { value: own, text: jobText(c.set, id) });
+  }
+  for (const job of new Set([...c.set.jobs, ...(c.set.roles[id] ?? [])])) select.createEl("option", { value: job, text: job });
   select.value = own;
-  select.addEventListener("change", () => c.change(`job:${id}`, (s) => chooseJob(s, id, select.value), t.status.job(who)));
+  select.addEventListener("change", () => c.change(`job:${id}`, (s) => chooseJobs(s, id, select.value.split("\n").filter(Boolean)), t.status.job(who)));
 }
 
 /** The expert groups of a jigsaw. Names and locks belong to the home groups; who is in a locked one cannot be moved here either. */
@@ -145,8 +142,6 @@ export function drawExperts(box: HTMLElement, c: CardContext): void {
     const card = box.createEl("section", { cls: "classbinder-groups-card", attr: { "aria-label": label, "data-group": topicTarget(topic) } });
     const head = card.createDiv({ cls: "classbinder-groups-head" });
     head.createSpan({ cls: "classbinder-groups-name", text: label });
-    const { chosen } = c;
-    if (chosen !== null && !people.some((p) => p.id === chosen)) drawPutHere(head, c.labelOf(chosen), label, () => c.moveToTopic(chosen, topic));
     for (const { id, home } of people) {
       if (isLockedPerson(c.set, id)) drawLockedExpert(card, c, id, home);
       else drawPerson(card, c, id, { home });

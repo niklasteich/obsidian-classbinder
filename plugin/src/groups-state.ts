@@ -1,4 +1,4 @@
-/** What the page of a set says about it: how far it is, a topic that is missing, and, only after a click, the rules and the help. */
+/** What the page of a set says about it: how far it is, a topic that is missing, the rules, and, only after a click, the help. */
 import { setIcon } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { brokenRules } from "./group-rules.js";
@@ -37,35 +37,27 @@ function ruleText(set: GroupSet, rule: ReturnType<typeof brokenRules>[number]): 
   return sides.length > 1 && rule.at.length === 1 ? t.page.ruleIn(name, t.sides[sides[rule.at[0]!]!]) : name;
 }
 
-/** How far the groups are, with two icons behind it: rules and help open only on a click, as the class may see this page. */
-export function drawState(view: GradesView, main: HTMLElement, set: GroupSet, count: { open: number; placed: number }, openRules: () => void): void {
-  const isDrawn = hasPeople(set);
-  const [state, hint] = !isDrawn ? [t.page.allOpen, t.page.allOpenHint] : count.open > 0 ? [t.page.someOpen(count.placed, count.open), t.page.someOpenHint] : [t.page.noneOpen, t.page.noneOpenHint];
+/** How far the groups are, with the help behind it, which opens only on a click. */
+export function drawState(view: GradesView, main: HTMLElement, set: GroupSet, count: { open: number; placed: number }): void {
+  const [state, hint] = !hasPeople(set) ? [t.page.allOpen, t.page.allOpenHint] : count.open > 0 ? [t.page.someOpen(count.placed, count.open), t.page.someOpenHint] : [t.page.noneOpen, t.page.noneOpenHint];
   const line = main.createDiv({ cls: "classbinder-groups-state" });
   line.createEl("strong", { text: state });
   line.createSpan({ text: hint });
-  const broken = isDrawn && count.open === 0 && set.usesRules ? brokenRules(divisionsOf(set), constellationOf(view, set)) : null;
-  const icons = line.createDiv({ cls: "classbinder-groups-icons" });
-  const toggle = (part: "rules" | "help", icon: string, label: string) => {
-    const isOpen = view.groupsOpen === part;
-    const el = button(view, icons, { label, icon, iconOnly: true, tooltip: label, onClick: () => {
-      view.groupsOpen = isOpen ? null : part;
-      view.groupsFocus = `open:${part}`;
-      redraw(view);
-    } });
-    el.setAttr("aria-expanded", String(isOpen));
-    el.setAttr("data-key", `open:${part}`);
-    return el;
-  };
-  const hasNotice = broken !== null && broken.length > 0;
-  toggle("rules", "sliders-horizontal", hasNotice ? t.page.mixingNotice : t.page.mixing).toggleClass("has-notice", hasNotice);
-  toggle("help", "circle-help", t.page.helpLabel);
-  if (view.groupsOpen === "rules") drawRules(view, main, set, broken, openRules);
-  if (view.groupsOpen === "help") drawHelp(main, set);
+  const isOpen = view.isGroupsHelpOpen;
+  const help = button(view, line, { label: t.page.helpLabel, icon: "circle-help", iconOnly: true, tooltip: t.page.helpLabel, onClick: () => {
+    view.isGroupsHelpOpen = !isOpen;
+    view.groupsFocus = "open:help";
+    redraw(view);
+  } });
+  help.setAttr("aria-expanded", String(isOpen));
+  help.setAttr("data-key", "open:help");
+  if (isOpen) drawHelp(main, set);
 }
 
-function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, broken: ReturnType<typeof brokenRules> | null, openRules: () => void): void {
-  const rules = main.createDiv({ cls: "classbinder-groups-state classbinder-groups-details" });
+/** The constellation rules below the groups: whether they are kept, the switch and the way to them. */
+export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, isComplete: boolean, openRules: () => void): void {
+  const broken = hasPeople(set) && isComplete && set.usesRules ? brokenRules(divisionsOf(set), constellationOf(view, set)) : null;
+  const rules = main.createDiv({ cls: "classbinder-groups-state classbinder-groups-rules" });
   if (broken !== null) {
     setIcon(rules.createSpan({ cls: broken.length > 0 ? "classbinder-groups-broken" : "classbinder-groups-kept", attr: { "aria-hidden": "true" } }), broken.length > 0 ? "alert-triangle" : "check");
     rules.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) : t.page.rulesKept });

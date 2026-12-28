@@ -5,7 +5,7 @@ import { group, groupNote, navRow, rowIcon } from "./admin-rows.js";
 import { chosenClass, classField, classNames, withClass } from "./class-choice.js";
 import { mustBeSaved } from "./dialog-save.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
-import { handOutJobs } from "./group-mix.js";
+import { handOutJobs, renameJob } from "./group-jobs.js";
 import { entryCount } from "./group-rules.js";
 import { arrangedOn, editGroupSet, hasPeople, needsNewGroups, newGroupSet, newGroupSetId, type GroupSet, type GroupSetEdit } from "./groups.js";
 import { WHEEL_KEY } from "./groups-actions.js";
@@ -37,9 +37,8 @@ export async function startGroups(view: GradesView): Promise<void> {
 
 function show(view: GradesView, mode: GradesView["mode"]): void {
   view.mode = mode;
-  view.groupsPerson = null;
   view.groupsFocus = null;
-  view.groupsOpen = null;
+  view.isGroupsHelpOpen = false;
   view.status = null;
   view.render();
   view.contentEl.scrollTop = 0;
@@ -71,7 +70,7 @@ export function renderGroupsSection(view: GradesView, root: HTMLElement): void {
 function renderOverview(view: GradesView, main: HTMLElement, names: readonly string[]): void {
   const className = chosenClass(view, names);
   const own = view.groups.sets.filter((s) => className === null || s.className === className).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  const add = () => withClass(view, names, { ...t.chooseClass, noClasses: t.noClasses }, (name) => createSet(view, name, newEdit(nameOfDay(shortDate(today()), view.groups.sets.filter((s) => s.className === name).map((s) => s.name)), view.groups.rules.jobs)));
+  const add = () => withClass(view, names, { ...t.chooseClass, noClasses: t.noClasses }, (name) => createSet(view, name, newEdit(nameOfDay(shortDate(today()), view.groups.sets.filter((s) => s.className === name).map((s) => s.name)))));
   const box = group(main, t.group, { label: t.add, icon: "plus", isPrimary: true, onClick: add });
   const active = own.filter((s) => !s.isArchived);
   if (active.length === 0) groupNote(box, t.none);
@@ -114,7 +113,7 @@ function createSet(view: GradesView, className: string, start: GroupSetEdit): vo
   const input = formInput(view, className, start, true);
   if (input.people.length === 0) return void new Notice(t.noStudents);
   new FormModal(view.app, t.form.newTitle, groupsFields(input), t.form.create, async (v) => {
-    const read = readGroupsForm(v);
+    const read = readGroupsForm(v, input);
     if ("message" in read) return read;
     const set = newGroupSet({ ...read.edit, id: newGroupSetId(Date.now(), Math.random()), className, date: today() }, input.people.length, input.people.length - read.absent.size);
     mustBeSaved(await inOrder(view, () => view.write([groupSetChange(view.store!.root, set.id, set)], t.status.created(set.name))));
@@ -134,11 +133,13 @@ const copySet = (view: GradesView, set: GroupSet): void => createSet(view, set.c
 function editSet(view: GradesView, set: GroupSet): void {
   const input = formInput(view, set.className, editOf(set), false);
   new FormModal(view.app, t.form.editTitle, groupsFields(input), t.form.save, async (v) => {
-    const read = readGroupsForm(v);
+    const read = readGroupsForm(v, input);
     if ("message" in read) return read;
     const change = (s: GroupSet) => {
-      const next = editGroupSet(needsNewGroups(s, read.edit) ? arrangedOn(s, today()) : s, read.edit, input.people.length);
-      return next.jobs.join("\n") === s.jobs.join("\n") ? next : handOutJobs(next, read.absent, Math.random);
+      const named = read.renamed.reduce((next, [from, to]) => renameJob(next, from, to), s);
+      const next = editGroupSet(needsNewGroups(s, read.edit) ? arrangedOn(named, today()) : named, read.edit, input.people.length);
+      const isSame = next.jobs.length === named.jobs.length && next.jobs.every((job) => named.jobs.includes(job));
+      return isSame ? next : handOutJobs(next, read.absent, Math.random);
     };
     mustBeSaved(await changeSet(view, set.id, change, t.status.saved(read.edit.name)));
     const isChanged = read.absent.size !== input.people.filter(([id]) => input.absent.has(id)).length || [...read.absent].some((id) => !input.absent.has(id));
@@ -154,7 +155,6 @@ function archiveSet(view: GradesView, set: GroupSet): void {
 
 function toOverview(view: GradesView): void {
   view.mode = { kind: "groups" };
-  view.groupsPerson = null;
   view.render();
 }
 

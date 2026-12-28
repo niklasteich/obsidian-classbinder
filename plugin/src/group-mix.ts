@@ -1,9 +1,9 @@
-/** Mixing the groups, filling what is open and handing out jobs. The random numbers come from the caller, so a test can pass its own. */
+/** Mixing the groups and filling what is open. */
+import { coverJobs, handOutJobs, jobForNewcomer } from "./group-jobs.js";
 import { costOf, type Constellation } from "./group-rules.js";
 import { emptied, fitGroups, isAssigned, readyForPeople, type GroupSet } from "./groups.js";
 import { divisionsOf, withTopics } from "./jigsaw.js";
-
-export type Random = () => number;
+import { pick, shuffled, type Random } from "./random.js";
 
 export interface MixInput {
   /** Everybody in the class now. */
@@ -16,17 +16,6 @@ export interface MixInput {
 /** New starts of the search and exchanges tried in each; a class of 30 takes some milliseconds. */
 const STARTS = 8;
 const EXCHANGES = 1500;
-
-const pick = (n: number, random: Random): number => Math.min(n - 1, Math.floor(random() * n));
-
-export function shuffled<T>(items: readonly T[], random: Random): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = pick(i + 1, random);
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
-}
 
 /** Places for `count` more people, each in the smallest open group; in a jigsaw every place has its topic. */
 function openPlaces(set: GroupSet, count: number, random: Random): GroupSet {
@@ -91,22 +80,6 @@ export function placed(set: GroupSet, people: readonly string[], input: MixInput
   return best!.set;
 }
 
-/** Hands the jobs out anew in every group that is not locked. What was chosen by hand stays; absent people get none. */
-export function handOutJobs(set: GroupSet, absent: ReadonlySet<string>, random: Random): GroupSet {
-  const roles = { ...set.roles };
-  for (const group of set.groups.filter((g) => !g.isLocked)) {
-    const byHand = group.members.filter((id) => set.byHand.includes(id) && !absent.has(id));
-    const free = shuffled(set.jobs.filter((j) => !byHand.some((id) => set.roles[id] === j)), random);
-    for (const id of group.members) {
-      if (byHand.includes(id)) continue;
-      const job = absent.has(id) ? undefined : free.shift();
-      if (job === undefined) delete roles[id];
-      else roles[id] = job;
-    }
-  }
-  return { ...set, roles };
-}
-
 /** What the wheel is going to show: everybody who is here has a place, and whoever had one before still has it. */
 export function plannedFor(set: GroupSet, input: MixInput): GroupSet {
   const here = input.people.filter((id) => !input.absent.has(id));
@@ -124,14 +97,9 @@ export function mixed(set: GroupSet, input: MixInput): GroupSet {
   return handOutJobs(kept, input.absent, input.random);
 }
 
-/** Adds these people to the groups; those in a group keep their job, the new ones get one that is free. */
+/** Adds these people to the groups; those in a group keep their jobs unless somebody has several, and no job is left over. */
 export function filled(set: GroupSet, people: readonly string[], input: MixInput): GroupSet {
   const next = placed(set, people, input);
-  const roles = { ...next.roles };
-  for (const id of people) {
-    const mates = next.groups.find((g) => g.members.includes(id))?.members ?? [];
-    const job = input.absent.has(id) ? undefined : set.jobs.find((j) => !mates.some((m) => roles[m] === j));
-    if (mates.length > 0 && job !== undefined) roles[id] = job;
-  }
-  return { ...next, roles };
+  const withNew = shuffled(people, input.random).reduce((now, id) => (isAssigned(now, id) ? jobForNewcomer(now, id, input.absent) : now), next);
+  return coverJobs(withNew, input.absent, input.random);
 }

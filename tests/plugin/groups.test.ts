@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chooseJobs, passJobsOn } from "../../plugin/src/group-jobs.js";
 import * as g from "../../plugin/src/groups.js";
 
 const people = Array.from({ length: 10 }, (_, i) => `P${String(i).padStart(3, "0")}`);
@@ -29,40 +30,23 @@ describe("groups: how many there are", () => {
   });
 });
 
-describe("groups: moving and swapping", () => {
+describe("groups: moving", () => {
   it("gives a new person the first free job", () => {
-    expect(withPeople().roles).toEqual({ [a]: "A", [b]: "B", [c]: "A" });
+    expect(withPeople().roles).toEqual({ [a]: ["A"], [b]: ["B"], [c]: ["A"] });
   });
   it("keeps the job when it is free in the other group, else takes a free one", () => {
-    expect(g.movePerson(withPeople(), b, 1, nobody).roles[b]).toBe("B");
-    expect(g.movePerson(withPeople(), a, 1, nobody).roles[a]).toBe("B");
+    expect(g.movePerson(withPeople(), b, 1, nobody).roles[b]).toEqual(["B"]);
+    expect(g.movePerson(withPeople(), a, 1, nobody).roles[a]).toEqual(["B"]);
   });
   it("keeps a job chosen by hand", () => {
-    const set = g.chooseJob(withPeople(), a, "Own");
-    expect(g.movePerson(set, a, 1, nobody).roles[a]).toBe("Own");
+    const set = chooseJobs(withPeople(), a, ["Own"]);
+    expect(g.movePerson(set, a, 1, nobody).roles[a]).toEqual(["Own"]);
   });
   it("takes a person out with the job", () => {
-    const set = g.movePerson(g.chooseJob(withPeople(), a, "B"), a, null, nobody);
+    const set = g.movePerson(chooseJobs(withPeople(), a, ["B"]), a, null, nobody);
     expect(g.openPeople(set, people)).toContain(a);
     expect(set.roles[a]).toBeUndefined();
     expect(set.byHand).toEqual([]);
-  });
-  it("swaps places and jobs", () => {
-    const set = g.swapPeople(withPeople(), b, c, nobody);
-    expect(set.groups.map((x) => x.members)).toEqual([[a, c], [b], []]);
-    expect(set.roles).toEqual({ [a]: "A", [c]: "B", [b]: "A" });
-  });
-  it("swaps with somebody who has no group", () => {
-    const set = g.swapPeople(withPeople(), a, d, nobody);
-    expect(set.groups[0]!.members).toEqual([d, b]);
-    expect(set.roles[d]).toBe("A");
-    expect(set.roles[a]).toBeUndefined();
-  });
-  it("gives absent people no job, and passes theirs on", () => {
-    expect(g.movePerson(withPeople(), d, 2, new Set([d])).roles[d]).toBeUndefined();
-    const three = g.movePerson(withPeople(), d, 0, nobody);
-    expect(three.roles[d]).toBeUndefined();
-    expect(g.passJobOn(three, a, new Set([a])).roles).toEqual({ [b]: "B", [c]: "A", [d]: "A" });
   });
 });
 
@@ -72,15 +56,14 @@ describe("groups: a locked group", () => {
     expect(g.movePerson(set, d, 0, nobody)).toBe(set);
     expect(g.movePerson(set, a, 1, nobody)).toBe(set);
     expect(g.movePerson(set, a, null, nobody)).toBe(set);
-    expect(g.swapPeople(set, a, c, nobody)).toBe(set);
-    expect(g.chooseJob(set, a, "B")).toBe(set);
-    expect(g.passJobOn(set, a, new Set([a]))).toBe(set);
+    expect(chooseJobs(set, a, ["B"])).toBe(set);
+    expect(passJobsOn(set, a, new Set([a]))).toBe(set);
     expect(g.nameGroup(set, 0, "Neu").groups[0]!.name).toBe("");
   });
   it("survives resetting and another size with its people and jobs", () => {
     for (const next of [g.emptied(set), g.editGroupSet(set, { ...edit, size: 5, jobs: [] }, people.length)]) {
       expect(next.groups[0]).toEqual(set.groups[0]);
-      expect(next.roles).toEqual({ [a]: "A", [b]: "B" });
+      expect(next.roles).toEqual({ [a]: ["A"], [b]: ["B"] });
       expect(next.groups[1]!.members).toEqual([]);
     }
   });
@@ -99,7 +82,7 @@ describe("groups: editing", () => {
     expect(set.roles).toEqual({});
   });
   it("takes away a job that is no longer used", () => {
-    expect(g.editGroupSet(withPeople(), { ...edit, jobs: ["A"] }, people.length).roles).toEqual({ [a]: "A", [c]: "A" });
+    expect(g.editGroupSet(withPeople(), { ...edit, jobs: ["A"] }, people.length).roles).toEqual({ [a]: ["A"], [c]: ["A"] });
   });
   it("leaves out who is no longer in the class", () => {
     expect(g.forClass(withPeople(), people.slice(1)).groups[0]!.members).toEqual([b]);

@@ -64,12 +64,11 @@ export class GradesView extends ItemView {
   /** The tick lists of the store and the sentences about files that could not be read. */
   lists: Checklist[] = [];
   listProblems: string[] = [];
-  /** The groups of the store with the constellation rules, and what is chosen on the page of a set of groups. */
+  /** The groups of the store with the constellation rules, and the control on the page of a set that keeps the keyboard. */
   groups: LoadedGroups = noGroups();
-  groupsPerson: string | null = null;
   groupsFocus: string | null = null;
-  /** What is unfolded on the page of a set; closed whenever the class has seen the wheel or another page was open. */
-  groupsOpen: "rules" | "help" | null = null;
+  /** Whether the help on the page of a set is unfolded; closed whenever the class has seen the wheel or another page was open. */
+  isGroupsHelpOpen = false;
   /** Read when the print dialog opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
   /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tabs "Listen" and "Gruppen" (null: the class of the grades); kept while the page is drawn again. */

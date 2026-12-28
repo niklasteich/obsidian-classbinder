@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as r from "../../plugin/src/group-rules.js";
-import { filled, handOutJobs, mixed, type MixInput } from "../../plugin/src/group-mix.js";
-import { chooseJob, movePerson, newGroupSet, openPeople, setLocked, type GroupSet } from "../../plugin/src/groups.js";
+import { chooseJobs, handOutJobs, jobText } from "../../plugin/src/group-jobs.js";
+import { filled, mixed, type MixInput } from "../../plugin/src/group-mix.js";
+import { movePerson, newGroupSet, openPeople, setLocked, type GroupSet } from "../../plugin/src/groups.js";
 
 const people = Array.from({ length: 26 }, (_, i) => `P${String(i).padStart(3, "0")}`);
 /** Always the same "random" numbers. */
@@ -91,9 +92,9 @@ describe("handing out the jobs", () => {
   it("gives every job once per group and keeps what was chosen by hand", () => {
     const first = mixed(start(), input());
     const id = first.groups[0]!.members[0]!;
-    const set = handOutJobs(chooseJob(first, id, "C"), new Set(), seeded(3));
-    expect(set.roles[id]).toBe("C");
-    for (const g of set.groups) expect(g.members.map((m) => set.roles[m]).filter(Boolean).sort()).toEqual(["A", "B", "C"]);
+    const set = handOutJobs(chooseJobs(first, id, ["C"]), new Set(), seeded(3));
+    expect(set.roles[id]).toEqual(["C"]);
+    for (const g of set.groups) expect(g.members.map((m) => jobText(set, m)).filter(Boolean).sort()).toEqual(["A", "B", "C"]);
   });
 });
 

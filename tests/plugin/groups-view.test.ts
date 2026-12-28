@@ -12,6 +12,7 @@ import { renderGroupsSection, startGroups } from "../../plugin/src/groups-view.j
 import { loadShownSides } from "../../plugin/src/groups-shown.js";
 import { today } from "../../plugin/src/view-helpers.js";
 import { wheelLabel } from "../../plugin/src/wheel-drawing.js";
+import { renderAdminSection } from "../../plugin/src/view-start.js";
 import { nameOfDay } from "../../plugin/src/groups-form.js";
 import { currentIds } from "../../plugin/src/lists-people.js";
 import { FakeEl, focused, rowsIn, settingsOf } from "../support/fake-ui.js";
@@ -48,6 +49,17 @@ async function create(name = "Projekt"): Promise<void> {
   await settle();
 }
 
+/** Types the jobs into the empty field of the open form, each finished with Enter. */
+function typeOwnJobs(...jobs: string[]): void {
+  const input = lastModal().contentEl.all().find((e) => e.attrs["aria-label"] === t.form.addOwnJob && e.tag === "input")!;
+  for (const job of jobs) {
+    input.value = job;
+    input.fire("input");
+    input.fire("keydown", { key: "Enter", preventDefault: () => undefined });
+  }
+}
+const jobsIn = (set: GroupSet) => set.groups.map((g) => g.members.flatMap((id) => set.roles[id] ?? []).sort());
+
 const turnAll = async () => {
   const wheel = lastModal();
   for (let i = 0; i < 40; i++) {
@@ -70,7 +82,7 @@ describe("the tab Gruppen", () => {
     expect(texts(page())).toContain(t.none);
     await create();
     expect(files()).toHaveLength(1);
-    expect(saved()).toMatchObject({ name: "Projekt", className: "AX23", size: 4, jobs: t.defaultJobs.slice(0, 4) });
+    expect(saved()).toMatchObject({ name: "Projekt", className: "AX23", size: 4, jobs: [] });
     expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
     expect(o.view.mode).toMatchObject({ kind: "groups", setId: saved().id });
     expect(texts(page())).toContain(t.page.allOpen);
@@ -114,19 +126,24 @@ describe("the tab Gruppen", () => {
     expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
   });
 
-  it("swaps two people tapped one after the other, and takes one out", async () => {
+  it("takes a person out, and the keyboard goes to the lock of the group", async () => {
     await create();
     await press(byText(page(), t.page.mix));
-    const [a, b] = [saved().groups[0]!.members[0]!, saved().groups.at(-1)!.members[0]!];
-    if (saved().groups.length > 1) {
-      await press(key(page(), `who:${a}`));
-      await press(key(page(), `who:${b}`));
-      expect(saved().groups[0]!.members[0]).toBe(b);
-    }
+    const [a] = saved().groups[0]!.members as [string];
     await press(labelled(page(), t.page.takeOutLabel(labelOf(a))));
     expect(saved().groups.flatMap((g) => g.members)).not.toContain(a);
     page();
-    expect(focused.el?.attrs["data-key"]).toBe(`who:${a}`);
+    expect(focused.el?.attrs["data-key"]).toBe("lock:0");
+  });
+
+  it("moves people by dragging only: a name is no button", async () => {
+    await create();
+    const names = () => page().all().filter((e) => e.attrs["data-person"] !== undefined);
+    expect(names()).toHaveLength(ids.length);
+    expect(names().every((e) => e.tag === "div" && !e.listeners.has("click"))).toBe(true);
+    await press(byText(page(), t.page.mix));
+    expect(names().flatMap((e) => e.all()).filter((e) => e.tag === "button" && e.textContent !== "")).toEqual([]);
+    expect(names().every((e) => e.all().some((c) => c.attrs["data-ignore-swipe"] === "true"))).toBe(true);
   });
 
   it("keeps what was changed quickly one after the other", async () => {
@@ -202,6 +219,94 @@ describe("the tab Gruppen", () => {
   });
 });
 
+describe("the jobs of the groups", () => {
+  it("are asked for when there are none, then handed out in every group", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(labelled(page(), t.page.handOutJobs));
+    pressButton(t.form.handOut);
+    await settle();
+    expect(lastModal().isOpen).toBe(true);
+    expect(texts(lastModal().contentEl)).toContain(t.form.jobsEmpty);
+    typeOwnJobs("Foto", "Technik");
+    pressButton(t.form.handOut);
+    await settle();
+    expect(saved().jobs).toEqual(["Foto", "Technik"]);
+    for (const jobs of jobsIn(saved())) expect(jobs).toEqual(["Foto", "Technik"]);
+  });
+
+  it("change with every press of the button, also one chosen by hand", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(labelled(page(), t.page.handOutJobs));
+    typeOwnJobs("Technik");
+    pressButton(t.form.handOut);
+    await settle();
+    const who = saved().groups[0]!.members.find((id) => saved().roles[id] === undefined)!;
+    const select = key(page(), `job:${who}`)!;
+    select.value = "Technik";
+    select.fire("change");
+    await settle();
+    expect(jobsIn(saved())[0]).toEqual(["Technik", "Technik"]);
+    for (let n = 0; n < 3; n++) {
+      const before = saved().roles;
+      await press(labelled(page(), t.page.handOutJobs));
+      expect(saved().roles).not.toEqual(before);
+      for (const jobs of jobsIn(saved())) expect(jobs).toEqual(["Technik"]);
+    }
+  });
+
+  it("keep their people when an own job gets another name in the form", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(labelled(page(), t.page.handOutJobs));
+    typeOwnJobs("Foto", "Technik");
+    pressButton(t.form.handOut);
+    await settle();
+    const before = saved().roles;
+    await press(labelled(page(), t.page.edit));
+    const row = lastModal().contentEl.all().find((e) => e.tag === "input" && e.value === "Foto")!;
+    row.value = "Bilder";
+    row.fire("input");
+    pressButton(t.form.save);
+    await settle();
+    expect(saved().jobs).toEqual(["Bilder", "Technik"]);
+    expect(saved().roles).toEqual(Object.fromEntries(Object.entries(before).map(([id, jobs]) => [id, jobs.map((j) => (j === "Foto" ? "Bilder" : j))])));
+  });
+
+  it("are renamed in the administration for the groups there are, too, and undone in one step", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(labelled(page(), t.page.handOutJobs));
+    const box = lastModal().contentEl.all().filter((e) => e.type === "checkbox")[1]!;
+    box.checked = true;
+    box.fire("change");
+    pressButton(t.form.handOut);
+    await settle();
+    const [first, second] = t.defaultJobs as [string, string];
+    expect(saved().jobs).toEqual([second]);
+    const admin = () => {
+      const root = new FakeEl("div");
+      o.view.adminState.page = "groups";
+      renderAdminSection(o.view, root as never);
+      return root;
+    };
+    await press(labelled(admin(), t.admin.renameJob(second)));
+    fill(t.admin.jobLabel, first.toUpperCase());
+    pressButton(t.form.save);
+    await settle();
+    expect(texts(lastModal().contentEl)).toContain(t.admin.jobInvalid);
+    fill(t.admin.jobLabel, "Uhr");
+    pressButton(t.form.save);
+    await settle();
+    expect(o.view.groups.rules.jobs.slice(0, 2)).toEqual([first, "Uhr"]);
+    expect(saved().jobs).toEqual(["Uhr"]);
+    for (const jobs of jobsIn(saved())) expect(jobs).toEqual(["Uhr"]);
+    await o.view.undo();
+    expect(saved().jobs).toEqual([second]);
+  });
+});
+
 describe("the constellation rules of a class", () => {
   it("are entered on their own page and named after the kinds", async () => {
     o.view.mode = { kind: "groups", rulesOf: "AX23" };
@@ -231,30 +336,30 @@ describe("the constellation rules of a class", () => {
 });
 
 describe("the page while the class may see it", () => {
-  const settings = (root: FakeEl) => key(root, "open:rules");
-
-  it("says nothing about rules until its icon is pressed, and closes them again when the class has looked", async () => {
+  it("shows the rules at the very bottom, and never to the class", async () => {
     await create();
+    expect(texts(page())).toEqual(expect.arrayContaining([t.page.useRules, t.page.rulesLink]));
     await press(byText(page(), t.page.mix));
-    const hidden = () => ![t.page.rulesKept, t.page.useRules, t.page.rulesLink].some((x) => texts(page()).includes(x));
-    expect(hidden()).toBe(true);
-    await press(settings(page()));
-    expect(texts(page())).toEqual(expect.arrayContaining([t.page.rulesKept, t.page.useRules, t.page.rulesLink]));
-    expect(settings(page())!.attrs["aria-expanded"]).toBe("true");
-    await press(byText(page(), t.page.show));
+    const shown = texts(page());
+    expect(shown.indexOf(t.page.rulesKept)).toBeGreaterThan(shown.lastIndexOf(t.page.noJob));
+    const all = page().all();
+    expect(all.findIndex((e) => e.classes.has("classbinder-groups-rules"))).toBeGreaterThan(all.findLastIndex((e) => e.attrs["data-group"] !== undefined));
+    o.view.contentEl.scrollTop = 500;
+    await press(labelled(page(), t.page.show));
+    expect(texts(lastModal().contentEl)).not.toEqual(expect.arrayContaining([t.page.useRules]));
     lastModal().close();
-    expect(hidden()).toBe(true);
+    expect(o.view.contentEl.scrollTop).toBe(0);
   });
 
   it("shows the finished groups without the wheel, and only finished ones", async () => {
     await create();
-    expect(byText(page(), t.page.show)).toBeUndefined();
+    expect(labelled(page(), t.page.show)).toBeUndefined();
     await press(byText(page(), t.page.mix));
-    await press(byText(page(), t.page.show));
+    await press(labelled(page(), t.page.show));
     expect(texts(lastModal().contentEl)).toContain(t.wheel.done);
     lastModal().close();
     await press(key(page(), `out:${ids[0]}`));
-    expect(byText(page(), t.page.show)).toBeUndefined();
+    expect(labelled(page(), t.page.show)).toBeUndefined();
   });
 
   it("keeps the help closed until it is asked for", async () => {
@@ -271,6 +376,9 @@ describe("the page while the class may see it", () => {
     expect(o.view.groupsFocus).toBeNull();
     expect(focused.el?.attrs["data-key"]).toBe("action:mix");
     await press(labelled(page(), t.page.handOutJobs));
+    typeOwnJobs("Technik");
+    pressButton(t.form.handOut);
+    await settle();
     page();
     expect(focused.el?.attrs["data-key"]).toBe("action:jobs");
     await press(byText(page(), t.page.reset));
@@ -278,6 +386,13 @@ describe("the page while the class may see it", () => {
     await settle();
     page();
     expect(focused.el?.attrs["data-key"]).toBe("action:mix");
+  });
+
+  it("has the reset before the pencil, and the view for the class before the printer", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    const keys = page().all().map((e) => e.attrs["data-key"]).filter((k) => k?.startsWith("action:"));
+    expect(keys).toEqual(["wheel", "mix", "absences", "reset", "edit", "jobs", "show", "print", "archive", "delete"].map((k) => `action:${k}`));
   });
 
   it("names new groups after the day, the second ones with a number", () => {
@@ -358,9 +473,9 @@ describe("a jigsaw", () => {
 
   it("shows either kind to the class, without a note about what is missing", async () => {
     await createJigsaw();
-    expect(byText(page(), t.page.show)).toBeUndefined();
+    expect(labelled(page(), t.page.show)).toBeUndefined();
     await press(byText(page(), t.page.mix));
-    await press(byText(page(), t.page.show));
+    await press(labelled(page(), t.page.show));
     const modal = lastModal();
     expect(texts(modal.contentEl)).toContain(t.wheel.sidesDone.experts);
     expect(texts(modal.contentEl)).toContain("Experten A: Klassen");
