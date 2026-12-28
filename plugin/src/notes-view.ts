@@ -5,6 +5,7 @@ import { group } from "./admin-rows.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
 import { ownListing, type NoteListing, type NoteSections } from "./notes-targets.js";
 import type { NotesService } from "./notes-service.js";
+import { addTalk, inOrderOfTalks, renderColumns, type NotesTalks } from "./notes-talks.js";
 import { selectField } from "./select-field.js";
 
 const text = messages.plugin;
@@ -20,6 +21,7 @@ export interface NotesPageContext {
   className: string;
   /** Everything the sections need for the class. */
   sections: () => NoteSections;
+  talks: NotesTalks;
   shownDate: (iso: string) => string;
   /** Fills a box with the next step of the start (class, subject, students); the sentence is shown when no step is missing. */
   emptyStart: (box: HTMLElement, fallback: string) => void;
@@ -53,7 +55,8 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
   const students = sections.students;
   if (students.length > 0) {
     const box = group(main, notes.studentsGroup);
-    for (const listing of students) rows.push(row(box, listing, ctx));
+    renderColumns(box, ctx.talks);
+    for (const listing of inOrderOfTalks(students, ctx.talks)) rows.push(row(box, listing, ctx));
   }
   main.createEl("p", { cls: "classbinder-muted classbinder-notes-footer", text: notes.footer });
   void fill(rows, ctx);
@@ -69,6 +72,7 @@ interface Row {
 /** One row: a click opens the note, or starts today's entry when there is no note yet; "+" always starts today's entry. */
 function row(box: HTMLElement, listing: NoteListing, ctx: NotesPageContext): Row {
   const setting = new Setting(box).setName(listing.title);
+  if (listing.target.kind === "student") addTalk(setting, listing, ctx.talks, ctx.shownDate);
   let trash!: HTMLElement;
   const result = { listing, setting } as Row;
   const write = async () => {

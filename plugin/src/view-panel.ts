@@ -11,6 +11,7 @@ import { renderPreviousChoice, selectStudent } from "./view-table.js";
 import { setIcon } from "obsidian";
 import { setManualGrade } from "./grade-book.js";
 import { text, MAX_REASON, PANEL_ID } from "./view-shared.js";
+import { talkButton } from "./talk-page.js";
 import { withTopic } from "./topic.js";
 import { writeStudentNote } from "./view-notes.js";
 import { remarkInput } from "./view-remark.js";
@@ -28,7 +29,7 @@ function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
     onClick: () => selectStudent(view, null, view.focusIndex),
   });
   const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
-  button(view, panelActions, { label: text.conversation.open, icon: "messages-square", onClick: () => void view.plugin.openConversation(row.studentId) });
+  button(view, panelActions, { label: text.conversation.open, icon: "presentation", onClick: () => void view.plugin.openConversation(row.studentId) });
   button(view, panelActions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => exportDataSheets(view, row.studentId) });
 }
 
@@ -140,7 +141,9 @@ function remarksOf(view: GradesView, studentId: string) {
 
 function renderNote(view: GradesView, panel: HTMLElement, row: Row): void {
   panel.createEl("h4", { text: text.notes.title });
-  button(view, panel, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
+  const actions = panel.createDiv({ cls: "classbinder-panel-actions" });
+  button(view, actions, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
+  talkButton(view, actions, row.studentId);
 }
 
 export function renderRemarks(view: GradesView, panel: HTMLElement, row: Row): void {

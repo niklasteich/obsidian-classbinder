@@ -15,7 +15,7 @@ import { startNotes } from "./view-notes.js";
 /** One bar for the whole plugin: the grades, and the administration at the end. */
 export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
   const kind = view.mode.kind;
-  const active = kind === "admin" || kind === "notes" || kind === "lists" || kind === "groups" ? kind : "grades";
+  const active = view.mode.kind === "talk" ? view.mode.from : kind === "admin" || kind === "notes" || kind === "lists" || kind === "groups" ? kind : "grades";
   const overdue = overdueCount(view);
   return renderTabs(root, {
     label: text.tabs.label,
@@ -30,7 +30,8 @@ export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
     ],
     active,
     onSelect: (id) => {
-      if (id === active) return;
+      // The tab of an open talk leads back to its overview.
+      if (id === active) return kind === "talk" ? view.escape() : undefined;
       if (id === "admin") void startAdmin(view);
       else if (id === "notes") void startNotes(view);
       else if (id === "lists") void startLists(view);

@@ -60,4 +60,12 @@
 | Glücksrad · mischen · verteilen · zurücksetzen | `Wheel` · `mixed` · `filled` · `emptied` |
 | Gruppenpuzzle · Expertengruppe · Stammgruppe | `jigsaw` · `experts` · `homes` |
 
+## Gespräche
+| Begriff | Code |
+|---|---|
+| Gespräch · Mitschrift · Ziele · Themen | `Talk` · `notes` · `goals` · `topics` |
+| Notenstand (Momentaufnahme) | `TalkGrades` |
+| Notenansicht (früher Gesprächsansicht) | `ConversationView` |
+| Textbausteine | `snippets` |
+
 Nicht übersetzt: die Schlüssel `anlage-a` und `anlage-b-c`, Anlagen-Kürzel, die Fehlercodes (E.., W..) sowie alle Texte, die die Lehrkraft zu sehen bekommt.

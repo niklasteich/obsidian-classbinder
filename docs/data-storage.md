@@ -13,6 +13,9 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
   lists/<id>.json          Abhaklisten (seit 1.6): eine Datei je Liste, nur Kürzel, nie Namen
   groups/<id>.json         Gruppen (seit 1.7): eine Datei je Einteilung, nur Kürzel, nie Namen
   groups/rules.json        Konstellationsregeln und Aufgaben (seit 1.7), nur Kürzel, ohne Begründung
+  talks/<Kürzel>-<Schuljahr>.json  Gespräche (seit 1.8): eine Datei je Person und Schuljahr, nur Kürzel, nie Namen
+  talk-topics.json         Themen für Gespräche (seit 1.8)
+  remark-snippets.json     Textbausteine für Bemerkungen (seit 1.8)
   notes/<Kürzel>.json      alte Gesprächsnotizen aus Version 1.2 und früher (werden einmal in die Markdown-Notizen übernommen; die Dateien bleiben)
   classes/
     AX23/
@@ -37,6 +40,7 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
 - **Umstellung auf 1.5:** Eine Ablage aus 1.4 wird beim ersten Öffnen umgestellt, nach einer vollständigen Sicherung in `.backups/vor-1-5` (Näheres in `docs/schema.md`).
 - **Listen (seit 1.6):** Der Ordner `lists/` ist neu; Schema 3 der übrigen Dateien bleibt unverändert, und Version 1.5 liest eine Ablage mit diesem Ordner weiter (er wird dort ignoriert; ein Test prüft das). Die Listen werden mit der täglichen Sicherung kopiert und beim Zurückholen wiederhergestellt; geschrieben werden sie mit demselben Überschreibschutz wie die Noten.
 - **Gruppen (seit 1.7):** Der Ordner `groups/` ist neu; alle übrigen Dateien bleiben unverändert, Version 1.6 übergeht ihn. Sicherung, Zurückholen und Überschreibschutz gelten wie bei den Listen. Ist `rules.json` beschädigt, sagt das Plugin es, mischt ohne die eigenen Einträge und schreibt nicht über die Datei.
+- **Gespräche und Textbausteine (seit 1.8):** Der Ordner `talks/` und die beiden Textlisten sind neu; alle übrigen Dateien bleiben unverändert, Version 1.7 übergeht sie. Sicherung, Zurückholen und Überschreibschutz gelten wie bei den Listen. Eine beschädigte Datei wird genannt und nicht überschrieben. Ein Gespräch gehört zur Person, nicht zum Fach oder zur Klasse, und bleibt nach einem Klassenwechsel erhalten. Noten im Gespräch sind eine feste Momentaufnahme; Mitschrift und Ziele stehen nie in Notenansicht, Druck, PDF oder Export.
 - **Abwesenheiten** stehen nicht in der Ablage: Sie gelten je Einteilung und nur für den Tag und liegen nur auf dem Gerät (Kürzel, im lokalen Speicher von Obsidian), damit keine Fehlzeitenliste entsteht.
 - Formate der Dateien: `docs/schema.md`.
 

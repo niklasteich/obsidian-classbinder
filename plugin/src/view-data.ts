@@ -6,7 +6,9 @@ import { isNodeOf } from "./dom.js";
 import { classesOf, currentTerm, firstClassOf, subjectsOf, termsOf } from "./grade-book.js";
 import { displayName, parseKeyFilePeople, shownName, sortName, type Person } from "./key-file.js";
 import { loadGroups } from "./groups-store.js";
-import { loadTextList, SNIPPETS_FILE } from "./text-list-store.js";
+import { loadOpenTalk } from "./talk-state.js";
+import { loadTalks } from "./talks-store.js";
+import { loadTextList, SNIPPETS_FILE, TOPICS_FILE } from "./text-list-store.js";
 import { loadLists as readLists } from "./lists-store.js";
 import { MIGRATION_NOTICE_MS, migrateStoreIfNeeded } from "./migrate-store.js";
 import { storeState } from "./store-setup.js";
@@ -57,7 +59,7 @@ export async function reloadStore(view: GradesView, notify: boolean): Promise<vo
   if (!view.isEditingSettings()) view.render();
 }
 
-/** The lists and the groups; a file that cannot be read is named and left as it is. */
+/** The lists, the groups, the talks and the texts to choose from; a file that cannot be read is named and left as it is. */
 export async function loadLists(view: GradesView): Promise<void> {
   const root = view.store!.root;
   const loaded = await readLists(view.plugin.files, root);
@@ -65,6 +67,9 @@ export async function loadLists(view: GradesView): Promise<void> {
   view.listProblems = loaded.problems;
   view.groups = await loadGroups(view.plugin.files, root);
   view.snippets = await loadTextList(view.plugin.files, root, SNIPPETS_FILE, text.snippets.start);
+  view.topics = await loadTextList(view.plugin.files, root, TOPICS_FILE, text.talks.admin.start);
+  view.talks = await loadTalks(view.plugin.files, root);
+  await loadOpenTalk(view);
 }
 
 export function isEditingSettings(view: GradesView): boolean {

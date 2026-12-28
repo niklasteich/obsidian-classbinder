@@ -43,7 +43,10 @@ Gilt für `src/core/messages-en.ts`. Die deutsche Fassung (`src/core/messages.ts
 | Bemerkung | remark |
 | Notiz | note |
 | Hinweis | note (Hinweise in der Tabelle) |
-| Gesprächsansicht | conversation view |
+| Notenansicht | grade view (im Code `conversation`, der ältere Name) |
+| Gespräch | conversation (im Code `talk`) |
+| Mitschrift / Ziele | notes / goals |
+| Textbaustein | text snippet |
 | Benotung (PDF) | grade sheet |
 | entschuldigt / nicht bewertet / steht aus | excused / not graded / outstanding |
 | Abgang | leaving |

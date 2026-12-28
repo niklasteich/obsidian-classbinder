@@ -1,4 +1,4 @@
-import { GRADES_ICON, GROUPS_ICON } from "./view-shared.js";
+import { GRADES_ICON, GROUPS_ICON, TALK_ICON } from "./view-shared.js";
 import type { AdminClass, StoreData } from "./store.js";
 import type { Course, CourseResult } from "../../src/core/index.js";
 import type { FileAccess } from "./file-access.js";
@@ -15,7 +15,7 @@ import { assignSubjectForm, catalogForm, renderSubjectGroup, showPage } from "./
 import { renderGroupsAdmin } from "./admin-groups.js";
 import type { LoadedGroups } from "./groups-store.js";
 import { renderYears } from "./admin-years.js";
-import { renderSnippets } from "./admin-snippets.js";
+import { renderSnippets, renderTopics } from "./admin-snippets.js";
 import type { TextList } from "./text-list-store.js";
 import { renderBackups } from "./admin-backups.js";
 import { renderLabelGroup } from "./admin-labels.js";
@@ -47,6 +47,7 @@ export interface AdminContext {
   /** For the constellation rules and the jobs of the groups. */
   groups: LoadedGroups;
   snippets: TextList;
+  topics: TextList;
   names: ReadonlyMap<string, string>;
   /** Last and first name and e-mail from the key file (personal data, never in the store). */
   people: ReadonlyMap<string, Person>;
@@ -91,7 +92,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { grades: GRADES_ICON, subjects: "book-open", classes: "users", groups: GROUPS_ICON, years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { grades: GRADES_ICON, subjects: "book-open", classes: "users", groups: GROUPS_ICON, conversations: TALK_ICON, years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
@@ -123,6 +124,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
         return renderClasses(main, shell, ctx!);
       case "groups":
         return renderGroupsAdmin(main, ctx!);
+      case "conversations":
+        return renderTopics(main, ctx!);
       case "years":
         return renderYears(main, shell, ctx!);
       case "grades":

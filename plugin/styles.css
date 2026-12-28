@@ -2186,6 +2186,214 @@ body .suggestion-container.classbinder-suggest {
   visibility: hidden;
 }
 
+/* The students of the tab "Notizen": name, day of the last talk, symbols; the line above sorts by the first two. */
+.classbinder-view .classbinder-group-box > .setting-item.classbinder-note-student,
+.classbinder-note-columns {
+  display: grid;
+  gap: var(--size-4-2);
+  grid-template-columns: minmax(0, 1fr) 9rem auto;
+}
+
+.classbinder-note-columns {
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  /* The room of the three symbols below. */
+  grid-template-columns: minmax(0, 1fr) 9rem calc(3 * (var(--icon-size) + 2 * var(--size-4-1)) + 2 * var(--size-4-2));
+  padding: var(--size-4-1) var(--size-4-4);
+}
+
+.classbinder-view .classbinder-note-sort {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  gap: var(--size-2-2);
+  height: auto;
+  justify-content: flex-start;
+  min-height: 28px;
+  padding: 0;
+}
+
+.classbinder-view .classbinder-note-sort[aria-pressed="true"] {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-note-sort svg {
+  height: var(--icon-xs);
+  width: var(--icon-xs);
+}
+
+.classbinder-note-talk {
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-note-talk-label {
+  display: none;
+}
+
+@container (max-width: 30rem) {
+  .classbinder-view .classbinder-group-box > .setting-item.classbinder-note-student {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .classbinder-note-student > .classbinder-note-talk {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .classbinder-note-talk-label {
+    display: inline;
+  }
+
+  .classbinder-note-columns {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+/* A talk: what is known on the left, what is written on the right. */
+.classbinder-admin-main.classbinder-talk {
+  max-width: 80rem;
+}
+
+.classbinder-talk-columns {
+  align-items: start;
+  display: grid;
+  gap: var(--size-4-6);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.classbinder-talk-side,
+.classbinder-talk-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  min-width: 0;
+}
+
+.classbinder-talk-form .classbinder-field {
+  gap: var(--size-4-1);
+  margin-top: 0;
+}
+
+.classbinder-talk-date {
+  align-items: center;
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.classbinder-talk-grades {
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+  width: 100%;
+}
+
+.classbinder-talk-grades :is(th, td) {
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-normal);
+  padding: var(--size-4-1) var(--size-4-2);
+  text-align: end;
+}
+
+.classbinder-talk-grades :is(th, td):first-child {
+  overflow-wrap: anywhere;
+  padding-inline-start: var(--size-4-4);
+  text-align: start;
+}
+
+.classbinder-talk-grades thead th {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.classbinder-talk-grades tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.classbinder-talk-grades .classbinder-talk-final {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-talk-grades .classbinder-groups-link {
+  padding-inline: 0;
+}
+
+.classbinder-talk-remarks {
+  padding: 0 var(--size-4-4);
+}
+
+.classbinder-talk-remarks li:last-child {
+  border-bottom: none;
+}
+
+.classbinder-view .classbinder-talk-area {
+  resize: vertical;
+  width: 100%;
+}
+
+/* The goals and those of the last time belong together: one frame. */
+.classbinder-talk-goals {
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  padding: var(--size-4-3);
+}
+
+.classbinder-talk-last {
+  border-inline-start: 3px solid var(--interactive-accent);
+  font-size: var(--font-ui-small);
+  padding-inline-start: var(--size-4-3);
+}
+
+.classbinder-talk-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.classbinder-talk-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.classbinder-talk-item {
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-ui-small);
+  gap: var(--size-4-1);
+  padding: var(--size-4-3) var(--size-4-4);
+}
+
+.classbinder-talk-item:last-child {
+  border-bottom: none;
+}
+
+.classbinder-talk-item-head {
+  align-items: center;
+  display: flex;
+  gap: var(--size-4-2);
+  justify-content: space-between;
+}
+
+.classbinder-talk-icons {
+  display: flex;
+  flex: none;
+}
+
+@container (max-width: 44rem) {
+  .classbinder-talk-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Phones: each subject of a class is a card (subject and term on the left, the remove symbol on the right, the weights below). */
 @container (max-width: 30rem) {
   .classbinder-subjects-table thead {
@@ -2770,6 +2978,21 @@ body.is-mobile .classbinder-note-row .clickable-icon {
 .classbinder-text-list .classbinder-groups-grip {
   cursor: grab;
   padding: var(--size-4-1);
+}
+
+/* Phones: the texts are short, so the symbols stay beside them. */
+.is-phone .classbinder-view .classbinder-text-list .setting-item {
+  align-items: center;
+  flex-direction: row;
+}
+
+.is-phone .classbinder-view .classbinder-text-list .setting-item-info {
+  margin: 0;
+}
+
+.is-phone .classbinder-view .classbinder-text-list .setting-item-control {
+  flex: none;
+  width: auto;
 }
 
 /* The mouse drags a row anywhere: its text must not be marked meanwhile. */

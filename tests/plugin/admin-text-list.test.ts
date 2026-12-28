@@ -56,7 +56,7 @@ describe("the snippets in the administration", () => {
     press("ArrowDown");
     await settle();
     expect(saved()).toEqual([start[1], start[0], ...start.slice(2)]);
-    expect(o.view.adminState.focusKey).toBe("snippet:1");
+    expect(o.view.adminState.focusKey).toBe(`${SNIPPETS_FILE}:1`);
     page();
     expect(o.view.adminState.focusKey).toBeUndefined();
   });

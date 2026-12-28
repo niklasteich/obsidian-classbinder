@@ -1,4 +1,4 @@
-/** The quick search for "write note": class, subject or person, then today's entry opens. */
+/** The quick search of "write note" and "hold a talk": class, subject or person. */
 import { SuggestModal, type App } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { searchTargets, type NoteListing } from "./notes-targets.js";
@@ -6,9 +6,9 @@ import { searchTargets, type NoteListing } from "./notes-targets.js";
 const notes = messages.plugin.notesTab;
 
 export class NoteSearchModal extends SuggestModal<NoteListing> {
-  constructor(app: App, private readonly targets: readonly NoteListing[], private readonly choose: (listing: NoteListing) => void) {
+  constructor(app: App, private readonly targets: readonly NoteListing[], placeholder: string, private readonly choose: (listing: NoteListing) => void) {
     super(app);
-    this.setPlaceholder(notes.searchPlaceholder);
+    this.setPlaceholder(placeholder);
     this.emptyStateText = notes.searchEmpty;
   }
 

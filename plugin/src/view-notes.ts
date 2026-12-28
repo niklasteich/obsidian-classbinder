@@ -11,6 +11,7 @@ import { renderEmptyStart } from "./view-start.js";
 import { renderNotesPage } from "./notes-view.js";
 import { renderStatus } from "./view-widgets.js";
 import { shownDate, today } from "./view-helpers.js";
+import { openTalk } from "./talk-actions.js";
 import { text } from "./view-shared.js";
 
 /** Opens the tab "Notizen". */
@@ -65,7 +66,16 @@ async function noteTargets(view: GradesView): Promise<NoteListing[] | null> {
 export async function writeNote(view: GradesView): Promise<void> {
   const targets = await noteTargets(view);
   if (!targets) return void new Notice(text.noCourses);
-  new NoteSearchModal(view.app, targets, (listing) => void writeTo(view, listing)).open();
+  new NoteSearchModal(view.app, targets, messages.plugin.notesTab.searchPlaceholder, (listing) => void writeTo(view, listing)).open();
+}
+
+/** "Gespräch führen": with the person whose panel is open, else with one to be searched for. */
+export async function holdTalk(view: GradesView): Promise<void> {
+  if (view.mode.kind === "table" && view.selectedId !== null && view.data) return openTalk(view, { studentId: view.selectedId, className: view.data.course.className, from: "grades" });
+  const people = (await noteTargets(view))?.filter((listing) => listing.target.kind === "student");
+  if (!people) return void new Notice(text.noCourses);
+  const from = view.mode.kind === "table" ? "grades" : "notes";
+  new NoteSearchModal(view.app, people, text.talks.searchPlaceholder, ({ target }) => void openTalk(view, { studentId: target.key, className: target.className, from })).open();
 }
 
 /** Today's entry in a note; the view tells where it went. */
@@ -88,6 +98,15 @@ export function renderNotesSection(view: GradesView, root: HTMLElement): void {
     term: course.term,
     className: course.className,
     sections: () => sectionsOf(view, course.className, course.term),
+    talks: {
+      last: new Map([...view.talks.byPerson].flatMap(([id, talks]) => (talks[0] ? [[id, talks[0].date] as const] : []))),
+      sortsByPause: view.sortsByPause,
+      sort: (byPause) => {
+        view.sortsByPause = byPause;
+        view.render();
+      },
+      open: (studentId) => void openTalk(view, { studentId, className: course.className, from: "notes" }),
+    },
     shownDate,
     emptyStart: (box, fallback) => renderEmptyStart(view, box, async () => view.notesClasses, fallback),
     chooseTerm: (term) => void chooseNotesClass(view, term, course.className),

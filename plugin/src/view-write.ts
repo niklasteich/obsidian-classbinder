@@ -4,6 +4,8 @@ import { entriesSchema, type Entries } from "../../src/core/index.js";
 import { applyChanges, type FileChange } from "./changes.js";
 import type { WriteOutcome } from "./dialog-save.js";
 import { GROUPS_FOLDER } from "./groups-store.js";
+import { holdUndoneTalks } from "./talk-state.js";
+import { TALKS_FOLDER } from "./talks-store.js";
 import { LISTS_FOLDER } from "./lists.js";
 import { json } from "./view-helpers.js";
 import { text, type UndoStep } from "./view-shared.js";
@@ -46,8 +48,8 @@ async function changedFiles(paths: () => Promise<string[]>): Promise<string[] | 
   }
 }
 
-/** The lists and the groups belong to a class, not to a term: a closed term does not lock them, and the grades need no reading after a change. */
-const belongsToClass = (view: GradesView, path: string): boolean => [LISTS_FOLDER, GROUPS_FOLDER].some((folder) => path.startsWith(`${view.store?.root}/${folder}/`));
+/** The lists, the groups and the talks belong to a class or a person, not to a term: a closed term does not lock them, and the grades need no reading after a change. */
+const belongsToClass = (view: GradesView, path: string): boolean => [LISTS_FOLDER, GROUPS_FOLDER, TALKS_FOLDER].some((folder) => path.startsWith(`${view.store?.root}/${folder}/`));
 
 /** Writes with undo: a closed term is not written, and neither is a file another device has changed. Says whether it was saved. */
 export async function writeChanges(view: GradesView, changes: FileChange[], status: string): Promise<WriteOutcome> {
@@ -130,7 +132,8 @@ export async function undoLast(view: GradesView): Promise<void> {
     return;
   }
   view.status = { message: text.undone, canUndo: view.undoSteps.length > 0 };
-  await view.reloadAfter(step.map((c) => c.path));
+  const paths = step.map((c) => c.path);
+  await holdUndoneTalks(view, paths, () => view.reloadAfter(paths));
 }
 
 export async function setTermClosed(view: GradesView, term: string, isClosed: boolean): Promise<void> {

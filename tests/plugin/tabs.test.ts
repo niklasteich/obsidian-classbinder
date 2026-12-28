@@ -32,7 +32,7 @@ describe("administration areas", () => {
     expect(areaOfPage("about")).toBe("about");
   });
   it("opens each area on its top page", () => {
-    for (const area of ["grades", "subjects", "classes", "groups", "years", "print", "data", "backup", "about"] as const) expect(firstPageOf(area)).toBe(area);
+    for (const area of ["grades", "subjects", "classes", "groups", "conversations", "years", "print", "data", "backup", "about"] as const) expect(firstPageOf(area)).toBe(area);
   });
   it("leads back from a sub page to the top page of its area", () => {
     expect(parentPage("class")).toBe("classes");
@@ -40,7 +40,7 @@ describe("administration areas", () => {
     expect(parentPage("about")).toBeNull();
   });
   it("offers only the areas that work without a data store", () => {
-    expect(areasFor(true)).toEqual(["grades", "subjects", "classes", "groups", "years", "print", "data", "backup", "about"]);
+    expect(areasFor(true)).toEqual(["grades", "subjects", "classes", "groups", "conversations", "years", "print", "data", "backup", "about"]);
     expect(areasFor(false)).toEqual(["print", "data", "about"]);
   });
   it("falls back to the data page when the data store is missing", () => {

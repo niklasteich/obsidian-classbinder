@@ -42,7 +42,7 @@ export class ConversationView extends ItemView {
   }
 
   getIcon(): string {
-    return "messages-square";
+    return "presentation";
   }
 
   getState(): Record<string, unknown> {

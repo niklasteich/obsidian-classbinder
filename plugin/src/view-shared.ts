@@ -7,6 +7,8 @@ export const text = messages.plugin;
 export const GRADES_ICON = "award";
 /** Four parts of a whole: the groups, apart from the classes ("users") and from mixing ("shuffle"). */
 export const GROUPS_ICON = "component";
+/** Two speech bubbles: a talk with a person. */
+export const TALK_ICON = "messages-square";
 export const PANEL_ID = "classbinder-panel";
 /** Lines left and right of the participation column. */
 export const SET_APART = "is-set-apart";
@@ -23,6 +25,8 @@ export type Mode =
   | { kind: "lists"; listId?: string }
   /** The tab "Gruppen": the overview, one set of groups, or the rules of a class (opened from the overview or from a set). */
   | { kind: "groups"; setId?: string; rulesOf?: string }
+  /** A talk with a person; `from` is the tab it was opened from and leads back to. */
+  | { kind: "talk"; studentId: string; className: string; from: "notes" | "grades" }
   | { kind: "admin" };
 
 /**

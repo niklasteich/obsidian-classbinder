@@ -25,11 +25,18 @@ import { leaveListPage, renderListsSection } from "./lists-view.js";
 import { redrawForNewDay } from "./new-day.js";
 import type { Checklist } from "./lists.js";
 import type { MakeupCourse } from "./makeup.js";
-import { renderNotesSection, writeNote, writeStudentNote } from "./view-notes.js";
+import { holdTalk, renderNotesSection, writeNote, writeStudentNote } from "./view-notes.js";
 import { renderPanel } from "./view-panel.js";
 import { renderStats } from "./view-stats.js";
 import { renderTabBar, renderToolbar } from "./view-toolbar.js";
 import { renderTable } from "./view-table.js";
+import { noTalks, type LoadedTalks } from "./talks-store.js";
+import { keepLeftTalks, saveTalkQuietly } from "./talk-actions.js";
+import { loadOpenTalk } from "./talk-state.js";
+import type { TalkCourses } from "./talk-grades.js";
+import type { TalkDraft } from "./talk-draft.js";
+import { renderTalkPage } from "./talk-page.js";
+import { fieldInUse } from "./talk-field.js";
 import type { TextList } from "./text-list-store.js";
 import type { StoreState } from "./store-setup.js";
 import { backUpOncePerDay, isEditingSettings, loadLists, reloadCourse, reloadStore, rememberCourse, selectCourse } from "./view-data.js";
@@ -70,6 +77,16 @@ export class GradesView extends ItemView {
   groupsFocus: string | null = null;
   /** The snippets offered for a remark. */
   snippets: TextList = { texts: [], isBroken: false };
+  /** The talks of the store, the topics to choose from, what the open talk shows, and what is typed but not saved yet, per person. */
+  talks: LoadedTalks = noTalks();
+  topics: TextList = { texts: [], isBroken: false };
+  talkCourses: TalkCourses | null = null;
+  readonly talkDrafts = new Map<string, TalkDraft>();
+  hidesTalkGrades = false;
+  /** Draws the buttons of the open talk anew after it was saved in the background. */
+  drawTalkState: (() => void) | null = null;
+  /** Whether the students of the tab "Notizen" stand by their last talk instead of by name. */
+  sortsByPause = false;
   /** Read when the print dialog opens: the courses the make-up list is worked out from. */
   makeupCourses: MakeupCourse[] = [];
   /** The filter of the open list page ("open" shows who still has something to do) and the class filter of the tabs "Listen" and "Gruppen" (null: the class of the grades); kept while the page is drawn again. */
@@ -127,6 +144,10 @@ export class GradesView extends ItemView {
     };
     this.registerDomEvent(window, "focus", newDay);
     this.registerInterval(window.setInterval(newDay, 60_000));
+    // A talk is saved when the window goes to the background: a phone may end the app there without a word.
+    this.registerDomEvent(this.contentEl.win, "blur", () => void this.saveTalkQuietly());
+    this.registerDomEvent(this.contentEl.doc, "visibilitychange", () => void (this.contentEl.doc.hidden && this.saveTalkQuietly()));
+    this.registerEvent(this.app.workspace.on("quit", (tasks) => tasks.add(() => this.saveTalkQuietly())));
     await this.reload(false);
     this.markReady();
   }
@@ -138,6 +159,18 @@ export class GradesView extends ItemView {
   async onClose(): Promise<void> {
     // A closed view must not be drawn by the notes service any more.
     if (this.plugin.notes.onCleared === this.onNotesCleared) this.plugin.notes.onCleared = null;
+    await saveTalkQuietly(this);
+  }
+
+  private async saveTalkQuietly(): Promise<void> {
+    await saveTalkQuietly(this);
+    this.drawTalkState?.();
+  }
+
+  /** The date of the open talk was changed: what stands beside it goes by the date. */
+  async redrawTalk(): Promise<void> {
+    await loadOpenTalk(this);
+    this.render();
   }
 
   // ── Loading and writing: the work lives in view-data.ts and view-write.ts ──
@@ -245,7 +278,10 @@ export class GradesView extends ItemView {
 
   render(): void {
     this.shownDay = today();
+    const backToField = this.mode.kind === "talk" ? fieldInUse(this.contentEl) : null;
     this.renderPage();
+    backToField?.();
+    keepLeftTalks(this);
     // An open conversation page follows every change here: grades, course, names shown or hidden.
     for (const leaf of this.app.workspace.getLeavesOfType(CONVERSATION_VIEW)) (leaf.view as { render?: () => void }).render?.();
   }
@@ -266,6 +302,7 @@ export class GradesView extends ItemView {
     if (this.mode.kind === "notes") return renderNotesSection(this, page);
     if (this.mode.kind === "lists") return renderListsSection(this, page);
     if (this.mode.kind === "groups") return renderGroupsSection(this, page);
+    if (this.mode.kind === "talk") return renderTalkPage(this, page, this.mode);
     if (this.mode.kind === "lesson") return renderLesson(this, page, table, this.mode.date, this.mode.category);
     if (this.mode.kind === "assessment") return renderAssessment(this, page, table, this.mode.setup);
     if (this.mode.kind === "stats") return renderStats(this, page, table);
@@ -285,8 +322,13 @@ export class GradesView extends ItemView {
     return `${course.className} ${course.subject}`;
   }
 
-  /** Esc: from an administration sub page back to its area, otherwise out of the mode. */
+  /** Esc: from an administration sub page back to its area, from a talk back to its tab, otherwise out of the mode. */
   escape(): void {
+    if (this.mode.kind === "talk" && this.mode.from === "notes") {
+      this.mode = { kind: "notes" };
+      this.status = null;
+      return this.render();
+    }
     if (this.mode.kind === "lists") return leaveListPage(this);
     if (this.mode.kind === "groups") return leaveGroupsPage(this);
     const parent = this.mode.kind === "admin" ? parentPage(this.adminState.page) : null;
@@ -311,7 +353,7 @@ export class GradesView extends ItemView {
       return;
     }
     if (this.mode.kind === "lesson") onLessonKey(this, event);
-    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin" || (this.mode.kind === "lists" && this.mode.listId !== undefined) || (this.mode.kind === "groups" && (this.mode.setId ?? this.mode.rulesOf) !== undefined)) && !isTyping(event.target)) this.escape();
+    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin" || this.mode.kind === "talk" || (this.mode.kind === "lists" && this.mode.listId !== undefined) || (this.mode.kind === "groups" && (this.mode.setId ?? this.mode.rulesOf) !== undefined)) && !isTyping(event.target)) this.escape();
   }
 
   // The entry points of the commands and of the other views; the work lives in the view-*.ts modules.
@@ -325,6 +367,10 @@ export class GradesView extends ItemView {
 
   writeNote(): Promise<void> {
     return writeNote(this);
+  }
+
+  holdTalk(): Promise<void> {
+    return holdTalk(this);
   }
 
   writeStudentNote(studentId: string): void {
