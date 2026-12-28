@@ -5,6 +5,8 @@ import type { AssessmentSetup } from "./assessment-modal.js";
 export const text = messages.plugin;
 /** The rosette: the icon of the tab "Noten" and of the administration area "Noten". */
 export const GRADES_ICON = "award";
+/** Four parts of a whole: the groups, apart from the classes ("users") and from mixing ("shuffle"). */
+export const GROUPS_ICON = "component";
 export const PANEL_ID = "classbinder-panel";
 /** Lines left and right of the participation column. */
 export const SET_APART = "is-set-apart";
