@@ -8,7 +8,7 @@ export interface DragTarget {
 /** Movement in pixels from which a press counts as dragging, not as a click. */
 const THRESHOLD = 6;
 /** Near the upper and lower edge the page scrolls along. */
-const EDGE = 70;
+const EDGE = 100;
 const SCROLL_STEP = 9;
 
 interface Drag {
@@ -26,7 +26,7 @@ interface Drag {
 
 class Dragging {
   private drag: Drag | null = null;
-  /** The click that ends a drag must not mark the name below it. */
+  /** The click that ends a drag must not press the button below it. */
   private skipClick = false;
 
   constructor(private readonly area: HTMLElement, private readonly scroller: HTMLElement, private readonly target: DragTarget) {
@@ -35,7 +35,8 @@ class Dragging {
     area.addEventListener("pointerup", () => this.end(true));
     area.addEventListener("pointercancel", () => this.end(false));
     // Drawing the page again takes the area away; the name at the pointer must go with it.
-    area.addEventListener("lostpointercapture", () => this.end(false));
+    // A finger is captured by the handle first; that the handle loses it to the area is no end.
+    area.addEventListener("lostpointercapture", (e) => e.target === area && this.end(false));
     area.addEventListener("click", (e) => this.click(e), true);
   }
 
@@ -65,7 +66,8 @@ class Dragging {
 
   private aim(drag: Drag): void {
     drag.ghost?.setCssProps({ "--classbinder-x": `${drag.x}px`, "--classbinder-y": `${drag.y}px` });
-    const over = this.area.doc.elementFromPoint(drag.x, drag.y)?.closest<HTMLElement>("[data-group]") ?? null;
+    // The line with "Rückgängig" may lie over a group: the group behind it counts.
+    const over = this.area.doc.elementsFromPoint(drag.x, drag.y).map((el) => el.closest<HTMLElement>("[data-group]")).find((el) => el !== null) ?? null;
     if (over === drag.over) return;
     drag.over?.removeClass("is-target");
     over?.addClass("is-target");
@@ -75,6 +77,7 @@ class Dragging {
   private scrollAlong(): void {
     const drag = this.drag;
     if (!drag?.ghost) return;
+    if (!this.area.isConnected) return this.end(false);
     const box = this.scroller.getBoundingClientRect();
     const step = drag.y < box.top + EDGE ? -SCROLL_STEP : drag.y > box.bottom - EDGE ? SCROLL_STEP : 0;
     if (step !== 0) {
@@ -97,7 +100,8 @@ class Dragging {
   }
 
   private click(e: MouseEvent): void {
-    if (!this.skipClick) return;
+    // The keyboard "clicks" without a press before it (detail 0) and is never the end of a drag.
+    if (!this.skipClick || e.detail === 0) return;
     this.skipClick = false;
     e.stopPropagation();
     e.preventDefault();
