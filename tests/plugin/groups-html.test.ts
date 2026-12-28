@@ -93,11 +93,18 @@ describe("the form for groups", () => {
   it("reads what was typed", () => {
     expect(readGroupsForm(typed, known)).toEqual({ edit: { name: "Projekt A", kind: "groups", size: 3, rest: "smaller", jobs: ["A", "B", "Technik"], topics: [], startsWith: "experts", returns: false }, absent: new Set(["P001"]), renamed: [] });
   });
-  it("gives a jigsaw topics instead of jobs, as many as were chosen or none", () => {
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "X\n\nY\nX" }, known)).toMatchObject({ edit: { jobs: [], size: 2, topics: ["X", "Y"] } });
-    expect(readGroupsForm({ ...typed, kind: "jigsaw" }, known)).toMatchObject({ edit: { size: 2, topics: [] } });
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1\n2\n3\n4" }, known)).toMatchObject({ field: "topics" });
-    expect(readGroupsForm({ ...typed, kind: "jigsaw", topics: "1" }, known)).toMatchObject({ field: "topics" });
+  it("gives a jigsaw topics instead of jobs, and as many topics as lines, whatever was chosen", () => {
+    const read = (topics: string, over = {}) => readGroupsForm({ ...typed, kind: "jigsaw", topics, ...over }, known);
+    expect(read("X\n\n Y \nZ")).toMatchObject({ edit: { jobs: [], size: 3, topics: ["X", "Y", "Z"] } });
+    expect(read("")).toMatchObject({ edit: { size: 2, topics: [] } });
+    expect(read("1")).toEqual({ field: "topics", message: t.form.topicsTooFew(2) });
+    expect(read("1\n2\n3\n4\n5")).toEqual({ field: "topics", message: t.form.topicsTooMany(4, 8) });
+  });
+  it("refuses a topic that is there twice, by name, instead of dropping it", () => {
+    const read = (topics: string) => readGroupsForm({ ...typed, kind: "jigsaw", topics }, known);
+    expect(read("Wasserfall\nDevOps\nScrum\nKanban\nscrum ")).toEqual({ field: "topics", message: t.form.topicRepeated("Scrum", 2) });
+    expect(t.form.topicRepeated("Scrum", 2)).toBe("„Scrum“ steht zweimal da. Gib jedem Thema einen eigenen Namen.");
+    expect(t.form.topicRepeated("Scrum", 3)).toContain("3-mal");
   });
   it("keeps the number of topics within what the people who are here allow", () => {
     const read = (topicCount: string, over = {}, absent = "") => readGroupsForm({ ...typed, kind: "jigsaw", topicCount, absent }, { ...known, ...over });

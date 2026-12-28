@@ -233,6 +233,10 @@ export class FakeSetting {
         select.value = v;
         return d;
       },
+      setDisabled(v: boolean) {
+        select.disabled = v;
+        return d;
+      },
       onChange(fn: (v: string) => void) {
         select.addEventListener("change", () => fn(select.value));
         return d;

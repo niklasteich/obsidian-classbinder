@@ -821,6 +821,13 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   color: var(--text-error);
   font-size: var(--font-ui-small);
   min-height: 1em;
+  /* A dialog on a phone is a flex column: without this, two lines are squeezed into one. */
+  flex-shrink: 0;
+}
+
+/* Under a field the message keeps its distance to the line of the next row. */
+.classbinder-modal .setting-item + .classbinder-error-text:not(:empty) {
+  padding-bottom: var(--size-4-3);
 }
 
 .classbinder-modal .classbinder-number {

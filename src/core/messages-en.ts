@@ -748,6 +748,8 @@ export const en: Messages = {
         size: "People per group",
         topicCount: "Number of topics",
         topicCountEditDescription: "Another number takes everybody out of the groups again. Locked groups stay.",
+        topicCountFollows: "The number follows the topics you entered.",
+        topicCountChanged: "The number is new: saving takes everybody out of the groups again. Locked groups stay.",
         handy: (topics) => `${topics} (good fit)`,
         noTopicCount: "none",
         planned: {
@@ -776,7 +778,8 @@ export const en: Messages = {
         topics: "Topics of the expert groups",
         topicsDescription: "One topic per line; they are printed too. Left empty, they are called Topic A, Topic B and so on.",
         topicsPlaceholder: "Classes\nInheritance",
-        topicsCount: (typed: number, chosen: number) => `You entered ${typed} ${typed === 1 ? "topic" : "topics"} and chose ${chosen}. Enter exactly ${chosen} or leave the field empty.`,
+        topicsTooFew: (min) => `A jigsaw needs at least ${min} topics.`,
+        topicRepeated: (topic, times) => `“${topic}” is there ${times === 2 ? "twice" : `${times} times`}. Give every topic a name of its own.`,
         jobs: "Roles",
         jobsDescription: "You keep the list in the administration.",
         ownJobs: "Own roles",

@@ -72,13 +72,13 @@ Wählst du beim Anlegen als **Art** „Gruppenpuzzle“, bildet Classbinder zwei
 - **Expertengruppen:** Alle in der Gruppe haben dasselbe Thema.
 - **Stammgruppen:** Jedes Thema ist vertreten, soweit genug Personen da sind.
 
-**Wie viele Gruppen?** Du wählst nur die **Zahl der Themen**. Darunter steht sofort, was das für die Personen bedeutet, die heute da sind, zum Beispiel: „22 sind da: 5 Expertengruppen mit 4 bis 5 Personen, danach 4 Stammgruppen mit 5 bis 6 Personen.“
+**Wie viele Gruppen?** Das ergibt sich aus der **Zahl der Themen**. Trägst du die Themen ein, zählt Classbinder die Zeilen mit; ohne Themen wählst du die Zahl selbst. Darunter steht sofort, was das für die Personen bedeutet, die heute da sind, zum Beispiel: „22 sind da: 5 Expertengruppen mit 4 bis 5 Personen, danach 4 Stammgruppen mit 5 bis 6 Personen.“
 
 - **Günstig** heißt: In allen Gruppen arbeiten 3 bis 6 Personen. Bei anderen Zahlen steht dabei, was zu groß oder zu klein wird.
 - Zur Wahl stehen nur Zahlen, bei denen mindestens zwei Stammgruppen entstehen. Dafür müssen mindestens 4 Personen da sein.
 - Wer übrig ist, kommt in eine volle Stammgruppe. Ein Thema ist dort dann doppelt vertreten, aber keines fehlt.
 
-Unter **Themen der Expertengruppen** trägst du die Namen der Themen ein, eins je Zeile. Sie stehen auf der Seite, beim Anzeigen und auf den Ausdrucken. Lässt du das Feld leer, heißen sie Thema A, Thema B und so weiter. Du wählst auch, womit die Stunde beginnt und ob zum Schluss alle in ihre Startgruppe zurückgehen.
+Unter **Themen der Expertengruppen** trägst du die Namen der Themen ein, eins je Zeile und jedes mit eigenem Namen. Sie stehen auf der Seite, beim Anzeigen und auf den Ausdrucken. Lässt du das Feld leer, heißen sie Thema A, Thema B und so weiter. Du wählst auch, womit die Stunde beginnt und ob zum Schluss alle in ihre Startgruppe zurückgehen.
 
 **Wenn sich die Zahl der Anwesenden ändert:** Passt die Zahl der Stammgruppen nicht mehr, steht es über den Gruppen, zum Beispiel: „Heute sind 18 da. Für 5 Themen passen 3 Stammgruppen, angelegt sind 4.“ Mit **Anpassen** löst Classbinder eine Stammgruppe auf oder legt eine an und setzt dabei so wenige Personen wie möglich um. Gesperrte Gruppen bleiben, wie sie sind. Von allein ändert sich nichts.
 

@@ -28,6 +28,8 @@ export interface FormField {
   options?: Options | ((value: (key: string) => string) => Options);
   /** For "select" with changing options: the value that follows the other fields until somebody chooses one. */
   preset?: (value: (key: string) => string) => string;
+  /** For "select": the value another field dictates, whatever was chosen; the select is locked meanwhile. Null leaves the choice open. */
+  follows?: (value: (key: string) => string) => string | null;
   /** For "list": the labels of its buttons. */
   list?: { add: string; remove: (name: string) => string };
   /** For "text": the keyboard on touch devices, e.g. "decimal" for numbers. */
@@ -201,7 +203,7 @@ export class FormModal extends Modal {
     let first: HTMLElement | null = null;
     setting.addDropdown((d) => {
       let drawn = "";
-      let isChosen = false;
+      let chosen: string | undefined;
       const fill = () => {
         const options = this.optionsOf(field);
         if (JSON.stringify(options) !== drawn) {
@@ -209,15 +211,16 @@ export class FormModal extends Modal {
           for (const [value, label] of options) d.addOption(value, label);
           drawn = JSON.stringify(options);
         }
-        const wanted = (isChosen ? undefined : field.preset?.(this.current)) ?? this.current(field.key);
+        const followed = field.follows?.(this.current) ?? null;
+        const wanted = followed ?? chosen ?? field.preset?.(this.current) ?? field.value;
         const value = typeof field.options !== "function" || options.some(([v]) => v === wanted) ? wanted : (options[options.length - 1]?.[0] ?? "");
         this.values[field.key] = value;
-        d.setValue(value);
+        d.setValue(value).setDisabled(followed !== null);
       };
       fill();
       if (typeof field.options === "function") this.liveSelects.push(fill);
       d.onChange((v) => {
-        isChosen = true;
+        chosen = v;
         this.values[field.key] = v;
         updateVisible();
       });

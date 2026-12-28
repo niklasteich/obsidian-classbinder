@@ -16,10 +16,16 @@ import { renderAdminSection } from "../../plugin/src/view-start.js";
 import { changeRules } from "../../plugin/src/groups-save.js";
 import { nameOfDay } from "../../plugin/src/groups-form.js";
 import { currentIds } from "../../plugin/src/lists-people.js";
+import { jigsawPlan } from "../../plugin/src/jigsaw-plan.js";
 import { FakeEl, focused, optionsOf, rowsIn, settingsOf } from "../support/fake-ui.js";
 import { fill, lastModal, openGradesView, pressButton, settle } from "../support/grades-view.js";
 
 const t = messages.plugin.groups;
+/** The words under the name of the row a control is in. */
+const described = (el: FakeEl): string => {
+  for (let e: FakeEl | null = el; e; e = e.parent) if (settingsOf.has(e)) return settingsOf.get(e)!.description;
+  return "";
+};
 type Opened = Awaited<ReturnType<typeof openGradesView>>;
 let o: Opened;
 let ids: string[];
@@ -634,6 +640,29 @@ describe("a jigsaw", () => {
     expect(saved().groups).toHaveLength(count);
   });
 
+  it("keeps the groups when topics get other names, and says before saving that another number empties them", async () => {
+    await createJigsaw();
+    await press(byText(page(), t.page.distribute));
+    const groups = saved().groups;
+    const type = async (topics: string) => {
+      await press(byText(page(), t.page.edit));
+      fill(t.form.topics, topics);
+      return described(lastModal().contentEl.all().filter((e) => e.tag === "select")[2]!);
+    };
+    const save = async () => {
+      pressButton(messages.plugin.groups.form.save);
+      await settle();
+    };
+    expect(await type("Tests\nVererbung")).not.toContain(t.form.topicCountChanged);
+    await save();
+    expect(saved()).toMatchObject({ topics: ["Tests", "Vererbung"], groups });
+    expect(await type("Tests\nVererbung\nKlassen")).toContain(t.form.topicCountChanged);
+    expect(saved().groups).toEqual(groups);
+    await save();
+    expect(saved().size).toBe(3);
+    expect(saved().groups.flatMap((g) => g.members)).toEqual([]);
+  });
+
   it("offers the numbers of topics that go with the people who are here", async () => {
     await press(byText(page(), t.add));
     fill(t.form.kind, "jigsaw");
@@ -647,13 +676,29 @@ describe("a jigsaw", () => {
       box.fire("change");
     };
     const field = lastModal().contentEl.all().find((e) => e.tag === "textarea")!;
-    field.value = "X\nY";
-    field.fire("input");
-    expect(row.value).toBe("2");
+    const type = (topics: string) => {
+      field.value = topics;
+      field.fire("input");
+    };
+    const suggested = row.value;
+    // The topics typed set the number, line by line; without any it can be chosen again.
+    type("X\nY\nX");
+    expect([row.value, row.disabled]).toEqual(["3", true]);
+    expect(described(row)).toContain(t.form.topicCountFollows);
+    expect(described(row)).toContain(t.form.planned.experts(jigsawPlan(ids.length, 3).experts));
+    type("X");
+    expect(described(row)).toContain(t.form.topicsTooFew(2));
+    type("");
+    expect([row.value, row.disabled]).toEqual([suggested, false]);
+    expect(described(row)).not.toContain(t.form.topicCountFollows);
     // What was chosen stays until it is no longer possible; then the most topics there are take its place.
     row.value = "6";
     row.fire("change");
     tick(boxes()[0]!);
+    expect(row.value).toBe("6");
+    type("X\nY");
+    expect(row.value).toBe("2");
+    type("");
     expect(row.value).toBe("6");
     boxes().slice(0, ids.length - 9).forEach(tick);
     expect(row.value).toBe("4");
