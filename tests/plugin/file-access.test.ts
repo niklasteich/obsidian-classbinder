@@ -27,6 +27,11 @@ describe("plugin: files in and outside the vault", () => {
     expect(await files.read(`${dir}/missing.csv`)).toBeNull();
   });
 
+  it("reads a folder as no file, instead of failing", async () => {
+    const dir = tempDir();
+    expect(await nodeFiles(fs, dir).read(dir)).toBeNull();
+  });
+
   it("expands ~ to the home folder", async () => {
     const home = tempDir();
     const files = routedFiles(new MemoryFiles(), nodeFiles(fs, home));

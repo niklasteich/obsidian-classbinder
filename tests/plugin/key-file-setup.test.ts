@@ -8,11 +8,12 @@ vi.mock("obsidian", async () => {
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { dailySnapshot } from "../../plugin/src/backup.js";
-import { standardKeyFile } from "../../plugin/src/key-file-setup.js";
+import { enteredKeyFile, standardKeyFile } from "../../plugin/src/key-file-setup.js";
 import { parseKeyFilePeople } from "../../plugin/src/key-file.js";
 import { routedFiles } from "../../plugin/src/file-access.js";
 import { trackedFiles } from "../../plugin/src/tracked-files.js";
 import { createStore, renderAdminSection } from "../../plugin/src/view-start.js";
+import { MemoryFiles } from "./memory-files.js";
 import { FakeEl, FakeModal } from "../support/fake-ui.js";
 import { fill, lastModal, openGradesView, pressButton, settle } from "../support/grades-view.js";
 
@@ -54,6 +55,25 @@ const addPerson = async (name: string): Promise<void> => {
   pressButton(admin.addStudents);
   await settle();
 };
+
+describe("plugin: the place entered for the key file", () => {
+  const entered = (value: string, files: Record<string, string> = {}) => {
+    const memory = new MemoryFiles();
+    for (const [path, content] of Object.entries(files)) memory.files.set(path, content);
+    return enteredKeyFile(memory, value, "Classbinder/Daten");
+  };
+
+  it("is kept as entered, inside and outside the vault", async () => {
+    expect(await entered(" Privat//Namen.csv ")).toBe("Privat/Namen.csv");
+    expect(await entered("/Volumes/Tresor/Namen.csv", { [STANDARD]: HEADER })).toBe("/Volumes/Tresor/Namen.csv");
+  });
+
+  it("goes back to the usual place when the field is emptied and a key file lies there", async () => {
+    expect(await entered("", { [STANDARD]: HEADER })).toBe(STANDARD);
+    expect(await entered("")).toBe("");
+    expect(await entered("", { [STANDARD]: "Datum;Betrag\n" })).toBe("");
+  });
+});
 
 describe("plugin: the key file comes with the data store", () => {
   it("creates the file with its heading and no people, and enters its path", async () => {

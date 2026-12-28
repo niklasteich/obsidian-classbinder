@@ -67,7 +67,7 @@ export default class ClassbinderPlugin extends Plugin {
   private get vaultFiles(): FileAccess {
     const adapter = this.app.vault.adapter;
     return {
-      read: async (path) => ((await adapter.exists(path)) ? adapter.read(path) : null),
+      read: async (path) => ((await adapter.stat(path))?.type === "file" ? adapter.read(path) : null),
       write: async (path, content) => {
         const folder = path.slice(0, path.lastIndexOf("/"));
         if (folder !== "" && !(await adapter.exists(folder))) await adapter.mkdir(folder);

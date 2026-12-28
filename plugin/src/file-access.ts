@@ -1,7 +1,7 @@
 import { messages } from "../../src/core/index.js";
 /** The few file operations the plugin needs; in Obsidian the vault adapter, in tests a map. */
 export interface FileAccess {
-  /** Content of a text file, or null when it does not exist. */
+  /** Content of a text file, or null when it does not exist or is a folder. */
   read(path: string): Promise<string | null>;
   write(path: string, content: string): Promise<void>;
   /** Paths of the files directly inside a folder; empty when the folder does not exist. */
@@ -15,6 +15,7 @@ export interface FileAccess {
 /** The few calls of Node's fs the plugin uses outside the vault (desktop only). */
 export interface NodeFs {
   existsSync(path: string): boolean;
+  statSync(path: string): { isFile(): boolean };
   readFileSync(path: string, encoding: "utf8"): string;
   writeFileSync(path: string, content: string): void;
   mkdirSync(path: string, options: { recursive: true }): unknown;
@@ -32,7 +33,7 @@ export function nodeFiles(fs: NodeFs, home: string): FileAccess {
   const full = (path: string) => (path === "~" || path.startsWith("~/") ? home + path.slice(1) : path);
   const entries = (folder: string) => (fs.existsSync(full(folder)) ? fs.readdirSync(full(folder), { withFileTypes: true }) : []);
   return {
-    read: async (path) => (fs.existsSync(full(path)) ? fs.readFileSync(full(path), "utf8") : null),
+    read: async (path) => (fs.existsSync(full(path)) && fs.statSync(full(path)).isFile() ? fs.readFileSync(full(path), "utf8") : null),
     write: async (path, content) => {
       fs.mkdirSync(parentOf(full(path)), { recursive: true });
       fs.writeFileSync(full(path), content);

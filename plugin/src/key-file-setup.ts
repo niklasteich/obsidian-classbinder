@@ -1,6 +1,7 @@
 /** The key file is there before the first name: made together with the data store, or when people are first added. */
-import { Notice } from "obsidian";
+import { normalizePath, Notice } from "obsidian";
 import { languageInUse, messages } from "../../src/core/index.js";
+import { isOutsidePath, type FileAccess } from "./file-access.js";
 import { formatKeyFile, isKeyFile } from "./key-file.js";
 import { defaultFolders } from "./settings-data.js";
 import type { GradesView } from "./view.js";
@@ -11,6 +12,16 @@ const admin = messages.plugin.admin;
 export function standardKeyFile(storeFolder: string): string {
   const path = defaultFolders(languageInUse()).keyFile;
   return path.startsWith(`${storeFolder}/`) ? path.slice(path.indexOf("/") + 1) : path;
+}
+
+/** The place of the key file as it is saved. An emptied field goes back to the usual place when a key file lies there; else it stays empty. */
+export async function enteredKeyFile(files: FileAccess, entered: string, storeFolder: string): Promise<string> {
+  const path = entered.trim();
+  // normalizePath would drop the leading "/" of a path outside the vault.
+  if (path !== "") return isOutsidePath(path) ? path : normalizePath(path);
+  const standard = standardKeyFile(storeFolder);
+  const content = await files.read(standard);
+  return content !== null && isKeyFile(content) ? standard : "";
 }
 
 /**

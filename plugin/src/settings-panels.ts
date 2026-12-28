@@ -3,9 +3,8 @@ import { isNodeOf } from "./dom.js";
 import { addPathField } from "./path-field.js";
 import { groupNote, styleButton } from "./admin-rows.js";
 import { normalizePath, Notice, Setting, TFile, TFolder, type App } from "obsidian";
-import { isOutsidePath } from "./file-access.js";
 import { isKeyFile, parseKeyFilePeople } from "./key-file.js";
-import { standardKeyFile } from "./key-file-setup.js";
+import { enteredKeyFile, standardKeyFile } from "./key-file-setup.js";
 import { keyFileStatus, storeFolderStatus, type PathStatus } from "./settings-check.js";
 import { REGISTER_PATH } from "./store.js";
 import type { GradeColors } from "./grade-tone.js";
@@ -56,11 +55,11 @@ export class SettingsPanels {
   }
 
   private async setKeyFile(value: string): Promise<void> {
-    const path = value.trim();
-    // normalizePath would drop the leading "/" of a path outside the vault.
-    this.plugin.settings.keyFile = path === "" ? "" : isOutsidePath(path) ? path : normalizePath(path);
+    const { settings, files } = this.plugin;
+    settings.keyFile = await enteredKeyFile(files, value, settings.storeFolder);
     await this.plugin.saveSettings();
     await this.check();
+    if (value.trim() === "" && settings.keyFile !== "") this.redraw();
   }
 
   /** Where the data lives: the folder of the data store and the key file with the names. */
