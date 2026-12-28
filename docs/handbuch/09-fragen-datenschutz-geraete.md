@@ -6,6 +6,7 @@
 - **Noten ohne Namen.** In den Notendaten steht je Person nur ein zufälliges Kürzel wie „GV390“. Die Namen stehen allein in der Schlüsseldatei.
 - **Namen ausblenden.** Vor dem Beamer blendet das durchgestrichene Auge in der Notentabelle alle Namen aus.
 - **Freitexte.** Bemerkungen und Notizen enthalten nur dann Namen, wenn du sie hineinschreibst. Schreibe dort keine Namen anderer Personen und keine Gesundheitsangaben.
+- **Gruppen.** Konstellationsregeln („Nicht zusammen“) sind sensible Angaben. Gespeichert werden nur Kürzel, nie ein Grund, und die Klasse bekommt sie nie zu sehen ([Seite 11](11-gruppen.md#konstellationsregeln)).
 - **Import.** Aus einer Untis-Liste übernimmt Classbinder nur Name, Klasse, Eintritt, Austritt und E-Mail. Die Datei selbst wird nicht gespeichert.
 
 Bevor du echte Noten einträgst, kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Mehr dazu steht in [Datenschutz](../datenschutz.md).
@@ -17,21 +18,26 @@ Classbinder läuft am Computer, auf dem Tablet und auf dem Handy. Was überall g
 | Funktion | Computer | Tablet und Handy |
 |---|---|---|
 | Notentabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, Gesprächsansicht | ✓ | ✓ |
+| Gruppen bilden, Glücksrad, Gruppen anzeigen | ✓ | ✓ |
 | Gesprächsansicht in eigenem Fenster | ✓ | – |
 | Import aus CSV | ✓ | ✓ |
 | Namen aus einer Schlüsseldatei **im** Vault | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults | ✓ | – (nur Kürzel) |
-| Benotung und Mitarbeitsliste als PDF | ✓ | – |
+| Drucken und PDF (Benotung, Mitarbeitsliste, Listen, Gruppen) | ✓ | – |
 | Notenschlüssel als Datei importieren und exportieren | ✓ | – |
 
 So klappt es mit mehreren Geräten:
 
-- **Schlüsseldatei in den Vault legen,** wenn du auf Tablet oder Handy Namen sehen willst. Liegt sie außerhalb, zeigt das mobile Gerät nur Kürzel.
+- **Schlüsseldatei im Vault lassen,** wenn du auf Tablet oder Handy Namen sehen willst. Dann werden die Namen mit dem Vault abgeglichen. Liegt sie außerhalb, zeigt das mobile Gerät nur Kürzel.
 - **Nicht gleichzeitig dasselbe Fach bearbeiten.** Die Daten werden so abgeglichen, wie dein Vault abgeglichen wird, z. B. über Obsidian Sync oder einen Cloud-Ordner. Trägst du auf zwei Geräten gleichzeitig Noten im selben Fach ein, kann eine Konfliktkopie entstehen, die nicht von selbst zusammengeführt wird.
 - **Erst abgleichen lassen, dann weiterarbeiten,** wenn du das Gerät wechselst. Hat ein anderes Gerät eine Datei inzwischen geändert, speichert Classbinder nicht darüber, sondern meldet „Nichts gespeichert …“, lädt neu und du gibst die letzte Eingabe noch einmal ein.
+- **Abwesenheiten beim Gruppenbilden** merkt sich nur das Gerät, auf dem du sie einträgst.
 - **Abgeschlossene Halbjahre** gelten je Gerät, wenn die Plugin-Einstellungen nicht mit abgeglichen werden (Seite 8).
 
 ## Häufige Fragen
+
+**Wo öffne ich Classbinder am Handy?**
+In Obsidians **Einstellungen** unter **Classbinder** mit **Classbinder öffnen** oder über die Befehlspalette (Seite 1).
 
 **Kann ich Classbinder ohne Namen nutzen?**
 Ja. Ohne Schlüsseldatei stehen überall nur die Kürzel.

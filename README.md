@@ -87,6 +87,15 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 ![Tick list of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export, archive and delete](docs/assets/en/lists.png)
 
+**Groups**
+
+- **Groups of a class** (own tab *Groups*): set a size, then mix with one click, drag people from group to group, or draw them with the **wheel** in front of the class: name by name, over the whole window. The wheel takes who has a group already and draws only the others.
+- **Constellation rules** per class: not together, together, spread evenly, other groups than last time. You set once which of them comes first. *These are sensitive statements about people:* only codes are stored, no reason is asked for, and they never appear with the wheel, when groups are shown to the class, in print or in an export. The page of the groups says which rule failed, never whom it is about.
+- **Absences** for today, kept on the device only: absent people are neither mixed nor drawn and get a group at the end.
+- **Roles** such as timekeeper or presenter, given to each group by chance or by hand, from your own list.
+- **Jigsaw** with expert groups and home groups: topics, which of them the lesson starts with, and each kind shown and printed on its own.
+- Finished groups can be shown in large letters or **printed** (A4, black and white): table signs per group to fold, cards per person, or an overview; with full names, first names only, or codes.
+
 **Planning**
 - Planned number of assessments per category, set per subject (single number or range such as 2–3); left empty, the table shows the number held without "of".
 - Planned but not yet written assessments appear as open columns that can be filled directly.
@@ -104,7 +113,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 - Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
 - School years in the administration: close terms and create the next term for all classes at once, carrying final grades over as previous-term grades.
 - Pseudonymous student IDs with a check digit, issued once and never reused.
-- First start: if the data folder is empty, the view offers to create a new data store with sensible defaults.
+- First start: if the data folder is empty, the view offers to create a new data store with sensible defaults, and then leads on to the first subject, the first class, its students and the grades.
 
 ![Administration: grading keys with what they calculate with and who uses them](docs/assets/en/grading-keys.png)
 
@@ -165,13 +174,17 @@ and copy the contents of `dist/plugin/` into the plugin folder as above.
 
 PDF export runs on desktop only and needs no other program. Your own template additionally needs [Typst](https://typst.app), see [`docs/typst-vorlage.md`](docs/typst-vorlage.md) (German).
 
+### Opening Classbinder
+
+Use the graduation cap in the ribbon, the command *Classbinder: Open*, or *Settings → Classbinder → Open Classbinder*. New vaults and phones often show no ribbon; on a phone, swipe down for the command palette or use the settings.
+
 ### Updating from version 1.4
 
 On first opening, Classbinder 1.5 converts the data store to a new format. It first makes a complete, verified backup in `.backups/vor-1-5`; your grades do not change. **After that, version 1.4 can no longer read the data:** update every device that uses the same data store (OneDrive, Obsidian Sync) before you keep working there.
 
 ### First start
 
-On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data storage*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add your subjects and the first class.
+On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data storage*: it creates `courses.json` (no subjects yet), `settings.json` with the default weights and an empty key file for the names. From there Classbinder leads you to the first subject, the first class, its students and the grades.
 
 ## Quick start
 
@@ -183,7 +196,7 @@ npm run test-vault
 ```
 
 1. In Obsidian choose *Open folder as vault* and select `out/test-vault`.
-2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon or the command *Classbinder: Open view*.
+2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon, from *Settings → Classbinder* or with the command *Classbinder: Open*.
 3. Pick term, class and subject in the toolbar.
 4. *Grade lesson* (*Stunde benoten*) grades a lesson; *Add assessment* (*Leistung hinzufügen*) enters a class test or partial assessment, optionally with an addition such as "Presentation", shown as "Partial assessment 1 (Presentation)" in the table, talk view, statistics and PDF.
 5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders and key file are under *Data storage*, backups under *Backup*, PDF settings under *Print*.
@@ -197,16 +210,17 @@ The plugin runs on desktop and on phones and tablets (`isDesktopOnly: false`); i
 | Function | Desktop | Mobile |
 |---|---|---|
 | Table, lesson grading, assessments, statistics, administration, editable grading keys, conversation view | ✓ | ✓ |
+| Groups: mixing, wheel, showing them to the class | ✓ | ✓ |
 | Conversation view in its own window | ✓ | – |
 | Student import from CSV (file picker of the system) | ✓ | ✓ |
 | Key file **inside** the vault (names on screen) | ✓ | ✓ |
 | Key file **outside** the vault (`/…`, `~/…`) and the *Choose …* button | ✓ | – (only IDs are shown) |
-| Grade sheets, grade overview and participation list as PDF | ✓ | – |
+| Printing and PDF (grade sheets, grade overview, lists, groups) | ✓ | – |
 | PDF folder outside the vault | ✓ | – |
 | Import and export of grading keys as files | ✓ | – |
 
 Notes for using several devices:
-- Put the key file inside the vault if names should appear on a tablet or phone; otherwise the mobile device shows student IDs only.
+- The key file is inside the vault unless you choose another place, so names appear on a tablet or phone and are synchronised with the vault. If you do not want that, keep it outside the vault on the computer; the mobile device then shows student IDs only.
 - The data is plain JSON synchronised by whatever syncs the vault. Avoid entering grades for the same subject on two devices at the same time: a sync conflict copy of a JSON file is not merged automatically.
 
 ## Settings
@@ -215,7 +229,7 @@ These settings are in the administration: data store folder and key file under *
 
 | Setting | Default | Description |
 |---|---|---|
-| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
+| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, groups in `groups/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
 | Key file | `Classbinder/Key/Names.csv` (German interface: `Classbinder/Schluessel/Namen.csv`), created with the data store | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. If your vault is synchronised, you can keep the file outside the vault on a computer for reasons of data protection. |
 | Folder for notes | `Classbinder/Notes` (German: `Classbinder/Notizen`) | Vault folder for the notes of classes, subjects and students, one subfolder per school year and class. Suggests folders while typing. Not part of the backups. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
@@ -240,10 +254,11 @@ Grading settings live in the data store and are edited in the administration:
 ## Data storage and privacy
 
 - **Local only.** No network access, no telemetry. Everything is plain, versionable JSON in a vault folder; a file format description is in [`docs/schema.md`](docs/schema.md) and [`docs/data-storage.md`](docs/data-storage.md).
-- **Files outside the vault (desktop only).** Only where you set a path yourself: the key file (names), the folder for PDFs and the folder of your own Typst template can lie outside the vault, because names should not sit in the synchronised vault and PDFs belong in a school folder. Nothing else outside the vault is read or written. On mobile these functions are off.
+- **Files outside the vault (desktop only).** Only where you set a path yourself: the key file (names), the folder for PDFs and the folder of your own Typst template can lie outside the vault, so that names need not sit in a synchronised vault and PDFs belong in a school folder. Nothing else outside the vault is read or written. On mobile these functions are off.
 - **Folder and file suggestions.** When you click a folder or file field in the administration, Classbinder lists the folders and files of your vault to suggest them. The list exists only in memory while the suggestions are open; it is not saved, analysed or sent anywhere.
 - **External program (optional).** Only with your own template, the plugin starts the program [Typst](https://typst.app) on your computer to typeset the PDF (it runs `typst compile` on a temporary data file, with no network access of the plugin). Without such a template no program is started. The plugin has no account, no payment and no advertising.
 - **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
+- **Groups without reasons.** Constellation rules store only which codes belong together or apart. They are part of the data store and its backups, but of no printout or export. Who is absent today is kept on the device only, for that day.
 - **Separate key file.** Names and e-mail addresses are only in the key file, which lies outside the data folder. Hiding names shows IDs throughout the view.
 - **Minimal import.** The CSV import reads the file in memory, keeps name, class, joining and leaving date and e-mail, and never stores gender or phone numbers.
 - **No real data in this repository.** All test data is generated from fixed seeds on every test run and ignored by git. A privacy guard test fails if PDF, Excel or Word files enter the tree.
@@ -298,11 +313,10 @@ docs/          data formats, privacy, glossary, guide for your own Typst templat
 
 Planned, in this order and without fixed dates:
 
-1. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
-2. **Weekly planner** linked to the timetable.
-3. **Further grading systems**, for example letter grades A to F.
-4. **Phone and tablet:** further polish after tests on real devices.
-5. **More school types:** free categories instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
+1. **Weekly planner** linked to the timetable.
+2. **Further grading systems**, for example letter grades A to F.
+3. **Phone and tablet:** further polish after tests on real devices.
+4. **More school types:** free categories instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
 
 Later idea: the grade sheet as a mail draft with the PDF. The plugin never sends anything itself.
 

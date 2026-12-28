@@ -87,6 +87,15 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 ![Abhakliste einer Klasse: eine Zeile je Person, Spalten zum Abhaken, überfälliges Fälligkeitsdatum, Schaltflächen zum Bearbeiten, Drucken, Exportieren, Archivieren und Löschen](docs/assets/lists.png)
 
+**Gruppen**
+
+- **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann mit einem Klick mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Das Glücksrad nimmt, wer schon eine Gruppe hat, und lost nur die anderen aus.
+- **Konstellationsregeln** je Klasse: nicht zusammen, zusammen, gleichmäßig verteilen, andere Gruppen als zuletzt. Was Vorrang hat, legst du einmal fest. *Das sind sensible Angaben:* Gespeichert werden nur Kürzel, nach einem Grund wird nicht gefragt, und sie erscheinen nie beim Glücksrad, beim Anzeigen vor der Klasse, im Druck oder in einem Export. Auf der Seite der Gruppen steht, welche Regel nicht aufging, nie, um wen es geht.
+- **Abwesenheiten** für heute, nur auf dem Gerät gemerkt: Wer fehlt, wird weder gemischt noch ausgelost und bekommt am Ende eine Gruppe.
+- **Rollen** wie Zeitwächter:in oder Präsentator:in, je Gruppe zufällig oder von Hand vergeben, aus deiner eigenen Liste.
+- **Gruppenpuzzle** mit Expertengruppen und Stammgruppen: Themen, womit die Stunde beginnt, und jede Art einzeln anzeigen und drucken.
+- Fertige Gruppen groß anzeigen oder **drucken** (A4, schwarz-weiß): Aufsteller je Gruppe zum Falten, Tischkarten je Person oder eine Übersicht; mit vollen Namen, nur Vornamen oder Kürzeln.
+
 **Planung**
 - Geplante Zahl der Leistungen je Bereich, je Fach selbst festgelegt (eine Zahl oder ein Bereich wie 2–3); bleibt sie leer, zeigt die Tabelle die gehaltene Zahl ohne „von“.
 - Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.
@@ -104,7 +113,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
 - Schuljahre in der Verwaltung: Halbjahre abschließen und das nächste Halbjahr für alle Klassen auf einmal anlegen, Endnoten als Vornoten übernehmen.
 - Pseudonyme Kürzel mit Prüfziffer, nur einmal vergeben und nie wiederverwendet.
-- Erster Start: Ist der Datenordner leer, bietet die Ansicht an, eine neue Datenablage mit sinnvollen Grundeinstellungen anzulegen.
+- Erster Start: Ist der Datenordner leer, bietet die Ansicht an, eine neue Datenablage mit sinnvollen Grundeinstellungen anzulegen, und führt danach weiter zum ersten Fach, zur ersten Klasse, zu ihren Schülerinnen und Schülern und zu den Noten.
 
 ![Verwaltung: Notenschlüssel mit dem, womit sie rechnen, und wer sie nutzt](docs/assets/grading-keys.png)
 
@@ -165,13 +174,17 @@ und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
 
 Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
 
+### Classbinder öffnen
+
+Über den Doktorhut in der Seitenleiste, den Befehl *Classbinder: Öffnen* oder *Einstellungen → Classbinder → Classbinder öffnen*. Neue Vaults und Handys zeigen die Leiste oft nicht; am Handy ziehst du für die Befehlspalette nach unten oder nimmst die Einstellungen.
+
 ### Von Version 1.4 aktualisieren
 
 Classbinder 1.5 stellt die Datenablage beim ersten Öffnen auf ein neues Format um. Vorher legt es eine vollständige, geprüfte Sicherung in `.backups/vor-1-5` an; deine Noten ändern sich nicht. **Danach kann Version 1.4 die Daten nicht mehr lesen:** Aktualisiere alle Geräte, die dieselbe Datenablage nutzen (OneDrive, Obsidian Sync), bevor du dort weiterarbeitest.
 
 ### Erster Start
 
-Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du deine Fächer und die erste Klasse an.
+Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer), `settings.json` mit den Standardgewichten und eine leere Schlüsseldatei für die Namen an. Von dort führt Classbinder dich zum ersten Fach, zur ersten Klasse, zu ihren Schülerinnen und Schülern und zu den Noten.
 
 ## Schnellstart
 
@@ -183,7 +196,7 @@ npm run test-vault
 ```
 
 1. In Obsidian *Ordner als Vault öffnen* wählen und `out/test-vault` auswählen.
-2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
+2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste, über *Einstellungen → Classbinder* oder mit dem Befehl *Classbinder: Öffnen*.
 3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
 4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
 5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichtungen und Notenschlüssel; Ordner und Schlüsseldatei stehen unter *Datenablage*, Sicherungen unter *Sicherung*, PDF-Einstellungen unter *Druck*.
@@ -197,16 +210,17 @@ Das Plugin läuft am Computer und auf Smartphone und Tablet (`isDesktopOnly: fal
 | Funktion | Computer | Mobil |
 |---|---|---|
 | Tabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, änderbare Notenschlüssel, Gesprächsansicht | ✓ | ✓ |
+| Gruppen: mischen, Glücksrad, der Klasse anzeigen | ✓ | ✓ |
 | Gesprächsansicht im eigenen Fenster | ✓ | – |
 | Import aus CSV (Dateiauswahl des Systems) | ✓ | ✓ |
 | Schlüsseldatei **im** Vault (Namen am Bildschirm) | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults (`/…`, `~/…`) und der Knopf *Auswählen …* | ✓ | – (nur Kürzel) |
-| Benotungen, Notenübersicht und Mitarbeitsliste als PDF | ✓ | – |
+| Drucken und PDF (Benotungen, Notenübersicht, Listen, Gruppen) | ✓ | – |
 | PDF-Ordner außerhalb des Vaults | ✓ | – |
 | Import und Export von Notenschlüsseln als Datei | ✓ | – |
 
 Hinweise für mehrere Geräte:
-- Lege die Schlüsseldatei in den Vault, wenn auf Tablet oder Smartphone Namen erscheinen sollen; sonst zeigt das Mobilgerät nur Kürzel.
+- Die Schlüsseldatei liegt im Vault, solange du keinen anderen Ort wählst: Namen erscheinen dann auch auf Tablet und Smartphone und werden mit dem Vault synchronisiert. Möchtest du das nicht, lege sie am Computer außerhalb des Vaults ab; das Mobilgerät zeigt dann nur Kürzel.
 - Die Daten sind einfaches JSON und werden mit dem synchronisiert, was den Vault synchronisiert. Trage nicht gleichzeitig auf zwei Geräten Noten für dasselbe Fach ein: Eine Konfliktkopie einer JSON-Datei wird nicht automatisch zusammengeführt.
 
 ## Einstellungen
@@ -215,7 +229,7 @@ Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüs
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
-| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
+| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Gruppen in `groups/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
 | Schlüsseldatei | `Classbinder/Schluessel/Namen.csv`, entsteht mit der Datenablage | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Wird dein Vault synchronisiert, kannst du die Datei aus Datenschutzgründen am Computer auch außerhalb des Vaults ablegen. |
 | Ordner für Notizen | `Classbinder/Notizen` | Ordner im Vault für die Notizen zu Klassen, Fächern und Personen, je Schuljahr und Klasse ein Unterordner. Schlägt beim Tippen Ordner vor. Nicht in den Sicherungen. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
@@ -240,10 +254,11 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 ## Datenablage und Datenschutz
 
 - **Nur lokal.** Kein Netzzugriff, keine Telemetrie. Alles ist einfaches, versionierbares JSON in einem Ordner des Vaults; das Dateiformat beschreiben [`docs/schema.md`](docs/schema.md) und [`docs/data-storage.md`](docs/data-storage.md).
-- **Dateien außerhalb des Vaults (nur am Computer).** Nur dort, wo du den Pfad selbst einträgst: Die Schlüsseldatei (Namen), der PDF-Ordner und der Ordner einer eigenen Typst-Vorlage dürfen außerhalb des Vaults liegen, weil Namen nicht im synchronisierten Vault stehen sollen und PDFs in einen Schulordner gehören. Sonst wird nichts außerhalb des Vaults gelesen oder geschrieben. Am Handy sind diese Funktionen aus.
+- **Dateien außerhalb des Vaults (nur am Computer).** Nur dort, wo du den Pfad selbst einträgst: Die Schlüsseldatei (Namen), der PDF-Ordner und der Ordner einer eigenen Typst-Vorlage dürfen außerhalb des Vaults liegen, damit Namen auf Wunsch nicht im synchronisierten Vault stehen und PDFs in einen Schulordner gehören. Sonst wird nichts außerhalb des Vaults gelesen oder geschrieben. Am Handy sind diese Funktionen aus.
 - **Ordner- und Dateivorschläge.** Klickst du in der Verwaltung auf ein Ordner- oder Dateifeld, listet Classbinder die Ordner und Dateien deines Vaults auf, um sie vorzuschlagen. Die Liste gibt es nur im Arbeitsspeicher, solange die Vorschläge offen sind; sie wird nicht gespeichert, ausgewertet oder irgendwohin gesendet.
 - **Externes Programm (optional).** Nur mit eigener Vorlage startet das Plugin auf deinem Computer das Programm [Typst](https://typst.app), um das PDF zu setzen (es ruft `typst compile` mit einer temporären Datendatei auf; das Plugin greift dabei nicht auf das Netz zu). Ohne solche Vorlage wird kein Programm gestartet. Das Plugin hat kein Konto, keine Bezahlfunktion und keine Werbung.
 - **Pseudonyme Kürzel.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie Namen. Freitexte (Bemerkungen, Notizen) enthalten Namen nur, wenn du sie selbst hineinschreibst. Ein Verzeichnis hält jedes je vergebene Kürzel fest, damit keines wiederverwendet wird.
+- **Gruppen ohne Begründung.** Konstellationsregeln speichern nur, welche Kürzel zusammen oder getrennt sein sollen. Sie gehören zur Datenablage und ihren Sicherungen, aber zu keinem Ausdruck oder Export. Wer heute fehlt, merkt sich nur das Gerät, nur für diesen Tag.
 - **Eigene Schlüsseldatei.** Namen und E-Mail-Adressen stehen nur in der Schlüsseldatei, die außerhalb des Datenordners liegt. Namen ausblenden zeigt die ganze Ansicht mit Kürzeln.
 - **Import ohne Rückstände.** Der CSV-Import liest die Datei im Speicher, übernimmt Name, Klasse, Ein- und Austrittsdatum und E-Mail und speichert nie Geschlecht oder Telefonnummern.
 - **Keine Echtdaten in diesem Repository.** Alle Testdaten entstehen bei jedem Testlauf aus festen Startwerten und werden von git ignoriert. Ein Datenschutz-Wächter schlägt fehl, wenn PDF-, Excel- oder Word-Dateien ins Repository geraten.
@@ -298,11 +313,10 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 Geplant, in dieser Reihenfolge und ohne feste Termine:
 
-1. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
-2. **Wochenplaner** mit Anbindung an den Stundenplan.
-3. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
-4. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
-5. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
+1. **Wochenplaner** mit Anbindung an den Stundenplan.
+2. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
+3. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+4. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
 
 Spätere Idee: die Benotung als E-Mail-Entwurf mit PDF. Das Plugin verschickt nie selbst etwas.
 

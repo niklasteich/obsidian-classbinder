@@ -106,4 +106,4 @@ Eingetragen wird das Nachgeschriebene wie immer in der Notentabelle (Kapitel 5).
 
 ---
 
-[← 9 Häufige Fragen](09-fragen-datenschutz-geraete.md) · [Startseite](README.md)
+[← 9 Häufige Fragen](09-fragen-datenschutz-geraete.md) · [Startseite](README.md) · [Weiter: 11 Gruppen bilden →](11-gruppen.md)

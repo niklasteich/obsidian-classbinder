@@ -27,7 +27,7 @@ Weitere Fächer weist du später auf der Seite der Klasse zu; das beschreibt Sei
 
 ![Dialog „Schüler hinzufügen“ mit zwei Namen und dem Zugangsdatum](bilder/students-add.png)
 
-Jede Person bekommt ein zufälliges **Kürzel** wie „GV390“. In den Notendaten steht nur dieses Kürzel; der Name steht allein in der Schlüsseldatei (siehe [Seite 1](01-einrichten.md)). Ohne Schlüsseldatei kannst du keine Namen eintragen.
+Jede Person bekommt ein zufälliges **Kürzel** wie „GV390“. In den Notendaten steht nur dieses Kürzel; der Name steht allein in der Schlüsseldatei (siehe [Seite 1](01-einrichten.md)). Sie entsteht von selbst.
 
 ## Klassenliste aus Untis übernehmen
 

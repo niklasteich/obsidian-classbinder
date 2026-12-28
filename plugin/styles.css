@@ -985,6 +985,8 @@ body.is-mobile .classbinder-row th {
 
 /* The box of a tick stays a square in every page and dialog: Obsidian stretches the fields of a phone's dialogs, and the rule above makes fields 44 px high. */
 body.is-mobile :is(.classbinder-view, .classbinder-modal) input[type="checkbox"] {
+  /* The tick inside is as large as this says. */
+  --checkbox-size: 24px;
   flex: none;
   height: 24px;
   margin: 0;
