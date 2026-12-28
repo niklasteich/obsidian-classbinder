@@ -61,8 +61,7 @@ class WheelModal extends Modal {
   }
 
   onOpen(): void {
-    // Always dark, as a projector shows it best; the class gives Obsidian's dark colours in the light theme too.
-    this.modalEl.addClass("classbinder-wheel", "theme-dark");
+    this.modalEl.addClass("classbinder-wheel");
     this.live = this.contentEl.createDiv({ cls: "classbinder-sr-only", attr: { role: "status", "aria-live": "polite" } });
     this.page = this.contentEl.createDiv({ cls: "classbinder-wheel-page" });
     this.draw();

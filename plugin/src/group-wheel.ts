@@ -1,5 +1,5 @@
 /**
- * What the wheel shows, name by name: who is in a group already appears there, who is open is drawn into one.
+ * What the wheel shows, name by name: everybody turns up, who is in a group already in that group, who is open in a new one.
  * The groups are worked out before the first turn, so the rules can hold; the page never says so.
  */
 import { plannedFor, type MixInput } from "./group-mix.js";

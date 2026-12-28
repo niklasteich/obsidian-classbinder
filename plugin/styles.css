@@ -2850,16 +2850,9 @@ body.is-mobile .classbinder-groups-grip {
   margin-top: var(--size-4-4);
 }
 
-/* The wheel covers the whole window. Obsidian's colours are read again here, so they are the dark ones in the light theme too. */
+/* The wheel covers the whole window, in the light or dark colours of Obsidian. Its lines are stronger than elsewhere, for the projector. */
 .modal.classbinder-wheel {
-  --background-primary: var(--color-base-00);
   --background-modifier-border: var(--color-base-40);
-  --interactive-normal: var(--color-base-35);
-  --interactive-hover: var(--color-base-40);
-  --dropdown-background: var(--color-base-35);
-  --dropdown-background-hover: var(--color-base-40);
-  --text-normal: var(--color-base-100);
-  --text-muted: var(--color-base-70);
   background: var(--background-primary);
   border: none;
   border-radius: 0;
@@ -2965,6 +2958,15 @@ body.is-mobile .classbinder-groups-grip {
   font-weight: var(--font-semibold);
 }
 
+/* The light theme has darker colours: paler slices with dark names can be read on all six. */
+.theme-light .classbinder-wheel-slice {
+  fill-opacity: 0.6;
+}
+
+.theme-light .classbinder-wheel-label {
+  fill: var(--color-base-100);
+}
+
 .classbinder-wheel-hub {
   fill: var(--color-base-00);
 }
@@ -2980,13 +2982,14 @@ body.is-mobile .classbinder-groups-grip {
 }
 
 .classbinder-wheel-group {
-  border: 2px solid var(--background-modifier-border);
+  border: 2px solid var(--color-base-60);
   border-radius: var(--radius-m);
   padding: var(--size-4-3);
 }
 
 .classbinder-wheel-group.is-current {
   border-color: var(--color-purple);
+  outline: 2px solid var(--color-purple);
 }
 
 .classbinder-wheel-group h3 {

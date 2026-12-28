@@ -511,6 +511,13 @@ describe("the page while the class may see it", () => {
 });
 
 describe("the wheel", () => {
+  it("follows the light or dark theme of Obsidian", async () => {
+    await create();
+    await press(byText(page(), t.page.wheel));
+    expect(lastModal().modalEl.classes.has("theme-dark")).toBe(false);
+    lastModal().close();
+  });
+
   it("draws the open people into groups, saves them and is undone in one step", async () => {
     await create();
     const steps = o.view.undoSteps.length;
