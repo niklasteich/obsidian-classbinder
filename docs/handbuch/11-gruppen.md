@@ -11,6 +11,8 @@ Im Reiter **Gruppen** teilst du eine Klasse in Gruppen ein: zufällig mit einem 
 5. Hake die **Rollen** an, die du vergeben möchtest, oder trage eigene ein. Das geht auch später.
 6. Klicke auf **Anlegen**. Die Gruppen sind zuerst leer.
 
+![Dialog „Neue Gruppen“: Name, Abwesenheiten und Personen je Gruppe](bilder/groups-form.png)
+
 Alles davon änderst du später unter **Gruppeneinstellungen**. Eine andere Größe nimmt alle wieder aus den Gruppen; ein anderer Name, andere Rollen oder Abwesenheiten tun das nicht.
 
 ## Personen einteilen
@@ -22,6 +24,8 @@ Alles davon änderst du später unter **Gruppeneinstellungen**. Eine andere Grö
 - **Gruppe benennen:** Klicke auf den Stift oder auf den Gruppennamen.
 - **Schloss:** Eine gesperrte Gruppe ändert sich nicht mehr, weder beim Mischen noch beim Ziehen, bis du sie entsperrst.
 - **Zurücksetzen** nimmt nach einer Rückfrage alle aus den Gruppen. Gesperrte Gruppen und die Gruppennamen bleiben.
+
+![Seite einer Einteilung: Gruppen mit Personen und Rollen, eine Gruppe mit eigenem Namen und eine gesperrte Gruppe](bilder/groups-page.png)
 
 Jede Änderung machst du mit **Rückgängig** unten auf der Seite wieder ungeschehen.
 
@@ -37,6 +41,8 @@ Mit dem **Glücksrad** lost du die Gruppen vor der Klasse aus. Es füllt das gan
 
 1. Klicke auf **Glücksrad** und dann auf **Drehen**. Das Rad lost einen Namen aus, der in der Gruppe erscheint, die gerade an der Reihe ist.
 2. Drehe weiter, bis alle eine Gruppe haben. Danach stehen nur noch die fertigen Gruppen groß da.
+
+![Glücksrad während des Auslosens: links das Rad mit Vornamen, rechts die Gruppen, die sich füllen](bilder/groups-wheel.png)
 
 Wer schon in einer Gruppe ist, steht von Anfang an dort: Das Glücksrad nimmt, was feststeht, und lost nur die Offenen aus. Auch dabei gelten deine Konstellationsregeln; zu sehen ist davon nichts. Die **Drehdauer** (2 bis 10 Sekunden) und das Klickgeräusch stellst du oben ein.
 
@@ -54,6 +60,8 @@ Mit Regeln beeinflusst du das Verteilen, das Mischen und das Glücksrad. Du trä
 | **Andere Gruppen als zuletzt** | Wer zuletzt zusammen war, soll möglichst nicht wieder zusammen sein. Dafür ist kein Eintrag nötig. |
 
 Steht ein Eintrag schon da oder widerspricht er einem anderen, sagt es der Dialog und speichert nicht. Das gilt auch über Dritte: Gehören A und B sowie B und C zusammen, lassen sich A und C nicht trennen. Ältere Einträge dieser Art sind mit einem Warnzeichen markiert; mit dem × entfernst du den, der nicht stimmt.
+
+![Konstellationsregeln einer Klasse mit erfundenen Personen](bilder/groups-rules.png)
 
 Nicht immer lassen sich alle Regeln erfüllen. Welche dann Vorrang hat, legst du einmal für alle Klassen unter **Verwaltung › Gruppen** fest: Oben steht das Wichtigste, und einzelne Regeln lassen sich ausschalten. Auf der Seite der Gruppen steht, ob alles passt oder welche Regel nicht aufgegangen ist, aber nie, um wen es geht. Mit **Regeln beachten** schaltest du die Regeln für diese Gruppen aus und wieder ein.
 
@@ -84,6 +92,8 @@ Unter **Themen der Expertengruppen** trägst du die Namen der Themen ein, eins j
 
 Auf der Seite schaltest du zwischen den beiden Arten um. Fehlt in einer Stammgruppe ein Thema, steht es dort. **Anzeigen**, Glücksrad und Druck gibt es für jede Art einzeln.
 
+![Gruppenpuzzle: Expertengruppen mit ihren Themen, hinter jeder Person ihre Stammgruppe](bilder/groups-jigsaw.png)
+
 ## Drucken
 
 Das Drucker-Symbol öffnet den Druckdialog. Alles ist schwarz-weiß auf A4.
@@ -91,6 +101,8 @@ Das Drucker-Symbol öffnet den Druckdialog. Alles ist schwarz-weiß auf A4.
 - **Aufsteller je Gruppe** (Vorgabe): ein Blatt je Gruppe, in der Mitte gefaltet von beiden Seiten lesbar.
 - **Tischkarten je Person:** acht Karten je Blatt zum Ausschneiden, mit Gruppe und Rolle. Beim Gruppenpuzzle steht darauf auch, wohin es danach geht.
 - **Übersicht:** alle Gruppen zusammen.
+
+![Aufsteller einer Gruppe: ein A4-Blatt, das in der Mitte gefaltet wird](bilder/groups-print.png)
 
 Nimmst du den Haken bei **Nachnamen mitdrucken** weg, stehen auf dem Blatt nur Vornamen. Statt der Namen kannst du auch Kürzel drucken. Drucken und PDF gehen nur am Computer.
 

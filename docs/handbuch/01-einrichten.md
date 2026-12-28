@@ -34,6 +34,8 @@ Zeigt Obsidian links eine schmale Leiste, findest du dort ein Symbol mit Doktorh
 - **Einstellungen:** Öffne in Obsidian die **Einstellungen** und dort ganz unten **Classbinder**. Oben steht **Classbinder öffnen**.
 - **Befehlspalette:** Öffne sie mit Strg+P (Mac: Cmd+P), am Handy, indem du auf der Seite nach unten ziehst, und wähle **Classbinder: Öffnen**.
 
+![Einstellungen von Obsidian, Seite „Classbinder“ mit dem Knopf „Classbinder öffnen“](bilder/open-settings.png)
+
 ## Datenablage anlegen
 
 Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten speichert. Er heißt zunächst `Classbinder/Daten`: ein Ordner „Classbinder“ im Vault, darin „Daten“. Daneben legt Classbinder später den Ordner „Ausdrucke“ für deine PDFs an, ebenfalls in „Classbinder“. Die Schlüsseldatei mit den Namen liegt bewusst nicht in der Datenablage, sondern daneben (siehe unten).
@@ -53,11 +55,15 @@ Möchtest du einen anderen Ordner, klicke statt auf „Datenablage anlegen“ au
 
 In den Noten stehen keine Namen, sondern nur Kürzel wie `KX482`. Die Namen stehen in einer eigenen Datei, der **Schlüsseldatei**. So kannst du die Noten zeigen oder sichern, ohne dass Namen daran hängen. Classbinder legt sie zusammen mit der Datenablage von selbst an, unter `Classbinder/Schluessel/Namen.csv`. Du musst dafür nichts tun.
 
-Möchtest du einen anderen Ort oder hast du schon eine Schlüsseldatei:
+**So legst du die Schlüsseldatei an einen anderen Ort:**
 
-1. Öffne in Classbinder oben rechts die **Verwaltung** und links **Datenablage**.
-2. Trage bei **Schlüsseldatei** den Ort ein, oder klicke auf **Auswählen …**. Beim Tippen schlägt Classbinder Ordner und Dateien deines Vaults vor.
-3. Stehen in der bisherigen Datei schon Namen, verschiebe die Datei selbst an den neuen Ort. Classbinder verschiebt sie nicht.
+1. Verschiebe die Datei `Namen.csv` selbst an den neuen Ort, im Explorer (Windows) oder Finder (Mac). Classbinder verschiebt sie nicht.
+2. Öffne in Classbinder oben rechts die **Verwaltung** und links **Datenablage**.
+3. Klicke bei **Schlüsseldatei** auf **Auswählen …** und wähle die Datei am neuen Ort. Du kannst den Ort auch in das Feld schreiben; beim Tippen schlägt Classbinder Ordner und Dateien deines Vaults vor.
+
+Danach stehen die Namen wieder da, und neue Personen landen in dieser Datei. Hast du schon eine Schlüsseldatei aus einem anderen Vault, reichen die Schritte 2 und 3.
+
+**Zurück zum üblichen Ort:** Verschiebe die Datei wieder nach `Classbinder/Schluessel/Namen.csv` und leere das Feld mit dem × daneben. Liegt dort eine Schlüsseldatei, nimmt Classbinder sie von selbst.
 
 ![Verwaltung › Datenablage: Ordner der Datenablage, Schlüsseldatei und Ordner für Notizen mit dem Knopf „Auswählen …“](bilder/settings.png)
 

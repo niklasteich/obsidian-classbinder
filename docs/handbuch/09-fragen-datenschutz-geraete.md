@@ -39,6 +39,9 @@ So klappt es mit mehreren Geräten:
 **Wo öffne ich Classbinder am Handy?**
 In Obsidians **Einstellungen** unter **Classbinder** mit **Classbinder öffnen** oder über die Befehlspalette (Seite 1).
 
+**Wie lege ich die Schlüsseldatei an einen anderen Ort?**
+Verschiebe zuerst die Datei selbst und wähle sie danach unter **Verwaltung › Datenablage** aus ([Seite 1](01-einrichten.md#wo-die-namen-stehen-die-schlüsseldatei)).
+
 **Kann ich Classbinder ohne Namen nutzen?**
 Ja. Ohne Schlüsseldatei stehen überall nur die Kürzel.
 
