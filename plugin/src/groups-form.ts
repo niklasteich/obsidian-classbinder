@@ -1,4 +1,4 @@
-/** The form "Neue Gruppen" / "Gruppen bearbeiten": its fields and what they mean. */
+/** The form "Neue Gruppen" / "Gruppeneinstellungen": its fields and what they mean. */
 import { messages } from "../../src/core/index.js";
 import type { FormField, FormProblem } from "./form-modal.js";
 import { cleanJob, knownJob } from "./group-rules.js";
@@ -35,13 +35,13 @@ const isJigsaw = (value: (key: string) => string) => value("kind") === "jigsaw";
 const isPlain = (value: (key: string) => string) => !isJigsaw(value);
 
 export function groupsFields(input: GroupsFormInput): FormField[] {
-  const { edit } = input;
+  const { edit, people } = input;
   return [
     { key: "name", label: t.name, kind: "text", value: edit.name, placeholder: t.namePlaceholder },
+    { key: "absent", label: t.absent, description: input.isNew ? t.absentDescription : t.absentEditDescription, kind: "checklist", arePeople: true, value: people.map(([id]) => id).filter((id) => input.absent.has(id)).join("\n"), options: people },
     { key: "kind", label: t.kind, kind: "select", value: edit.kind, options: [["groups", t.kinds.groups], ["jigsaw", t.kinds.jigsaw]] },
     { key: "size", label: t.size, description: (value) => [isJigsaw(value) ? t.sizeJigsawDescription : "", input.isNew ? "" : t.sizeEditDescription].filter(Boolean).join(" "), kind: "select", value: String(edit.size), options: SIZES.map((n) => [String(n), String(n)] as const) },
     { key: "rest", label: t.rest, kind: "select", value: edit.rest, options: [["larger", t.rests.larger], ["smaller", t.rests.smaller]], visibleWhen: isPlain },
-    absentField(input.people, input.absent, t.absentDescription),
     { key: "startsWith", label: t.startsWith, description: (value) => t.startsWithDescriptions[value("startsWith") as GroupSet["startsWith"]], kind: "select", value: edit.startsWith, options: [["experts", sides.experts], ["homes", sides.homes]], visibleWhen: isJigsaw },
     { key: "returns", label: t.returns, kind: "checklist", value: edit.returns ? RETURNS : "", options: [[RETURNS, t.returnsOption]], visibleWhen: isJigsaw },
     { key: "topics", label: t.topics, description: t.topicsDescription, kind: "textarea", value: edit.topics.join("\n"), placeholder: t.topicsPlaceholder, visibleWhen: isJigsaw },
@@ -71,8 +71,6 @@ export function readJobs(v: Record<string, string>, before: readonly string[], l
   const renamed = ownJobs(before, listed).flatMap((from, line): [string, string][] => (typed[line] ? [[from, knownJob(jobs, typed[line]) ?? typed[line]]] : []));
   return { jobs, renamed: renamed.filter(([from, to]) => from !== to) };
 }
-
-export const absentField = (people: Choice, absent: ReadonlySet<string>, description: string): FormField => ({ key: "absent", label: t.absent, description, kind: "checklist", arePeople: true, value: people.map(([id]) => id).filter((id) => absent.has(id)).join("\n"), options: people });
 
 export const linesOf = (value: string | undefined): string[] => [...new Set((value ?? "").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean))];
 

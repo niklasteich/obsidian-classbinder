@@ -109,11 +109,40 @@ describe("the tab Gruppen", () => {
     await create();
     const before = o.disk.files.get(files()[0]!);
     const steps = o.view.undoSteps.length;
-    await press(labelled(page(), t.page.edit));
+    await press(byText(page(), t.page.edit));
     pressButton(t.form.save);
     await settle();
     expect(o.disk.files.get(files()[0]!)).toBe(before);
     expect(o.view.undoSteps).toHaveLength(steps);
+  });
+
+  it("changes nobody's group and role when only the absences are changed in the settings, and takes back who returns", async () => {
+    await create();
+    await press(byText(page(), t.page.mix));
+    await press(byText(page(), t.page.handOutJobs));
+    typeOwnJobs("Technik");
+    pressButton(t.form.handOut);
+    await settle();
+    const before = saved();
+    const who = before.groups[0]!.members.find((id) => !before.roles[id])!;
+    const tick = async (isAbsent: boolean) => {
+      await press(byText(page(), t.page.edit));
+      const row = lastModal().contentEl.all().filter((e) => e.tag === "label").find((e) => e.all().some((c) => c.textContent === labelOf(who)))!;
+      const box = row.all().find((e) => e.tag === "input")!;
+      box.checked = isAbsent;
+      box.fire("change");
+      pressButton(t.form.save);
+      await settle();
+    };
+    await tick(true);
+    expect(o.device.get(ABSENCES_KEY)).toMatchObject({ people: [who] });
+    expect(saved()).toEqual(before);
+    await press(byText(page(), t.page.mix));
+    expect(texts(page())).toContain(t.page.absentPeople(1));
+    await tick(false);
+    expect(texts(page())).toContain(t.page.openPeople(1));
+    await press(byText(page(), t.page.distribute));
+    expect(saved().groups.flatMap((g) => g.members)).toContain(who);
   });
 
   it("resets only after a question", async () => {
@@ -223,7 +252,7 @@ describe("the jobs of the groups", () => {
   it("are asked for when there are none, then handed out in every group", async () => {
     await create();
     await press(byText(page(), t.page.mix));
-    await press(labelled(page(), t.page.handOutJobs));
+    await press(byText(page(), t.page.handOutJobs));
     pressButton(t.form.handOut);
     await settle();
     expect(lastModal().isOpen).toBe(true);
@@ -238,7 +267,7 @@ describe("the jobs of the groups", () => {
   it("change with every press of the button, also one chosen by hand", async () => {
     await create();
     await press(byText(page(), t.page.mix));
-    await press(labelled(page(), t.page.handOutJobs));
+    await press(byText(page(), t.page.handOutJobs));
     typeOwnJobs("Technik");
     pressButton(t.form.handOut);
     await settle();
@@ -250,7 +279,7 @@ describe("the jobs of the groups", () => {
     expect(jobsIn(saved())[0]).toEqual(["Technik", "Technik"]);
     for (let n = 0; n < 3; n++) {
       const before = saved().roles;
-      await press(labelled(page(), t.page.handOutJobs));
+      await press(byText(page(), t.page.handOutJobs));
       expect(saved().roles).not.toEqual(before);
       for (const jobs of jobsIn(saved())) expect(jobs).toEqual(["Technik"]);
     }
@@ -259,12 +288,12 @@ describe("the jobs of the groups", () => {
   it("keep their people when an own job gets another name in the form", async () => {
     await create();
     await press(byText(page(), t.page.mix));
-    await press(labelled(page(), t.page.handOutJobs));
+    await press(byText(page(), t.page.handOutJobs));
     typeOwnJobs("Foto", "Technik");
     pressButton(t.form.handOut);
     await settle();
     const before = saved().roles;
-    await press(labelled(page(), t.page.edit));
+    await press(byText(page(), t.page.edit));
     const row = lastModal().contentEl.all().find((e) => e.tag === "input" && e.value === "Foto")!;
     row.value = "Bilder";
     row.fire("input");
@@ -277,7 +306,7 @@ describe("the jobs of the groups", () => {
   it("are renamed in the administration for the groups there are, too, and undone in one step", async () => {
     await create();
     await press(byText(page(), t.page.mix));
-    await press(labelled(page(), t.page.handOutJobs));
+    await press(byText(page(), t.page.handOutJobs));
     const box = lastModal().contentEl.all().filter((e) => e.type === "checkbox")[1]!;
     box.checked = true;
     box.fire("change");
@@ -375,7 +404,7 @@ describe("the page while the class may see it", () => {
     page();
     expect(o.view.groupsFocus).toBeNull();
     expect(focused.el?.attrs["data-key"]).toBe("action:mix");
-    await press(labelled(page(), t.page.handOutJobs));
+    await press(byText(page(), t.page.handOutJobs));
     typeOwnJobs("Technik");
     pressButton(t.form.handOut);
     await settle();
@@ -388,11 +417,11 @@ describe("the page while the class may see it", () => {
     expect(focused.el?.attrs["data-key"]).toBe("action:mix");
   });
 
-  it("has the reset before the pencil, and the view for the class before the printer", async () => {
+  it("has the settings and the wheel at the name, and what changes the groups right above them", async () => {
     await create();
     await press(byText(page(), t.page.mix));
     const keys = page().all().map((e) => e.attrs["data-key"]).filter((k) => k?.startsWith("action:"));
-    expect(keys).toEqual(["wheel", "mix", "absences", "reset", "edit", "jobs", "show", "print", "archive", "delete"].map((k) => `action:${k}`));
+    expect(keys).toEqual(["edit", "wheel", "show", "print", "archive", "delete", "mix", "jobs", "reset"].map((k) => `action:${k}`));
   });
 
   it("names new groups after the day, the second ones with a number", () => {
@@ -463,7 +492,7 @@ describe("a jigsaw", () => {
     expect(headings(page()).slice(-2)).toEqual([t.first(t.sides.experts), t.then(t.sides.homes)]);
     expect(texts(page())).toContain(t.page.goesBack.experts);
     const { groups, topicOf } = saved();
-    await press(labelled(page(), t.page.edit));
+    await press(byText(page(), t.page.edit));
     fill(t.form.startsWith, "homes");
     pressButton(t.form.save);
     await settle();

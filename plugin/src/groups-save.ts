@@ -41,10 +41,15 @@ export function changeSet(view: GradesView, id: string, change: (set: GroupSet) 
   });
 }
 
+/** Where the groups begin: who is still open stands above them and comes and goes. */
+const lineOf = (view: GradesView): number => view.contentEl.querySelector<HTMLElement>(".classbinder-groups-line")?.offsetTop ?? 0;
+
+/** Further down the page the groups stay where they are on the screen, even when the open people above them are gone. */
 async function keepingPlace<T>(view: GradesView, action: () => Promise<T>): Promise<T> {
   const top = view.contentEl.scrollTop;
+  const line = lineOf(view);
   const result = await action();
-  view.contentEl.scrollTop = top;
+  view.contentEl.scrollTop = top === 0 ? 0 : top + lineOf(view) - line;
   return result;
 }
 

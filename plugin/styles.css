@@ -2567,9 +2567,22 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   margin-top: var(--size-4-4);
 }
 
+/* The icons stand behind a line; where they wrap below the named buttons there is nothing to divide. */
 .classbinder-groups-icons {
+  border-inline-start: 1px solid var(--background-modifier-border);
   display: inline-flex;
   gap: var(--size-4-1);
+  padding-inline-start: var(--size-4-2);
+}
+
+.is-phone .classbinder-groups-icons {
+  border: none;
+  padding: 0;
+}
+
+.classbinder-groups-line {
+  flex-wrap: wrap;
+  margin-top: var(--size-4-4);
 }
 
 .classbinder-groups-details {
@@ -2583,10 +2596,6 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   border-top: 1px solid var(--background-modifier-border);
   margin-top: var(--size-4-5);
   padding-top: var(--size-4-2);
-}
-
-.classbinder-groups-switch {
-  margin-top: var(--size-4-3);
 }
 
 .classbinder-groups-kept,

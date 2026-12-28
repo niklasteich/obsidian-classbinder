@@ -8,7 +8,7 @@ import { drawExperts, drawGrip, drawGroupCard, droppedTopic, groupLabel, sideHea
 import { enableDragging } from "./groups-drag.js";
 import { absentNow, begunToday, changeSet, mixInput, redraw, setAbsent } from "./groups-save.js";
 import { currentIds, labelOf } from "./lists-people.js";
-import { drawActions, type PageActions } from "./groups-actions.js";
+import { drawActions, drawGroupActions, type PageActions } from "./groups-actions.js";
 import { drawMissingTopics, drawRules, drawState } from "./groups-state.js";
 import { loadShownSides, saveShownSides, type ShownSides } from "./groups-shown.js";
 import type { GradesView } from "./view.js";
@@ -44,8 +44,8 @@ export function renderGroupsPage(view: GradesView, root: HTMLElement, set: Group
 /** What was chosen last for this set on this device; at first the groups the lesson starts with. */
 const shownSides = (view: GradesView, set: GroupSet): ShownSides => loadShownSides(view.app, set.id) ?? set.startsWith;
 
-function drawSwitch(view: GradesView, main: HTMLElement, set: GroupSet, shown: ShownSides): void {
-  const box = main.createDiv({ cls: "classbinder-segmented classbinder-groups-switch", attr: { role: "group", "aria-label": t.wheel.switchLabel } });
+function drawSwitch(view: GradesView, line: HTMLElement, set: GroupSet, shown: ShownSides): void {
+  const box = line.createDiv({ cls: "classbinder-segmented classbinder-groups-switch", attr: { role: "group", "aria-label": t.wheel.switchLabel } });
   for (const [value, label] of [...sidesOf(set).map((side) => [side, t.sides[side]] as const), ["both", t.page.bothSides] as const]) {
     const el = button(view, box, { label, pressed: value === shown, onClick: () => {
       saveShownSides(view.app, set.id, value, view.groups.sets.map((s) => s.id));
@@ -61,7 +61,10 @@ function drawSides(view: GradesView, main: HTMLElement, context: CardContext): v
   const { set } = context;
   const isJigsaw = set.kind === "jigsaw";
   const shown = isJigsaw ? shownSides(view, set) : "both";
-  if (isJigsaw) drawSwitch(view, main, set, shown);
+  const line = main.createDiv({ cls: "classbinder-group-head classbinder-groups-line" });
+  if (isJigsaw) drawSwitch(view, line, set, shown);
+  else line.createEl("h4", { text: t.page.groups(set.groups.length) });
+  drawGroupActions(view, line, set);
   for (const side of sidesOf(set).filter((one) => shown === "both" || shown === one)) {
     if (isJigsaw) main.createEl("h4", { cls: "classbinder-subheading", text: sideHeading(set, side) });
     const cards = main.createDiv({ cls: "classbinder-groups" });
@@ -75,7 +78,7 @@ function drawPool(view: GradesView, main: HTMLElement, set: GroupSet, people: re
   if (people.length === 0) return;
   const canFill = hasPeople(set) && !allLocked(set);
   const fill = () => void changeSet(view, set.id, (s) => filled(s, people, mixInput(view, s)), t.status.distributed);
-  const box = group(main, title(people.length), canFill ? { label: t.page.distribute, icon: "split", isPrimary: false, onClick: fill } : []);
+  const box = group(main, title(people.length), canFill ? { label: t.page.distribute, icon: "import", isPrimary: false, onClick: fill } : []);
   box.addClass("classbinder-groups-pool");
   box.setAttr("data-group", "");
   for (const id of people) {
