@@ -53,7 +53,7 @@ h2 { font-size: 12pt; font-weight: 600; margin: 6mm 0 2mm; }
 .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .group { border: 0.6pt solid #333; border-radius: 2mm; padding: 3mm 4mm; break-inside: avoid; }
 .group b { display: block; margin-bottom: 1.5mm; overflow-wrap: anywhere; }
-.group .member { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 3mm; padding: 0.8mm 0; border-top: 0.3pt solid #ccc; }
+.group .member { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5mm; padding: 0.8mm 0; border-top: 0.3pt solid #ccc; }
 .group .member span { max-width: 100%; overflow-wrap: anywhere; }
 .group .job { color: #555; font-size: 9pt; margin-left: auto; text-align: right; }
 </style>`;

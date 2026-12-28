@@ -69,8 +69,9 @@ export function drawRules(view: GradesView, main: HTMLElement, set: GroupSet, is
   const broken = hasPeople(set) && isComplete && set.usesRules ? brokenRules(divisionsOf(set), constellationOf(view, set)) : null;
   const rules = main.createDiv({ cls: "classbinder-groups-state classbinder-groups-rules" });
   if (broken !== null) {
-    setIcon(rules.createSpan({ cls: broken.length > 0 ? "classbinder-groups-broken" : "classbinder-groups-kept", attr: { "aria-hidden": "true" } }), broken.length > 0 ? "alert-triangle" : "check");
-    rules.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) : t.page.rulesKept });
+    const kept = rules.createSpan({ cls: "classbinder-groups-verdict" });
+    setIcon(kept.createSpan({ cls: broken.length > 0 ? "classbinder-groups-broken" : "classbinder-groups-kept", attr: { "aria-hidden": "true" } }), broken.length > 0 ? "alert-triangle" : "check");
+    kept.createSpan({ text: broken.length > 0 ? t.page.rulesBroken(broken.map((rule) => ruleText(set, rule)).join(", ")) : t.page.rulesKept });
   }
   const label = rules.createEl("label", { cls: "classbinder-check" });
   const box = label.createEl("input", { type: "checkbox", attr: { "data-key": "use-rules" } });

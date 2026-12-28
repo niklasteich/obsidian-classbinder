@@ -1,5 +1,6 @@
 /** The wheel as a drawing: one slice per name, the pointer at the top. */
 import { messages } from "../../src/core/index.js";
+import { nameDrawing } from "./drawing-name.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const RADIUS = 190;
@@ -15,7 +16,7 @@ const LABEL_LENGTH = LABEL_AT - HUB - 4;
 
 const point = (angle: number) => `${RADIUS * Math.sin(angle)} ${-RADIUS * Math.cos(angle)}`;
 
-function add(parent: Element, name: string, attrs: Record<string, string>, cls = ""): Element {
+function add(parent: Element, name: string, attrs: Record<string, string>, cls = ""): SVGElement {
   const node = parent.ownerDocument.createElementNS(SVG, name);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
   if (cls !== "") node.setAttribute("class", cls);
@@ -37,7 +38,8 @@ export function wheelLabel(name: string): { text: string; size: number } {
 /** Draws the wheel and returns the part that turns. */
 export function drawWheel(parent: HTMLElement, names: readonly string[]): Element {
   const count = names.length;
-  const svg = add(parent, "svg", { viewBox: "-200 -214 400 414", role: "img", "aria-label": messages.plugin.groups.wheel.label(count) }, "classbinder-wheel-drawing");
+  const svg = add(parent, "svg", { viewBox: "-200 -214 400 414" }, "classbinder-wheel-drawing");
+  nameDrawing(svg, messages.plugin.groups.wheel.label(count));
   const disc = add(svg, "g", {});
   const slice = (2 * Math.PI) / count;
   names.forEach((name, k) => {

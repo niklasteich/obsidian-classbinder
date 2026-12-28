@@ -2545,6 +2545,13 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   margin-top: var(--size-4-4);
 }
 
+/* The sign stays beside its sentence, also where the sentence takes several lines. */
+.classbinder-groups-verdict {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--size-4-3);
+}
+
 .classbinder-groups-kept,
 .classbinder-groups-broken {
   display: inline-flex;

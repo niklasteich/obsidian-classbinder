@@ -3,6 +3,7 @@
  * Every chart has a summary as accessible name and, where asked, a table with the same values.
  */
 import { GRADE_SCALE, messages, type GradeScale, shownDecimal } from "../../src/core/index.js";
+import { nameDrawing } from "./drawing-name.js";
 import { marksOf } from "./marks.js";
 import { categoryAxis } from "./statistics.js";
 
@@ -20,7 +21,9 @@ export const percentText = (value: number) => `${shownDecimal((Math.trunc(value 
 type Attrs = Record<string, string | number>;
 
 function svgOf(figure: HTMLElement, width: number, height: number, label: string): SVGSVGElement {
-  return figure.createSvg("svg", { attr: { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label } });
+  const svg = figure.createSvg("svg", { attr: { viewBox: `0 0 ${width} ${height}` } });
+  nameDrawing(svg, label);
+  return svg;
 }
 
 function el(parent: SVGElement, name: string, attrs: Attrs, cls: string, content?: string): SVGElement {
