@@ -87,6 +87,8 @@ function without(path: string, data: unknown, id: string): unknown {
 }
 
 const isClassList = (path: string): boolean => path.endsWith("/members.json") || path.endsWith("/memberships.json");
+/** The files named after the student; a damaged one may not say any more whose it is. */
+const isNamedAfter = (path: string, id: string): boolean => path === `notes/${id}.json` || path.startsWith(`talks/${id}-`);
 /** The code as a JSON string, so "GV390" in the middle of a remark does not count. */
 const names = (content: string, id: string): boolean => content.includes(`"${id}"`);
 
@@ -112,7 +114,7 @@ export async function erasePlan(files: FileAccess, root: string, id: string): Pr
   for (const full of (await storeFilesOf(files, root)).filter((p) => p.endsWith(".json"))) {
     const path = full.slice(root.length + 1);
     const content = (await files.read(full)) ?? "";
-    if (full === REGISTER_PATH(root) || (!names(content, id) && path !== `notes/${id}.json`)) continue;
+    if (full === REGISTER_PATH(root) || (!names(content, id) && !isNamedAfter(path, id))) continue;
     let data: unknown;
     try {
       data = JSON.parse(content.replace(/^\uFEFF/, ""));

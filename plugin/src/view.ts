@@ -10,7 +10,7 @@ import { buildTable, type Sort, type Table } from "./table-model.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { conversation, exportDataSheets, openPrint, previewDataSheet } from "./view-print.js";
 import type { Person } from "./key-file.js";
-import { resolveProfile, type Category, type Course, type Entries } from "../../src/core/index.js";
+import { messages, resolveProfile, type Category, type Course, type Entries } from "../../src/core/index.js";
 import { isTyping, today } from "./view-helpers.js";
 import type { AdminClass, CourseData, StoreData } from "./store.js";
 import { onLessonKey, renderLesson } from "./view-lesson.js";
@@ -31,7 +31,7 @@ import { renderStats } from "./view-stats.js";
 import { renderTabBar, renderToolbar } from "./view-toolbar.js";
 import { renderTable } from "./view-table.js";
 import { noTalks, type LoadedTalks } from "./talks-store.js";
-import { keepLeftTalks, saveTalkQuietly } from "./talk-actions.js";
+import { keepLeftTalks, saveTalkInBackground, saveTalkQuietly } from "./talk-actions.js";
 import { loadOpenTalk } from "./talk-state.js";
 import type { TalkCourses } from "./talk-grades.js";
 import type { TalkDraft } from "./talk-draft.js";
@@ -135,7 +135,7 @@ export class GradesView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.addClass("classbinder-view");
-    this.contentEl.setAttr("lang", "de");
+    this.contentEl.setAttr("lang", messages.format.locale);
     this.registerDomEvent(this.contentEl, "keydown", (event) => this.onKeyDown(event));
     // A note that was removed because its entry stayed empty must not stay in the list.
     this.plugin.notes.onCleared = this.onNotesCleared;
@@ -148,10 +148,7 @@ export class GradesView extends ItemView {
     };
     this.registerDomEvent(window, "focus", newDay);
     this.registerInterval(window.setInterval(newDay, 60_000));
-    // A talk is saved when the window goes to the background: a phone may end the app there without a word.
-    this.registerDomEvent(this.contentEl.win, "blur", () => void this.saveTalkQuietly());
-    this.registerDomEvent(this.contentEl.doc, "visibilitychange", () => void (this.contentEl.doc.hidden && this.saveTalkQuietly()));
-    this.registerEvent(this.app.workspace.on("quit", (tasks) => tasks.add(() => this.saveTalkQuietly())));
+    saveTalkInBackground(this);
     await this.reload(false);
     this.markReady();
   }
@@ -164,11 +161,6 @@ export class GradesView extends ItemView {
     // A closed view must not be drawn by the notes service any more.
     if (this.plugin.notes.onCleared === this.onNotesCleared) this.plugin.notes.onCleared = null;
     await saveTalkQuietly(this);
-  }
-
-  private async saveTalkQuietly(): Promise<void> {
-    await saveTalkQuietly(this);
-    this.drawTalkState?.();
   }
 
   /** The date of the open talk was changed: what stands beside it goes by the date. */

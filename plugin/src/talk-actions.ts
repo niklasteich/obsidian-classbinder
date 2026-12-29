@@ -135,6 +135,18 @@ export async function saveTalkQuietly(view: GradesView): Promise<void> {
   });
 }
 
+/** Saves the open talk when the window goes to the background: a phone may end the app there without a word. */
+export function saveTalkInBackground(view: GradesView): void {
+  const save = async (): Promise<void> => {
+    await saveTalkQuietly(view);
+    view.drawTalkState?.();
+  };
+  const { doc, win } = view.contentEl;
+  view.registerDomEvent(win, "blur", () => void save());
+  view.registerDomEvent(doc, "visibilitychange", () => void (doc.hidden && save()));
+  view.registerEvent(view.app.workspace.on("quit", (tasks) => tasks.add(save)));
+}
+
 /** Empties the form, or goes back to the saved talk. */
 export function discardDraft(view: GradesView, studentId: string): void {
   const saved = savedOf(view, studentId, draftFor(view, studentId));

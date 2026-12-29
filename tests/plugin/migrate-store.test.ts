@@ -140,12 +140,14 @@ describe("plugin: opening a store of version 1.4", () => {
     const settings = { trackGradeKeys: { "A-AV": "key-1" }, courses: { "AX23-D": { categories: { assessment2: { weight: 5 } } } } };
     const clean = memory(settings);
     await migrateStoreIfNeeded(clean.files, ROOT);
+    // The grades are compared once: every other store below has to be the same as this one, file by file.
+    await expectSameGrades(clean.files, clean.input);
     const writes = memory(settings);
     const counted: string[] = [];
     await migrateStoreIfNeeded(Object.assign(Object.create(writes.files), { write: async (path: string, content: string) => (counted.push(path), writes.files.write(path, content)) }), ROOT);
     const failures: string[] = [];
     for (const [n, path] of counted.entries()) {
-      const { input, files } = memory(settings);
+      const { files } = memory(settings);
       const breaking = Object.assign(Object.create(files), {
         write: async (target: string, content: string) => {
           if (target === path) throw new Error("Verbindung weg");
@@ -156,7 +158,6 @@ describe("plugin: opening a store of version 1.4", () => {
         await expect(migrateStoreIfNeeded(breaking, ROOT)).rejects.toThrow();
         await migrateStoreIfNeeded(files, ROOT);
         expect(storeContent(files), path).toEqual(storeContent(clean.files));
-        await expectSameGrades(files, input);
       } catch (error) {
         failures.push(`write ${n + 1} (${path}): ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
       }

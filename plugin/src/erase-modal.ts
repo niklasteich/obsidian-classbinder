@@ -19,7 +19,7 @@ export interface EraseRequest {
 }
 
 /** One line per kind of data there is; what the student does not have is not named. */
-export function erasedLines(info: EraseInfo, courseName: (courseId: string) => string): string[] {
+function erasedLines(info: EraseInfo, courseName: (courseId: string) => string): string[] {
   const some = (count: number, line: (count: number) => string): string[] => (count > 0 ? [line(count)] : []);
   return [
     ...info.courses.filter((c) => c.entries + c.remarks > 0).map((c) => t.course(courseName(c.courseId), c.entries, c.remarks)),

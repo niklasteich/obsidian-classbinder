@@ -179,6 +179,7 @@ describe("plugin: deleting a student for good", () => {
 
   it.each([
     ["a file with the code cannot be read", (o: Awaited<ReturnType<typeof open>>) => void o.disk.files.set("Store/lists/lbroken.json", `{"done":{"${ID}":`), t.unreadable(["lists/lbroken.json"])],
+    ["a file of talks named after the student is damaged", (o: Awaited<ReturnType<typeof open>>) => void o.disk.files.set(`Store/talks/${ID}-2024-25.json`, `{"talks":[{"notes":"Fühlt sich`), t.unreadable([`talks/${ID}-2024-25.json`])],
     ["the key file is out of reach", (o: Awaited<ReturnType<typeof open>>) => void o.disk.files.delete(KEY_FILE), messages.plugin.admin.keyFileGone(KEY_FILE)],
   ])("is refused with the reason when %s", async (_name, change, reason) => {
     const o = await open();

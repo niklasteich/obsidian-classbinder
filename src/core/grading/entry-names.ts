@@ -3,7 +3,7 @@ import type { Entry } from "../schemas/entries.js";
 import type { Category } from "../schemas/profile.js";
 
 /** "Klassenarbeit vom 26.12.2026": how a hint names an assessment, never by its internal ID. */
-export function entryName(entry: Entry, categories: readonly Category[]): string {
+function entryName(entry: Entry, categories: readonly Category[]): string {
   const what = entry.kind ?? categories.find((c) => c.id === entry.categoryId)?.name ?? entry.categoryId;
   return entry.date === undefined ? what : messages.hints.entryOn(what, messages.format.date(entry.date));
 }
