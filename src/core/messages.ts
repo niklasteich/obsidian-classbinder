@@ -1001,7 +1001,6 @@ const de = {
     },
     /** Talks with a person: their own data, apart from the notes. */
     talks: {
-      hold: "Gespräch führen",
       holdWith: (name: string) => `Gespräch mit ${name} führen`,
       title: (name: string) => `Gespräch mit ${name}`,
       previous: "Vorige Person",

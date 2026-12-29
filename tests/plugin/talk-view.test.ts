@@ -15,6 +15,7 @@ import { renderTalkPage } from "../../plugin/src/talk-page.js";
 import type { Talk } from "../../plugin/src/talks.js";
 import { holdTalk, renderNotesSection } from "../../plugin/src/view-notes.js";
 import { today } from "../../plugin/src/view-helpers.js";
+import { renderPanel } from "../../plugin/src/view-panel.js";
 import { FakeEl, rowsIn } from "../support/fake-ui.js";
 import { ENTRIES, lastModal, openGradesView, pressButton, REMARKS, settle } from "../support/grades-view.js";
 
@@ -266,6 +267,18 @@ describe("the grades and remarks beside a talk", () => {
 });
 
 describe("the ways to a talk", () => {
+  it("stand among the actions of a person: only the grade view has its name, the others are symbols", async () => {
+    const root = new FakeEl("div");
+    // Without entries the panel draws no chart, which the stand-in cannot.
+    const row = { ...o.view.table()!.rows[0]!, hasNoEntries: true };
+    renderPanel(o.view, root as never, row);
+    const actions = root.querySelector(".classbinder-panel-actions")!.children;
+    expect(actions.map((e) => texts(e).join("") || e.attrs["aria-label"])).toEqual([messages.plugin.conversation.open, messages.plugin.notesTab.noteButtonFor(row.label), t.holdWith(row.label), messages.plugin.printDialog.iconLabel]);
+    actions[2]!.click();
+    await settle();
+    expect(o.view.mode).toMatchObject({ kind: "talk", studentId: row.studentId, className: "AX23", from: "grades" });
+  });
+
   const notesPage = () => {
     const root = new FakeEl("div");
     (o.view.plugin as unknown as { notes: object }).notes = { onCleared: null, ownTitles: () => [], state: async () => ({ exists: false }), trashKind: () => "system" };

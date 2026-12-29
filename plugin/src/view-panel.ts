@@ -10,8 +10,8 @@ import { json, shortDate, showsEntryLine, today } from "./view-helpers.js";
 import { renderPreviousChoice, selectStudent } from "./view-table.js";
 import { setIcon } from "obsidian";
 import { setManualGrade } from "./grade-book.js";
-import { text, MAX_REASON, PANEL_ID } from "./view-shared.js";
-import { talkButton } from "./talk-page.js";
+import { text, MAX_REASON, PANEL_ID, TALK_ICON } from "./view-shared.js";
+import { openTalk } from "./talk-actions.js";
 import { withTopic } from "./topic.js";
 import { writeStudentNote } from "./view-notes.js";
 import { remarkInput } from "./view-remark.js";
@@ -30,8 +30,8 @@ function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
   });
   const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
   button(view, panelActions, { label: text.conversation.open, icon: "presentation", onClick: () => void view.plugin.openConversation(row.studentId) });
-  button(view, panelActions, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
-  talkButton(view, panelActions, row.studentId);
+  button(view, panelActions, { label: text.notesTab.noteButtonFor(row.label), icon: "notebook-pen", square: true, onClick: () => writeStudentNote(view, row.studentId) });
+  button(view, panelActions, { label: text.talks.holdWith(row.label), icon: TALK_ICON, square: true, onClick: () => void openTalk(view, { studentId: row.studentId, className: view.data!.course.className, from: "grades" }) });
   button(view, panelActions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => exportDataSheets(view, row.studentId) });
 }
 

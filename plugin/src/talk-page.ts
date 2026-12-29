@@ -1,7 +1,7 @@
 /** The page "Gespräch mit …": the grades and remarks on the left, what is written on the right, the earlier talks below. */
 import { setTooltip } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { actionButton, backBar, group, groupNote, rowIcon } from "./admin-rows.js";
+import { backBar, group, groupNote, rowIcon } from "./admin-rows.js";
 import { neighbour } from "./conversation.js";
 import { currentIds, labelOf } from "./lists-people.js";
 import { openGradeView, openTalk } from "./talk-actions.js";
@@ -12,7 +12,7 @@ import { renderTalkHistory } from "./talk-history.js";
 import { talkBefore, type Talk } from "./talks.js";
 import { shortDate } from "./view-helpers.js";
 import { renderStatus } from "./view-widgets.js";
-import { TALK_ICON, type Mode } from "./view-shared.js";
+import type { Mode } from "./view-shared.js";
 import type { GradesView } from "./view.js";
 
 const text = messages.plugin;
@@ -103,10 +103,4 @@ function renderRemarks(left: HTMLElement, courses: TalkCourses, last: Talk | und
     item.createSpan({ text: remark.note });
     item.createSpan({ cls: "classbinder-muted", text: remark.subject });
   }
-}
-
-/** Tells the class of somebody opened from the grades: that of the open course. */
-export function talkButton(view: GradesView, parent: HTMLElement, studentId: string): void {
-  const button = actionButton(parent, { label: t.hold, icon: TALK_ICON, isPrimary: false, onClick: () => void openTalk(view, { studentId, className: view.data!.course.className, from: "grades" }) });
-  setTooltip(button, t.holdWith(labelOf(view, studentId)));
 }

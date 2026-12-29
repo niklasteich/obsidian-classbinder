@@ -982,7 +982,6 @@ export const en: Messages = {
       note: "While you grade a lesson they stand below the field for the remark, ready to tap.",
     },
     talks: {
-      hold: "Hold a conversation",
       holdWith: (name: string) => `Hold a conversation with ${name}`,
       title: (name: string) => `Conversation with ${name}`,
       previous: "Previous person",
