@@ -1,5 +1,6 @@
 import type { Category } from "../../src/core/index.js";
 import { isNodeOf } from "./dom.js";
+import { entryRows } from "./entry-rows.js";
 import type { GradesView } from "./view.js";
 import { Platform, setIcon, setTooltip } from "obsidian";
 import { button, renderStatus } from "./view-widgets.js";
@@ -7,7 +8,7 @@ import { isTyping, markText, shownDate } from "./view-helpers.js";
 import { lessonMarks, setLessonMark, type Mark } from "./grade-book.js";
 import { openPrint } from "./view-print.js";
 import { remarkInput } from "./view-remark.js";
-import { sortRows, type Row, type Table } from "./table-model.js";
+import type { Row, Table } from "./table-model.js";
 import { text, GRADES } from "./view-shared.js";
 import { writeStudentNote } from "./view-notes.js";
 import { inOrder } from "./view-write.js";
@@ -99,11 +100,17 @@ function lessonRow(view: GradesView, list: HTMLElement, row: Row, lesson: Lesson
   });
 }
 
+/** Who can be graded in this lesson. */
+function lessonRows(view: GradesView, table: Table, lesson: Lesson): Row[] {
+  const marks = lessonMarks(view.data!.entries, lesson);
+  return entryRows(view, table, lesson.date, (id) => marks.has(id));
+}
+
 export function renderLesson(view: GradesView, root: HTMLElement, table: Table, date: string, category: Category): void {
   renderLessonBar(view, root, date, category);
   const lesson = { courseId: view.data!.course.id, categoryId: category.id, date };
   const marks = lessonMarks(view.data!.entries, lesson);
-  const rows = sortRows(table.rows, { column: "name", ascending: true });
+  const rows = lessonRows(view, table, lesson);
   const body = root.createDiv({ cls: "classbinder-body is-lesson" });
   const list = body.createDiv({ cls: "classbinder-entry-list", attr: { role: "list" } });
   const remarks = new Map(view.data!.remarks.filter((r) => r.courseId === lesson.courseId && r.date === date).map((r) => [r.studentId, r.note]));
@@ -153,7 +160,7 @@ function focusLessonRow(view: GradesView, list: HTMLElement): void {
 }
 
 export async function setMark(view: GradesView, row: Row, lesson: { courseId: string; categoryId: string; date: string }, mark: Mark | null, advance: boolean): Promise<void> {
-  if (advance) view.focusIndex = Math.min(view.focusIndex + 1, view.data!.result.students.length - 1);
+  if (advance) view.focusIndex = Math.min(view.focusIndex + 1, lessonRows(view, view.table()!, lesson).length - 1);
   const status = mark === null ? text.lessonRemoved(row.label) : text.lessonSaved(markText(mark), row.label);
   await inOrder(view, () => view.saveEntries(setLessonMark(view.data!.entries, { ...lesson, studentId: row.studentId, mark }), status));
 }
@@ -162,9 +169,9 @@ export function onLessonKey(view: GradesView, event: KeyboardEvent): void {
   if (view.mode.kind !== "lesson" || isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
   const table = view.table();
   if (!table) return;
-  const rows = sortRows(table.rows, { column: "name", ascending: true });
-  const row = rows[view.focusIndex];
   const lesson = { courseId: view.data!.course.id, categoryId: view.mode.category.id, date: view.mode.date };
+  const rows = lessonRows(view, table, lesson);
+  const row = rows[view.focusIndex];
   const key = event.key.toLowerCase();
   let mark: Mark | null | undefined;
   if (/^[1-6]$/.test(key)) mark = Number(key);

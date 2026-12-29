@@ -4,7 +4,8 @@ import { Notice } from "obsidian";
 import { addAssessment, OccasionError, removeResults, setOccasionTopic, occasionTemplate, setOccasionResults, PARTICIPATION, type Mark } from "./grade-book.js";
 import { button, renderStatus } from "./view-widgets.js";
 import { courseScale, inputScalesOf, inputUnit, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
-import { detailLabel, sortRows, type Row, type Table } from "./table-model.js";
+import { detailLabel, type Row, type Table } from "./table-model.js";
+import { entryRows } from "./entry-rows.js";
 import { formatNumber, resolveProfile, type Entries } from "../../src/core/index.js";
 import { shownDate, today } from "./view-helpers.js";
 import { text } from "./view-shared.js";
@@ -144,10 +145,14 @@ function resultRow(view: GradesView, list: HTMLElement, row: Row, setup: Assessm
   bindResultInput(view, list, input, preview, row, setup);
 }
 
+/** Who gets a field; whoever has a result here, typed or saved, keeps it. */
+const resultRows = (view: GradesView, table: Table, setup: AssessmentSetup): Row[] =>
+  entryRows(view, table, setup.date, (id) => view.results.has(id) || view.loadedResults.has(id));
+
 export function renderAssessment(view: GradesView, root: HTMLElement, table: Table, setup: AssessmentSetup): void {
   renderAssessmentBar(view, root, table, setup);
   const list = root.createDiv({ cls: "classbinder-entry-list is-result", attr: { role: "list" } });
-  for (const row of sortRows(table.rows, { column: "name", ascending: true })) resultRow(view, list, row, setup);
+  for (const row of resultRows(view, table, setup)) resultRow(view, list, row, setup);
   root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.assessmentHelp });
   renderStatus(view, root);
 }
@@ -209,7 +214,7 @@ async function saveAssessment(view: GradesView, table: Table, setup: AssessmentS
   // The second click of a double click: the first one has saved.
   if (view.mode.kind !== "assessment") return;
   const results = new Map<string, Mark | number>();
-  for (const row of sortRows(table.rows, { column: "name", ascending: true })) {
+  for (const row of resultRows(view, table, setup)) {
     const raw = view.results.get(row.studentId);
     if (raw === undefined) continue;
     if (raw === "excused") {
