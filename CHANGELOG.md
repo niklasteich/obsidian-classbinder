@@ -2,6 +2,22 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.8.0 – not released yet
+
+- New: **conversations** with a student as data of their own: date, topics to tap, notes and goals. The goals from last time stand above the new ones. Beside the form are the grades of all subjects in the class, compared with the last conversation, and the remarks since then; today's grades can be kept with the conversation. *Hide* takes all of this off the screen, for when the student is looking on. Earlier conversations of all school years are listed below, newest first, and can be edited or deleted, with undo.
+- New: conversations open from the tab *Notes*, from the side panel of the grade table and with the command *Hold a conversation*. The list of students shows the last conversation and can be sorted by the longest pause. The topics are kept under *Administration › Conversations*.
+- New: **text snippets** for remarks while grading a lesson, ready to tap below the field; the list is kept under *Administration › Grades*. Snippets, topics and roles are sorted by dragging or with the arrow keys.
+- New: **delete a student for good**, with all grades, remarks, conversations, notes and entries in lists and groups. The dialog says what is deleted and what stays (the code without a name, backups, files already exported) and asks for the code. This cannot be undone.
+- Changed: the details of a student are in **one form**: name, nickname, e-mail, first and last day in the class. Both days can be changed later, and an empty last day means that the student is still there. Editing, moving to another class and deleting are symbols at the end of the row instead of a menu.
+- Changed: a new class starts with the first day of the half-year, and students who have left are no longer offered when grading a later lesson or assessment.
+- Changed: term, class and subject can be chosen in the statistics too.
+- Changed: lists and groups are archived in the overview, with a symbol in their row.
+- Changed: the *conversation view* is now called **grade view**, as it shows grades; note, conversation and print are symbols beside it at the top of the side panel.
+- Fixed: hints name assessments by kind and date instead of an internal ID, and say whether an assessment lies before the first or after the last day in the class.
+- Fixed: long headings in the grade table are cut with an ellipsis, and the lines of the fixed columns stay while scrolling; on phones, short texts are centred beside their symbols.
+- Manual: conversations, text snippets, editing, moving and deleting students; new pictures throughout.
+- Data: conversations are stored in the new folder `talks/` (codes only, no names), snippets and topics in `remark-snippets.json` and `talk-topics.json`; all other files keep their format, and version 1.7 reads a store that has them. They are part of the backup. Restoring a backup made by version 1.7 or older removes them, as it does not contain them; a snapshot is taken before.
+
 ## 1.7.1 – 2026-12-28
 
 - Changed: the English interface calls the lists of a class **checklists**: tab, buttons, dialogs, messages and print. Groups for the **jigsaw method** are called by that full name. Nothing changes in the German interface, in how the plugin works, in your data or in calculated grades.
