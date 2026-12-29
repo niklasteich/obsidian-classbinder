@@ -92,7 +92,7 @@ export function calculateCourse(run: CourseRun): CourseResult {
       ),
     });
     const periods = memberships.filter((m) => m.studentId === studentId && m.courseId === course.id);
-    const hints = sortHints([...result.hints, ...membershipHints(entries, periods)]);
+    const hints = sortHints([...result.hints, ...membershipHints(entries, periods, profile.categories)]);
     return { studentId, ...result, hints, profile, origins };
   };
 

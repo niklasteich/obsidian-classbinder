@@ -5,6 +5,8 @@ import type { Messages } from "./messages.js";
  * Grade words such as "befriedigend" come from the grading keys and stay German on purpose.
  */
 const list = (ids: string[]) => ids.join(", ");
+const HINT_NAMES = 3;
+const firstOf = (names: string[]) => (names.length > HINT_NAMES + 1 ? `${names.slice(0, HINT_NAMES).join(", ")} and ${names.length - HINT_NAMES} more` : names.join(", "));
 const range = (sizes: readonly number[], to: string) => [...new Set([Math.min(...sizes), Math.max(...sizes)])].join(` ${to} `);
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -19,10 +21,14 @@ export const en: Messages = {
     weightSum: (sum: string) => `The active weights add up to ${sum} instead of 100 and are scaled.`,
     noCategory: () => "No weighted category has a grade, so no grade is calculated.",
     onlyPreviousTerm: () => "Apart from the previous term there is no assessment, so no grade is calculated.",
-    pendingWork: (entryIds: string[]) => `Assessment outstanding: entry ${list(entryIds)}.`,
+    entryOn: (what: string, date: string) => `${what} on ${date}`,
+    pendingWork: (names: string[]) => `Still outstanding: ${firstOf(names)}.`,
     otherTerm: (count: number) =>
       count === 1 ? "1 entry from another period was not taken into account." : `${count} entries from other periods were not taken into account.`,
-    outsideMembership: (entryIds: string[]) => `Outside the student's time in the course: entry ${list(entryIds)}.`,
+    beforeJoining: (names: string[], firstDay: string) =>
+      `${firstOf(names)}: before joining the class (first day: ${firstDay}). Please check the date.`,
+    afterLeaving: (names: string[], lastDay: string) =>
+      `${firstOf(names)}: after leaving the class (last day: ${lastDay}). Please check the date.`,
     missingRequired: (category: string) => `The required category "${category}" has no grade yet.`,
     inactiveCategory: (category: string) => `The category "${category}" is switched off; its entries do not count.`,
   },

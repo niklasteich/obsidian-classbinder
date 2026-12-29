@@ -5,6 +5,9 @@
 import { en } from "./messages-en.js";
 
 const list = (ids: string[]) => ids.join(", ");
+const HINT_NAMES = 3;
+/** At most three names, then how many more there are. */
+const firstOf = (names: string[]) => (names.length > HINT_NAMES + 1 ? `${names.slice(0, HINT_NAMES).join(", ")} und ${names.length - HINT_NAMES} weitere` : names.join(", "));
 /** "4 bis 5", or "4" when all are the same. */
 const range = (sizes: readonly number[], to: string) => [...new Set([Math.min(...sizes), Math.max(...sizes)])].join(` ${to} `);
 
@@ -22,12 +25,17 @@ const de = {
     weightSum: (sum: string) => `Die aktiven Gewichtungen ergeben ${sum} statt 100 und werden umgerechnet.`,
     noCategory: () => "Kein Bereich mit Gewichtung ist belegt, deshalb wird keine Note gebildet.",
     onlyPreviousTerm: () => "Außer dem Vorhalbjahr gibt es keine Leistung, deshalb wird keine Note gebildet.",
-    pendingWork: (entryIds: string[]) => `Leistung steht aus: Eintrag ${list(entryIds)}.`,
+    /** "Klassenarbeit vom 26.12.2026" */
+    entryOn: (what: string, date: string) => `${what} vom ${date}`,
+    pendingWork: (names: string[]) => `Steht noch aus: ${firstOf(names)}.`,
     otherTerm: (count: number) =>
       count === 1
         ? "1 Eintrag aus einem anderen Zeitraum wurde nicht berücksichtigt."
         : `${count} Einträge aus anderen Zeiträumen wurden nicht berücksichtigt.`,
-    outsideMembership: (entryIds: string[]) => `Außerhalb der Zugehörigkeit zum Kurs: Eintrag ${list(entryIds)}.`,
+    beforeJoining: (names: string[], firstDay: string) =>
+      `${firstOf(names)} ${names.length === 1 ? "liegt" : "liegen"} vor dem Zugang zur Klasse (erster Tag: ${firstDay}). Bitte das Datum prüfen.`,
+    afterLeaving: (names: string[], lastDay: string) =>
+      `${firstOf(names)} ${names.length === 1 ? "liegt" : "liegen"} nach dem Abgang aus der Klasse (letzter Tag: ${lastDay}). Bitte das Datum prüfen.`,
     missingRequired: (category: string) => `Die Pflichtkategorie "${category}" hat noch keine Note.`,
     inactiveCategory: (category: string) => `Der Bereich "${category}" ist abgeschaltet, seine Einträge zählen nicht.`,
   },

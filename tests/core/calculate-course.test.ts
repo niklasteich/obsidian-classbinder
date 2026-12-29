@@ -153,6 +153,27 @@ describe("T-KW change of class", () => {
     });
     expect([r.suggestedGrade, codes(r)]).toEqual([2, ["W06"]]);
   });
+  const hintsFor = (dates: string[], ...periods: { from: string; to?: string }[]) =>
+    first({
+      entries: dates.map((date, i) => graded("written", 2, { date, ...(i === 0 ? { kind: "Klassenarbeit" } : {}) })),
+      memberships: periods.map((p) => ({ studentId: "S01", courseId: COURSE, ...p })),
+    }).hints.map((h) => h.message);
+  it("names the assessment, its day and the reason, never the internal ID", () => {
+    expect(hintsFor(["2026-10-01"], { from: "2026-11-01" })).toEqual([
+      "Klassenarbeit vom 01.10.2026 liegt vor dem Zugang zur Klasse (erster Tag: 01.11.2026). Bitte das Datum prüfen.",
+    ]);
+    expect(hintsFor(["2026-12-26"], { from: "2026-08-01", to: "2026-12-25" })).toEqual([
+      "Klassenarbeit vom 26.12.2026 liegt nach dem Abgang aus der Klasse (letzter Tag: 25.12.2026). Bitte das Datum prüfen.",
+    ]);
+  });
+  it("says nothing about the first and the last day, nor about who came back", () => {
+    expect(hintsFor(["2026-08-01", "2026-10-01", "2026-12-01"], { from: "2026-08-01", to: "2026-10-01" }, { from: "2026-12-01" })).toEqual([]);
+  });
+  it("puts several assessments into one line, oldest first, and counts what would be too long", () => {
+    const [line, ...more] = hintsFor(["2026-12-05", "2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01"], { from: "2026-08-01", to: "2026-11-30" });
+    expect(more).toEqual([]);
+    expect(line).toMatch(/^Schriftliche Leistung vom 01\.12\.2026, .* vom 02\.12\.2026, .* vom 03\.12\.2026 und 2 weitere liegen nach dem Abgang/);
+  });
 });
 
 describe("course run", () => {

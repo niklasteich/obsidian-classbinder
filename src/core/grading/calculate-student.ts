@@ -83,6 +83,6 @@ export function calculateStudent(input: StudentInput): StudentResult {
     finalGrade,
     finalGradeLabel: labelOf(finalGrade, gradeKey, gradeLabels),
     excludedCounts: countExcluded(entries),
-    hints: sortHints([...weightSumHints(profile.categories), ...evaluations.flatMap((e) => e.hints), ...pendingWorkHints(entries), ...hints]),
+    hints: sortHints([...weightSumHints(profile.categories), ...evaluations.flatMap((e) => e.hints), ...pendingWorkHints(entries, profile.categories), ...hints]),
   };
 }

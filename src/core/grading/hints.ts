@@ -4,6 +4,7 @@ import { Fraction } from "../math/fraction.js";
 import { messages } from "../messages.js";
 import type { Entry, EntryStatus } from "../schemas/entries.js";
 import type { Category } from "../schemas/profile.js";
+import { entryNames } from "./entry-names.js";
 import type { ExcludedCounts } from "./types.js";
 
 const withStatus = (entries: readonly Entry[], status: EntryStatus) => entries.filter((e) => e.status === status);
@@ -21,8 +22,8 @@ export function weightSumHints(categories: Category[]): Hint[] {
   return total.compare(HUNDRED) === 0 ? [] : [{ code: "W01", message: messages.hints.weightSum(total.toString()) }];
 }
 
-export function pendingWorkHints(entries: readonly Entry[]): Hint[] {
-  const pending = withStatus(entries, "pending").map((e) => e.id);
+export function pendingWorkHints(entries: readonly Entry[], categories: readonly Category[]): Hint[] {
+  const pending = entryNames(withStatus(entries, "pending"), categories);
   return pending.length === 0 ? [] : [{ code: "W04", message: messages.hints.pendingWork(pending) }];
 }
 

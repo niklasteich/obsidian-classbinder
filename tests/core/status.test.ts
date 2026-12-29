@@ -24,6 +24,10 @@ describe("T-STA status and empty values", () => {
     expect(r.excludedCounts).toEqual({ notGraded: 1, excused: 1, pending: 1 });
     expect(codes(r)).toEqual(["W04"]);
   });
+  it("names pending work by what it is, not by its internal ID", () => {
+    const pending = [graded("written", 2, { status: "pending", kind: "Referat", date: "2026-12-07" }), graded("written", 2, { status: "pending" })];
+    expect(calculate([graded("participation", 2), ...pending]).hints.map((h) => h.message)).toEqual(["Steht noch aus: Referat vom 07.12.2026, Schriftliche Leistung."]);
+  });
   it("counts ungraded entries without value like those with one (decision 32)", () => {
     const ignored = (["notGraded", "excused"] as const).map((status) => {
       const { value: _value, ...withoutValue } = graded("assessment1", 6, { status });
