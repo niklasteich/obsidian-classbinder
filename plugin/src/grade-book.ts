@@ -19,7 +19,7 @@ const FIRST_HALF_START = "08-01";
 const SECOND_HALF_START = "02-01";
 
 /** First day of a term "2026/27-1" (1 August 2026) or "2026/27-2" (1 February 2027); null for other names. */
-function termStart(term: string): string | null {
+export function termStart(term: string): string | null {
   const match = /^(\d{4})\/\d{2}-([12])$/.exec(term);
   if (!match) return null;
   const year = Number(match[1]);

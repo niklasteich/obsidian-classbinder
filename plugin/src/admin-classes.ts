@@ -4,7 +4,7 @@ import { FormModal, type FormField } from "./form-modal.js";
 import { ImportModal } from "./import-modal.js";
 import { Menu, Notice } from "obsidian";
 import { NotesService } from "./notes-service.js";
-import { addStudents, AdminError, leaveClass, moveStudent, nameProblem } from "./admin.js";
+import { addStudents, AdminError, changeStay, classesMeanwhile, moveStudent, nameProblem, usualFirstDay } from "./admin.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { assignSubjectForm, renderSubjects } from "./admin-subjects.js";
 import { classPaths, REGISTER_PATH, type AdminClass } from "./store.js";
@@ -129,7 +129,7 @@ export const addStudentsForm = (ctx: AdminContext, c: AdminClass): void => withK
 function studentsDialog(ctx: AdminContext, c: AdminClass): void {
   const fields: FormField[] = [
     { key: "names", label: admin.namesLabel, description: admin.namesDescription, kind: "textarea", value: "", placeholder: admin.namesPlaceholder },
-    { key: "from", label: admin.fromLabel, kind: "date", value: ctx.today },
+    { key: "from", label: admin.fromLabel, kind: "date", value: usualFirstDay(c.members, ctx.today) },
   ];
   new FormModal(ctx.app, admin.addStudentsTitle(c.name), fields, admin.addStudents, async (v) => {
     const people = (v.names ?? "").split(/\r?\n/).map((n) => n.trim()).filter((n) => n !== "");
@@ -153,8 +153,8 @@ function studentsDialog(ctx: AdminContext, c: AdminClass): void {
 function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: MouseEvent): void {
   const menu = new Menu();
   menu.addItem((i) => i.setTitle(admin.editPerson).setIcon("pencil").onClick(() => void ctx.withKeyFile((fresh) => renameDialog(fresh, m.studentId))));
+  menu.addItem((i) => i.setTitle(admin.stay).setIcon("calendar-range").onClick(() => stayForm(ctx, c, m)));
   if (m.to === undefined) {
-    menu.addItem((i) => i.setTitle(admin.leave).setIcon("log-out").onClick(() => leaveForm(ctx, c, m)));
     menu.addItem((i) => i.setTitle(admin.move).setIcon("arrow-right-left").onClick(() => moveForm(ctx, c, m)));
   }
   menu.showAtMouseEvent(event);
@@ -163,7 +163,7 @@ function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: Mo
 function importDialog(ctx: AdminContext, c: AdminClass): void {
   new ImportModal(ctx.app, c.name, { members: c.members, people: ctx.people }, ctx.shownDate, async (plan) => {
     const ids = createIds(ctx, plan.added.length);
-    const result = applyImport(plan, { members: c.members, people: ctx.people }, { members: c.members, register: ctx.store.register }, ids, ctx.today);
+    const result = applyImport(plan, { members: c.members, people: ctx.people }, { members: c.members, register: ctx.store.register }, ids, usualFirstDay(c.members, ctx.today));
     const emails = plan.known.filter((k) => k.isEmailChange).length + plan.added.filter((a) => a.email).length;
     await ctx.write(
       [
@@ -199,15 +199,24 @@ function renameDialog(ctx: AdminContext, id: string): void {
   }).open();
 }
 
-function leaveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
-  const fields: FormField[] = [{ key: "date", label: admin.leaveDate, description: admin.leaveDescription, kind: "date", value: ctx.today }];
-  new FormModal(ctx.app, admin.leaveTitle(labelOf(ctx, m.studentId)), fields, admin.leave, async (v) => {
+/** First and last day in the class; an empty last day takes a leaving back. */
+function stayForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
+  const label = labelOf(ctx, m.studentId);
+  const fields: FormField[] = [
+    { key: "from", label: admin.fromLabel, kind: "date", value: m.from },
+    { key: "to", label: admin.leaveDate, description: admin.leaveOpenDescription, kind: "date", value: m.to ?? "" },
+  ];
+  new FormModal(ctx.app, admin.stayTitle(label), fields, text.saveChanges, async (v) => {
+    const [from, to] = [v.from ?? "", v.to ?? ""];
+    if (from === "") return { field: "from", message: admin.dateMissing };
     try {
-      const members = leaveClass(c.members, m.studentId, v.date ?? "");
-      await ctx.write([{ path: classPaths(ctx.store.root, c.name).members, content: json(members) }], admin.left(labelOf(ctx, m.studentId), ctx.shownDate(v.date!)));
+      const members = changeStay(c.members, m, from, to);
+      await ctx.write([{ path: classPaths(ctx.store.root, c.name).members, content: json(members) }], admin.stayChanged(label));
+      const others = classesMeanwhile(ctx.classes, c.name, m.studentId, from, to);
+      if (others.length > 0) new Notice(admin.alsoIn(label, others));
       return null;
     } catch (error) {
-      if (error instanceof AdminError) return error.message;
+      if (error instanceof AdminError) return { field: "to", message: error.message };
       throw error;
     }
   }).open();

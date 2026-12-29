@@ -160,10 +160,10 @@ describe("T-KW change of class", () => {
     }).hints.map((h) => h.message);
   it("names the assessment, its day and the reason, never the internal ID", () => {
     expect(hintsFor(["2026-10-01"], { from: "2026-11-01" })).toEqual([
-      "Klassenarbeit vom 01.10.2026 liegt vor dem Zugang zur Klasse (erster Tag: 01.11.2026). Bitte das Datum prüfen.",
+      "Klassenarbeit vom 01.10.2026 liegt vor dem Zugang zur Klasse (erster Tag: 01.11.2026). Bitte das Datum der Leistung oder den Zugang prüfen.",
     ]);
     expect(hintsFor(["2026-12-26"], { from: "2026-08-01", to: "2026-12-25" })).toEqual([
-      "Klassenarbeit vom 26.12.2026 liegt nach dem Abgang aus der Klasse (letzter Tag: 25.12.2026). Bitte das Datum prüfen.",
+      "Klassenarbeit vom 26.12.2026 liegt nach dem Abgang aus der Klasse (letzter Tag: 25.12.2026). Bitte das Datum der Leistung oder den Abgang prüfen.",
     ]);
   });
   it("says nothing about the first and the last day, nor about who came back", () => {

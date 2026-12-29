@@ -3,15 +3,18 @@ import {
   AdminError,
   addStudents,
   courseIdFor,
+  changeStay,
+  classesMeanwhile,
   leaveClass,
   moveStudent,
   nameProblem,
   newCourse,
   normalizeClassName,
   removeCourse,
+  usualFirstDay,
 } from "../../plugin/src/admin.js";
 import type { Person } from "../../plugin/src/key-file.js";
-import { classMembersSchema, coursesSchema, hasValidCheckDigit, settingsSchema, studentIdRegisterSchema } from "../../src/core/index.js";
+import { classMembersSchema, coursesSchema, hasValidCheckDigit, messages, settingsSchema, studentIdRegisterSchema } from "../../src/core/index.js";
 import { read } from "../support/fixtures.js";
 
 const courses = coursesSchema.parse(JSON.parse(read("fixtures/store/courses.json")));
@@ -52,6 +55,38 @@ describe("plugin admin: students", () => {
     ]);
     expect(() => leaveClass(members, "KX487", "2026-07-01")).toThrow();
     expect(() => leaveClass(members, "ZZ999", "2026-12-18")).toThrow();
+  });
+
+  it("changes the first and the last day of one stay; an empty last day opens it again", () => {
+    const gone = { studentId: "KX487", from: "2026-08-01", to: "2026-12-25" };
+    const other = { studentId: "AB120", from: "2026-08-01" };
+    expect(changeStay([gone, other], gone, "2026-09-01", "2026-12-26")).toEqual([{ ...gone, from: "2026-09-01", to: "2026-12-26" }, other]);
+    expect(changeStay([gone, other], gone, "2026-08-01", "")).toEqual([{ studentId: "KX487", from: "2026-08-01" }, other]);
+    expect(() => changeStay([gone], gone, "2026-09-01", "2026-08-31")).toThrow(messages.plugin.admin.leaveBeforeStart);
+    expect(() => changeStay([other], gone, "2026-08-01", "")).toThrow();
+  });
+
+  it("refuses a stay that overlaps another one of the same student in the class", () => {
+    const [first, second] = [{ studentId: "KX487", from: "2026-08-01", to: "2026-10-01" }, { studentId: "KX487", from: "2026-12-01" }];
+    expect(changeStay([first, second], first, "2026-08-01", "2026-11-30")[0]!.to).toBe("2026-11-30");
+    for (const to of ["2026-12-01", ""]) expect(() => changeStay([first, second], first, "2026-08-01", to)).toThrow(messages.plugin.admin.periodsOverlap);
+  });
+
+  it("names the other classes a student is in meanwhile", () => {
+    const classes = [
+      { name: "AX23", members: [{ studentId: "KX487", from: "2026-08-01", to: "2026-12-25" }] },
+      { name: "BY25", members: [{ studentId: "KX487", from: "2026-12-26" }, { studentId: "AB120", from: "2026-08-01" }] },
+    ];
+    expect(classesMeanwhile(classes, "AX23", "KX487", "2026-08-01", "2026-12-25")).toEqual([]);
+    expect(classesMeanwhile(classes, "AX23", "KX487", "2026-08-01", "2026-12-26")).toEqual(["BY25"]);
+    expect(classesMeanwhile(classes, "AX23", "KX487", "2026-08-01", "")).toEqual(["BY25"]);
+  });
+
+  it("starts a new class with the half-year and a later student today", () => {
+    expect(usualFirstDay([], "2026-12-29")).toBe("2026-08-01");
+    expect(usualFirstDay([], "2027-01-15")).toBe("2026-08-01");
+    expect(usualFirstDay([], "2027-03-10")).toBe("2027-02-01");
+    expect(usualFirstDay([{ studentId: "AB120", from: "2026-08-01" }], "2026-12-29")).toBe("2026-12-29");
   });
 
   it("moves a student to another class with the same ID: leaves the day before", () => {

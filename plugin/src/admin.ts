@@ -1,5 +1,6 @@
 /** Pure changes for the administration: classes, students and subjects. Names only go into the key file. */
 import {
+  classMembersSchema,
   createStudentIds,
   messages,
   type ClassMember,
@@ -9,6 +10,7 @@ import {
   type Settings,
   type StudentIdRegister,
 } from "../../src/core/index.js";
+import { termOfDate, termStart } from "./grade-book.js";
 import { splitName, type Person } from "./key-file.js";
 
 const text = messages.plugin.admin;
@@ -57,6 +59,25 @@ export function leaveClass(members: readonly ClassMember[], studentId: string, t
   if (to < members[index]!.from) throw new AdminError(text.leaveBeforeStart);
   return members.map((m, i) => (i === index ? { ...m, to } : m));
 }
+
+/** Other first and last day for one stay in the class; an empty last day leaves the end open. */
+export function changeStay(members: readonly ClassMember[], stay: ClassMember, from: string, to: string): ClassMember[] {
+  const index = members.findIndex((m) => m.studentId === stay.studentId && m.from === stay.from);
+  if (index < 0) throw new AdminError(text.notInClass(stay.studentId));
+  if (to !== "" && to < from) throw new AdminError(text.leaveBeforeStart);
+  const changed = members.map((m, i) => (i === index ? { studentId: m.studentId, from, ...(to === "" ? {} : { to }) } : m));
+  if (!classMembersSchema.safeParse(changed).success) throw new AdminError(text.periodsOverlap);
+  return changed;
+}
+
+/** Other classes a student is in during (part of) this stay: worth a word, never a reason to refuse. */
+export const classesMeanwhile = (classes: readonly { name: string; members: readonly ClassMember[] }[], className: string, studentId: string, from: string, to: string): string[] =>
+  classes
+    .filter((c) => c.name !== className && c.members.some((m) => m.studentId === studentId && (to === "" || m.from <= to) && (m.to === undefined || m.to >= from)))
+    .map((c) => c.name);
+
+/** First day in the class to begin with: a new class started with the half-year, whoever joins later starts today. */
+export const usualFirstDay = (members: readonly ClassMember[], today: string): string => (members.length === 0 ? (termStart(termOfDate(today)) ?? today) : today);
 
 const dayBefore = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
 
