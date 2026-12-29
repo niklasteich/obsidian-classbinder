@@ -395,19 +395,47 @@ describe("a talk of the past in the form", () => {
 });
 
 describe("changing the person with something unsaved", () => {
-  it("says whose talk was saved, and undo brings back that one, not the one that is open", async () => {
+  /** Everything on the page that can be read, seen or heard. */
+  const everything = () => page().all().flatMap((e) => [e.textContent, ...Object.values(e.attrs)]).join("\n");
+
+  it("says that it was saved without the name, and undo brings back that talk, not the one that is open", async () => {
+    const first = labelOf(o.view, ids[0]!);
     await open(ids[0]!);
     type("talk-notes", "Für die erste");
     await press(t.next);
     expect(o.view.mode).toMatchObject({ studentId: ids[1] });
-    expect(o.view.status).toEqual({ message: t.saved(shownDate(today()), labelOf(o.view, ids[0]!)), canUndo: true });
+    expect(o.view.status).toEqual({ message: "Voriges Gespräch gespeichert.", canUndo: true });
+    // The next person may be looking at the screen already.
+    expect(everything()).toContain("Voriges Gespräch gespeichert.");
+    expect(everything()).not.toContain(first);
+    expect(everything()).not.toContain(ids[0]!);
     type("talk-notes", "Für die zweite");
     await o.view.undo();
     await settle();
+    expect(everything()).not.toContain(first);
+    expect(everything()).not.toContain(ids[0]!);
     expect([saved(ids[0]!), saved(ids[1]!)]).toEqual([[], []]);
     expect(field(page(), "talk-notes").value).toBe("Für die zweite");
     await press(t.previous);
     expect(field(page(), "talk-notes").value).toBe("Für die erste");
+  });
+
+  it("leaves the name out too when the next person is opened while the talk that was left is still being saved", async () => {
+    await open(ids[0]!);
+    type("talk-notes", "Für die erste");
+    o.view.escape();
+    o.view.render();
+    await open(ids[1]!);
+    expect(o.view.status).toEqual({ message: "Voriges Gespräch gespeichert.", canUndo: true });
+  });
+
+  it("still names the person on the way back to the notes", async () => {
+    await open(ids[0]!);
+    type("talk-notes", "Für die erste");
+    o.view.escape();
+    o.view.render();
+    await settle();
+    expect(o.view.status).toEqual({ message: t.saved(shownDate(today()), labelOf(o.view, ids[0]!)), canUndo: true });
   });
 
   it("names the open talk once that was saved in the background, as undo then takes back that one", async () => {

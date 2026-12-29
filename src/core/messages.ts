@@ -1081,6 +1081,7 @@ const de = {
       discardLine: "Was du seit dem letzten Speichern eingegeben hast, geht verloren.",
       empty: "Das Gespräch ist noch leer. Wähle ein Thema oder schreibe etwas auf.",
       saved: (date: string, name: string) => `Gespräch mit ${name} vom ${date} gespeichert.`,
+      savedPrevious: "Voriges Gespräch gespeichert.",
       deleted: (date: string) => `Gespräch vom ${date} gelöscht.`,
       history: (count: number) => (count === 0 ? "Bisherige Gespräche" : `Bisherige Gespräche (${count})`),
       noHistory: "Noch kein Gespräch festgehalten.",

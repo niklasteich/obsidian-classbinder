@@ -1059,6 +1059,7 @@ export const en: Messages = {
       discardLine: "What you have entered since it was last saved will be lost.",
       empty: "The conversation is still empty. Choose a topic or write something down.",
       saved: (date: string, name: string) => `Conversation with ${name} of ${date} saved.`,
+      savedPrevious: "Previous conversation saved.",
       deleted: (date: string) => `Conversation of ${date} deleted.`,
       history: (count: number) => (count === 0 ? "Conversations so far" : `Conversations so far (${count})`),
       noHistory: "No conversation noted yet.",

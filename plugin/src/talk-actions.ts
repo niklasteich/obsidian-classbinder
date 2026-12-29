@@ -9,7 +9,7 @@ import { draftOf, talkToSave, withTalk, type TalkDraft } from "./talk-draft.js";
 import { gradesToNote } from "./talk-grades.js";
 import { labelOf } from "./lists-people.js";
 import { draftFor, freshDraft, isDraftUnsaved, isOpen, isPast, loadOpenTalk, readCourses, savedOf, talksOf } from "./talk-state.js";
-import { loadTalks, talkChanges } from "./talks-store.js";
+import { loadTalks, talkChanges, TALKS_FOLDER } from "./talks-store.js";
 import { hasContent, type Talk } from "./talks.js";
 import { shownDate, today } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
@@ -24,10 +24,15 @@ export async function openTalk(view: GradesView, talk: { studentId: string; clas
   if (!(await leaveOpenTalk(view))) return;
   await inOrder(view, async () => {
     view.talkCourses = await readCourses(view, talk.studentId);
+    // The next person may be looking on: no name of the one before.
+    if (view.status?.canUndo && isTalkStep(view)) view.status = { message: t.savedPrevious, canUndo: true };
     view.mode = { kind: "talk", ...talk };
     showFromTop(view);
   });
 }
+
+/** Whether undo would take back the saving of a talk. */
+const isTalkStep = (view: GradesView): boolean => view.undoSteps.at(-1)?.every((c) => c.path.startsWith(`${view.store!.root}/${TALKS_FOLDER}/`)) ?? false;
 
 /** Draws the talk anew with the cursor at the end of the notes; not on a phone or tablet, where the keyboard would jump up. */
 function showFromTop(view: GradesView): void {
