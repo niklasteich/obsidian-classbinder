@@ -190,6 +190,17 @@ describe("plugin: deleting a student for good", () => {
     expect(o.disk.files).toEqual(before);
   });
 
+  it("leaves the talks of somebody else alone, even when a topic is worded like the code", async () => {
+    const o = await open();
+    const path = "Store/talks/TZ547-2026-27.json";
+    const content = JSON.stringify({ ...talks("TZ547"), talks: [{ ...talks("TZ547").talks[0]!, topics: [ID] }] });
+    o.disk.files.set(path, content);
+    await o.first();
+    pressButton(t.next);
+    await o.second(ID);
+    expect(o.disk.files.get(path)).toBe(content);
+  });
+
   it("makes no backup of its own", async () => {
     const o = await open();
     const backups = () => [...o.disk.files].filter(([p]) => p.includes(".backups"));

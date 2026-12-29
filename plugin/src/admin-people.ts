@@ -97,7 +97,7 @@ function personDialog(ctx: AdminContext, c: AdminClass, m: ClassMember, lockedBe
   new FormModal(ctx.app, admin.personTitle(id), fields, text.saveChanges, async (v) => {
     // Only what was changed is written, both files in one step: all of it or nothing.
     const changes: FileChange[] = [];
-    if (lockedBecause === null && isChanged(v, "firstName", "lastName", "nickname", "email")) {
+    if (isChanged(v, "firstName", "lastName", "nickname", "email")) {
       const people = peopleWith(ctx, id, v);
       if (!(people instanceof Map)) return people;
       changes.push({ path: ctx.keyFile, content: formatKeyFile(people) });

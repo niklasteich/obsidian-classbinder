@@ -3,7 +3,6 @@
  * The register of the codes ever given out keeps the code (without a name), so nobody else gets it and an old backup cannot be mixed up.
  */
 import { STUDENT_ID_PATTERN } from "../../src/core/index.js";
-import { REGISTER_PATH } from "./store.js";
 import { storeFilesOf } from "./backup.js";
 import type { FileChange } from "./changes.js";
 import type { FileAccess } from "./file-access.js";
@@ -73,7 +72,7 @@ function settingsWithout(settings: Data, id: string): Data {
   return changed(settings, { students });
 }
 
-/** The content of a store file without the student; null removes the file, undefined means the file knows no students. */
+/** The content of a store file without the student; null removes the file, undefined means the file knows no students, or is the register, which keeps the code. */
 function without(path: string, data: unknown, id: string): unknown {
   const [folder, , file] = path.split("/");
   if (path === "settings.json" && isData(data)) return settingsWithout(data, id);
@@ -114,7 +113,7 @@ export async function erasePlan(files: FileAccess, root: string, id: string): Pr
   for (const full of (await storeFilesOf(files, root)).filter((p) => p.endsWith(".json"))) {
     const path = full.slice(root.length + 1);
     const content = (await files.read(full)) ?? "";
-    if (full === REGISTER_PATH(root) || (!names(content, id) && !isNamedAfter(path, id))) continue;
+    if (!names(content, id) && !isNamedAfter(path, id)) continue;
     let data: unknown;
     try {
       data = JSON.parse(content.replace(/^\uFEFF/, ""));

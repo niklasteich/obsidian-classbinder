@@ -191,6 +191,36 @@ describe("what was typed in a talk is not lost", () => {
     expect(saved(ids[0]!).map((talk) => talk.notes).sort()).toEqual(["Anderswo", "Eins und mehr"]);
   });
 
+  it("is not written over what another device wrote while this one was in the background, and stays in the form", async () => {
+    await savedOn(ids[0]!, today(), { notes: "Alt" });
+    await open(ids[0]!);
+    button(page(), t.edit(shownDate(today()))).click();
+    await settle();
+    type("talk-notes", "Von hier");
+    o.elsewhere(files()[0]!, (content) => content.replace("Alt", "Von dort"));
+    await saveTalkQuietly(o.view);
+    expect(saved(ids[0]!).map((talk) => talk.notes)).toEqual(["Von dort"]);
+    expect(field(page(), "talk-notes").value).toBe("Von hier");
+  });
+
+  it.each([
+    ["the button", () => press(t.save)],
+    ["the way into the background", () => saveTalkQuietly(o.view)],
+  ])("leaves a damaged file of talks as it is when saved by %s, says so and keeps the text", async (_name, save) => {
+    await savedOn(ids[0]!, today(), { notes: "Alt" });
+    const path = files()[0]!;
+    o.elsewhere(path, (content) => content.slice(0, -20));
+    const damaged = o.disk.files.get(path);
+    await o.view.loadLists();
+    await open(ids[0]!);
+    shown.length = 0;
+    type("talk-notes", "Neu");
+    await save();
+    expect(o.disk.files.get(path)).toBe(damaged);
+    expect(shown).toEqual([messages.plugin.textList.unreadable(path.slice(path.lastIndexOf("/") + 1))]);
+    expect(field(page(), "talk-notes").value).toBe("Neu");
+  });
+
   it("is only discarded after a question", async () => {
     await open(ids[0]!);
     type("talk-notes", "Wichtig");
