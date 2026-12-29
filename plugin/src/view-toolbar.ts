@@ -59,7 +59,7 @@ export function renderToolbar(view: GradesView, root: HTMLElement, table: Table)
 }
 
 /** Term, class and subject: changing one stays in the others where the new choice has them. */
-function renderChoice(view: GradesView, bar: HTMLElement): void {
+export function renderChoice(view: GradesView, bar: HTMLElement): void {
   const { course } = view.data!;
   const choice = bar.createDiv({ cls: "classbinder-choice" });
   const courses = view.store!.courses;

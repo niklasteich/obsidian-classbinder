@@ -111,7 +111,8 @@ export async function selectCourse(view: GradesView, course: Course | undefined)
   if (!course || !view.store) return;
   view.selectedId = null;
   view.onlyHints = false;
-  view.mode = { kind: "table" };
+  // Looking through the evaluations stays there; everything else leads to the table of the course.
+  if (view.mode.kind !== "stats") view.mode = { kind: "table" };
   view.undoSteps = [];
   view.status = null;
   await rememberCourse(view, course);

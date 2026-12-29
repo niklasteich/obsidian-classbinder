@@ -2,6 +2,7 @@ import type { GradesView } from "./view.js";
 import type { Table } from "./table-model.js";
 import { buildStatistics } from "./statistics.js";
 import { decimal, renderDistribution, renderLine, renderScale } from "./charts.js";
+import { renderChoice } from "./view-toolbar.js";
 import { printButton, viewSwitch } from "./view-widgets.js";
 import { shortDate } from "./view-helpers.js";
 import { text } from "./view-shared.js";
@@ -9,7 +10,9 @@ import { topicOfEntry, withTopic } from "./topic.js";
 
 export function renderStats(view: GradesView, root: HTMLElement, table: Table): void {
   const bar = root.createDiv({ cls: "classbinder-toolbar" });
-  bar.createEl("h3", { cls: "classbinder-mode-title", text: `${view.courseName()} · ${text.statsTitle}` });
+  // The choice says which course it is and the switch that this is the evaluation; the title is for screen readers.
+  bar.createEl("h3", { cls: "classbinder-sr-only", text: `${view.courseName()} · ${text.statsTitle}` });
+  renderChoice(view, bar);
   const actions = bar.createDiv({ cls: "classbinder-actions" });
   viewSwitch(view, actions, "stats");
   printButton(view, actions, "stats");
