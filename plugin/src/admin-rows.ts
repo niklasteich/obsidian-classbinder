@@ -1,5 +1,6 @@
 /** Building blocks of the administration pages: a group (small heading, optional button, a bordered box) of equal rows. */
 import { setIcon, Setting, setTooltip } from "obsidian";
+import { messages } from "../../src/core/index.js";
 
 export interface GroupAction {
   label: string;
@@ -103,4 +104,11 @@ export function pageHead(parent: HTMLElement, title: string, description: string
   const line = titles.createDiv({ cls: "classbinder-muted", text: description });
   extra?.(line);
   return head;
+}
+
+/** Archive or bring back, in the row of a list or of a set of groups. */
+export function archiveIcon(control: HTMLElement, item: { name: string; isArchived?: boolean | undefined }, onClick: () => void): void {
+  const { archive, unarchive, rowArchive, rowUnarchive } = messages.plugin.archive;
+  if (item.isArchived) rowIcon(control, "archive-restore", rowUnarchive(item.name), unarchive, onClick);
+  else rowIcon(control, "archive", rowArchive(item.name), archive, onClick);
 }

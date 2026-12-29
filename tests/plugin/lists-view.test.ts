@@ -75,17 +75,17 @@ describe("plugin: the tab Listen", () => {
     const rowOf = (root: FakeEl, name: string) => [...root.all()].find((e) => settingsOf.get(e)?.name === name)!;
     const iconsOf = (root: FakeEl, name: string) => settingsOf.get(rowOf(root, name))!.controlEl.children.map((c) => c.attrs["aria-label"]);
 
-    it("has copy, export and the bin before the arrow, as the grading keys do", () => {
+    it("has copy, export, archive and the bin before the arrow, as the grading keys do", () => {
       const root = new FakeEl("div");
       renderListsSection(fakeView().view, root as never);
-      expect(iconsOf(root, "Ausflug").filter(Boolean)).toEqual([t.rowCopy("Ausflug"), t.rowExport("Ausflug"), t.rowDelete("Ausflug")]);
+      expect(iconsOf(root, "Ausflug").filter(Boolean)).toEqual([t.rowCopy("Ausflug"), t.rowExport("Ausflug"), messages.plugin.archive.rowArchive("Ausflug"), t.rowDelete("Ausflug")]);
       expect(settingsOf.get(rowOf(root, "Ausflug"))!.controlEl.children.at(-1)!.classes.has("classbinder-row-chevron")).toBe(true);
     });
 
     it("has them in the archive card too", () => {
       const root = new FakeEl("div");
       renderListsSection(fakeView([{ ...list, isArchived: true }]).view, root as never);
-      expect(iconsOf(root, "Ausflug").filter(Boolean)).toEqual([t.rowCopy("Ausflug"), t.rowExport("Ausflug"), t.rowDelete("Ausflug")]);
+      expect(iconsOf(root, "Ausflug").filter(Boolean)).toEqual([t.rowCopy("Ausflug"), t.rowExport("Ausflug"), messages.plugin.archive.rowUnarchive("Ausflug"), t.rowDelete("Ausflug")]);
     });
 
     it("opens the form of a copy without opening the list", () => {
@@ -125,6 +125,18 @@ describe("plugin: the tab Listen", () => {
     renderListsSection(fakeView([toggleDone(list, "AB123", "c1"), other], { filter: "*" }).view, all as never);
     expect(settingNames(all)).toEqual(expect.arrayContaining(["Ausflug", "Buch"]));
     expect(settingDescriptions(all).some((d) => d.startsWith(t.rowClass("BY25")))).toBe(true);
+  });
+
+  it("archives a list in its row and brings it back there", async () => {
+    const { archive } = messages.plugin;
+    for (const [stored, label, isArchived] of [[list, archive.rowArchive("Ausflug"), true], [{ ...list, isArchived: true }, archive.rowUnarchive("Ausflug"), undefined]] as const) {
+      const { view, writes } = fakeView([stored]);
+      const root = new FakeEl("div");
+      renderListsSection(view, root as never);
+      root.all().find((e) => e.attrs["aria-label"] === label)!.fire("click");
+      await vi.waitFor(() => expect(writes).toHaveLength(1));
+      expect((JSON.parse(writes[0]![0]!.content!) as { isArchived?: boolean }).isArchived).toBe(isArchived);
+    }
   });
 
   it("puts archived lists in their own card below the lists, only when there are some", () => {
@@ -277,7 +289,7 @@ describe("plugin: the page of a list", () => {
     const root = new FakeEl("div");
     renderListsSection(page().view, root as never);
     const names = root.all().map((e) => e.attrs["aria-label"]);
-    for (const label of [t.page.print, t.page.exportCsv, t.page.archive, t.page.delete]) expect(names).toContain(label);
+    for (const label of [t.page.print, t.page.exportCsv, t.page.delete]) expect(names).toContain(label);
     expect(names).not.toContain(t.rowCopy("Ausflug"));
     expect(root.all().find((e) => e.classes.has("classbinder-back"))!.all().map((e) => e.textContent)).toContain(t.back);
   });

@@ -276,8 +276,12 @@ describe("the tab Gruppen", () => {
     expect(files()).toHaveLength(2);
     const copy = o.view.groups.sets.find((s) => s.name === t.copyName("Projekt"))!;
     expect(copy.groups.flatMap((g) => g.members)).toEqual([]);
-    await press(labelled(page(), t.page.archive));
+    o.view.mode = { kind: "groups" };
+    await press(labelled(page(), messages.plugin.archive.rowArchive(copy.name)));
     expect(texts(page())).toContain(t.archiveCard);
+    expect(o.view.status?.canUndo).toBe(true);
+    await press(labelled(page(), messages.plugin.archive.rowUnarchive(copy.name)));
+    expect(texts(page())).not.toContain(t.archiveCard);
     await press(labelled(page(), t.rowDelete(copy.name)));
     pressButton(t.page.deleteConfirm);
     await settle();
@@ -519,7 +523,7 @@ describe("the page while the class may see it", () => {
     await create();
     await press(byText(page(), t.page.distribute));
     const keys = page().all().map((e) => e.attrs["data-key"]).filter((k) => k?.startsWith("action:"));
-    expect(keys).toEqual(["edit", "wheel", "show", "print", "archive", "delete", "mix", "jobs", "reset"].map((k) => `action:${k}`));
+    expect(keys).toEqual(["edit", "wheel", "show", "print", "delete", "mix", "jobs", "reset"].map((k) => `action:${k}`));
   });
 
   it("names new groups after the day, the second ones with a number", () => {

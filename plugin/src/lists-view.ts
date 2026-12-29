@@ -1,7 +1,7 @@
 /** The tab "Listen": tick lists per class, and the page of one list. */
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { actionButton, backBar, group, groupNote, navRow, pageHead, rowIcon } from "./admin-rows.js";
+import { actionButton, archiveIcon, backBar, group, groupNote, navRow, pageHead, rowIcon } from "./admin-rows.js";
 import { chosenClass, classField, classNames, withClass } from "./class-choice.js";
 import { ConfirmModal } from "./form-modal.js";
 import { ListFormModal } from "./list-form.js";
@@ -106,6 +106,7 @@ function listRow(view: GradesView, box: HTMLElement, list: Checklist, showClass:
       overdueSign(control, standing);
       rowIcon(control, "copy", t.rowCopy(list.name), t.rowCopyTooltip, () => copyList(view, list));
       rowIcon(control, "download", t.rowExport(list.name), t.page.exportCsv, () => exportList(view, list));
+      archiveIcon(control, list, () => archiveList(view, list));
       rowIcon(control, "trash-2", t.rowDelete(list.name), t.page.delete, () => deleteList(view, list));
     },
   });
@@ -181,7 +182,7 @@ async function save(view: GradesView, id: string, change: (list: Checklist) => C
 
 function archiveList(view: GradesView, list: Checklist): void {
   const next = ({ isArchived: _was, ...rest }: Checklist): Checklist => (list.isArchived ? rest : { ...rest, isArchived: true });
-  void save(view, list.id, next, list.isArchived ? t.page.unarchived(list.name) : t.page.archived(list.name)).then(() => leaveListPage(view));
+  void save(view, list.id, next, list.isArchived ? t.page.unarchived(list.name) : t.page.archived(list.name));
 }
 
 function deleteList(view: GradesView, list: Checklist): void {
@@ -212,7 +213,6 @@ function renderListPage(view: GradesView, root: HTMLElement, id: string): void {
   const icon = (label: string, name: string, onClick: () => void) => button(view, actions, { label, icon: name, square: true, tooltip: label, onClick });
   icon(t.page.print, "printer", () => openListPrint(view, list, printPeople(view, list), namesShown(view)));
   icon(t.page.exportCsv, "download", () => exportList(view, list));
-  icon(list.isArchived ? t.page.unarchive : t.page.archive, list.isArchived ? "archive-restore" : "archive", () => archiveList(view, list));
   icon(t.page.delete, "trash-2", () => deleteList(view, list));
   const people = peopleOf(view, list);
   const shown = view.listFilter === "open" ? people.filter((p) => p.isCurrent && !isDone(list, p.studentId)) : people;

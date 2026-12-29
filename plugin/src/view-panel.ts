@@ -30,6 +30,8 @@ function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
   });
   const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
   button(view, panelActions, { label: text.conversation.open, icon: "presentation", onClick: () => void view.plugin.openConversation(row.studentId) });
+  button(view, panelActions, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
+  talkButton(view, panelActions, row.studentId);
   button(view, panelActions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => exportDataSheets(view, row.studentId) });
 }
 
@@ -78,14 +80,12 @@ export function renderPanel(view: GradesView, body: HTMLElement, row: Row): void
     setIcon(line.createSpan({ cls: "classbinder-hint-icon" }), "info");
     line.createSpan({ text: text.noEntriesYet });
     renderRemarks(view, panel, row);
-    renderNote(view, panel, row);
     return;
   }
   renderPanelHints(panel, row);
   const lesson = view.lessonCategory();
   if (lesson) renderTrend(view, panel, row, lesson);
   renderRemarks(view, panel, row);
-  renderNote(view, panel, row);
   renderDerivation(view, panel, row);
   renderEntryList(view, panel, row);
 }
@@ -137,13 +137,6 @@ export function renderDerivation(view: GradesView, panel: HTMLElement, row: Row)
 function remarksOf(view: GradesView, studentId: string) {
   const { course, remarks } = view.data!;
   return remarks.filter((r) => r.studentId === studentId && r.courseId === course.id).sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function renderNote(view: GradesView, panel: HTMLElement, row: Row): void {
-  panel.createEl("h4", { text: text.notes.title });
-  const actions = panel.createDiv({ cls: "classbinder-panel-actions" });
-  button(view, actions, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => writeStudentNote(view, row.studentId) });
-  talkButton(view, actions, row.studentId);
 }
 
 export function renderRemarks(view: GradesView, panel: HTMLElement, row: Row): void {

@@ -540,9 +540,6 @@ const de = {
       weightsCustom: "Eigene Gewichtung",
       adjustWeightsOf: (subject: string, term: string) => `Gewichtung für ${subject} im ${term} anpassen`,
     },
-    notes: {
-      title: "Notiz",
-    },
     resultsImport: {
       button: "Aus CSV füllen",
       buttonTooltip: "Ergebnisse aus einer CSV-Datei in die Tabelle eintragen",
@@ -649,8 +646,6 @@ const de = {
         rowCleared: (who: string) => `Haken von ${who} entfernt.`,
         rowDone: "vollständig abgehakt",
         edit: "Bearbeiten",
-        archive: "Archivieren",
-        unarchive: "Wieder aktivieren",
         delete: "Löschen",
         print: "Drucken / PDF",
         exportCsv: "Als CSV exportieren",
@@ -821,8 +816,6 @@ const de = {
         edit: "Gruppeneinstellungen",
         reset: "Zurücksetzen",
         print: "Drucken / PDF",
-        archive: "Archivieren",
-        unarchive: "Wieder aktivieren",
         delete: "Löschen",
         absentToday: (count: number) => (count === 1 ? "1 fehlt heute" : `${count} fehlen heute`),
         allOpen: "Noch alles offen.",
@@ -1073,6 +1066,12 @@ const de = {
           remove: (text: string) => `Thema löschen: ${text}`,
         },
       },
+    },
+    archive: {
+      archive: "Archivieren",
+      unarchive: "Wieder aktivieren",
+      rowArchive: (name: string) => `Archivieren: ${name}`,
+      rowUnarchive: (name: string) => `Wieder aktivieren: ${name}`,
     },
     notesTab: {
       classGroup: "Klasse",

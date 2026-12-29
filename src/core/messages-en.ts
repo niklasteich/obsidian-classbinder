@@ -523,9 +523,6 @@ export const en: Messages = {
       weightsCustom: "Own weighting",
       adjustWeightsOf: (subject: string, term: string) => `Adjust weighting for ${subject} in ${term}`,
     },
-    notes: {
-      title: "Note",
-    },
     resultsImport: {
       button: "Fill from CSV",
       buttonTooltip: "Enter results from a CSV file into the table",
@@ -632,8 +629,6 @@ export const en: Messages = {
         rowCleared: (who: string) => `Ticks of ${who} removed.`,
         rowDone: "completely ticked",
         edit: "Edit",
-        archive: "Archive",
-        unarchive: "Reactivate",
         delete: "Delete",
         print: "Print / PDF",
         exportCsv: "Export as CSV",
@@ -804,8 +799,6 @@ export const en: Messages = {
         edit: "Group settings",
         reset: "Reset",
         print: "Print / PDF",
-        archive: "Archive",
-        unarchive: "Use again",
         delete: "Delete",
         absentToday: (count: number) => `${count} absent today`,
         allOpen: "Everybody is still open.",
@@ -1054,6 +1047,12 @@ export const en: Messages = {
           remove: (text: string) => `Delete topic: ${text}`,
         },
       },
+    },
+    archive: {
+      archive: "Archive",
+      unarchive: "Reactivate",
+      rowArchive: (name: string) => `Archive: ${name}`,
+      rowUnarchive: (name: string) => `Reactivate: ${name}`,
     },
     notesTab: {
       classGroup: "Class",

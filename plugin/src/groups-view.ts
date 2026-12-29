@@ -1,7 +1,7 @@
 /** The tab "Gruppen": the sets of groups per class, and the way to the page of one set and to the rules of a class. */
 import { Notice } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { group, groupNote, navRow, rowIcon } from "./admin-rows.js";
+import { archiveIcon, group, groupNote, navRow, rowIcon } from "./admin-rows.js";
 import { chosenClass, classField, classNames, withClass } from "./class-choice.js";
 import { mustBeSaved } from "./dialog-save.js";
 import { ConfirmModal, FormModal } from "./form-modal.js";
@@ -58,7 +58,7 @@ export function renderGroupsSection(view: GradesView, root: HTMLElement): void {
   if (setId !== undefined) {
     const set = setOf(view, setId);
     if (!set) return back();
-    return renderGroupsPage(view, root, set, { back, edit: () => editSet(view, set), remove: () => deleteSet(view, set), archive: () => archiveSet(view, set), openRules: () => show(view, { kind: "groups", setId, rulesOf: set.className }) });
+    return renderGroupsPage(view, root, set, { back, edit: () => editSet(view, set), remove: () => deleteSet(view, set), openRules: () => show(view, { kind: "groups", setId, rulesOf: set.className }) });
   }
   const names = classNames(view, view.groups.sets);
   classField(view, root, names, { label: lists.classLabel, all: lists.allClasses });
@@ -95,6 +95,7 @@ function setRow(view: GradesView, box: HTMLElement, stored: GroupSet, showClass:
     extras: (control) => {
       rowIcon(control, "ferris-wheel", t.rowWheel(set.name), t.page.wheel, () => openWheel(view, set));
       rowIcon(control, "copy", t.rowCopy(set.name), t.copyTooltip, () => copySet(view, set));
+      archiveIcon(control, set, () => archiveSet(view, set));
       rowIcon(control, "trash-2", t.rowDelete(set.name), t.page.delete, () => deleteSet(view, set));
     },
   });
@@ -154,7 +155,7 @@ function editSet(view: GradesView, set: GroupSet): void {
 
 function archiveSet(view: GradesView, set: GroupSet): void {
   const change = ({ isArchived: _was, ...rest }: GroupSet): GroupSet => (set.isArchived ? rest : { ...rest, isArchived: true });
-  void changeSet(view, set.id, change, set.isArchived ? t.status.unarchived(set.name) : t.status.archived(set.name)).then((outcome) => outcome === "saved" && toOverview(view));
+  void changeSet(view, set.id, change, set.isArchived ? t.status.unarchived(set.name) : t.status.archived(set.name));
 }
 
 function toOverview(view: GradesView): void {

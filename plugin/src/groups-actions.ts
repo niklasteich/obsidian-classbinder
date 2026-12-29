@@ -21,7 +21,6 @@ export interface PageActions {
   back: () => void;
   edit: () => void;
   remove: () => void;
-  archive: () => void;
   openRules: () => void;
 }
 
@@ -64,7 +63,6 @@ export function drawActions(view: GradesView, head: HTMLElement, set: GroupSet, 
   const icons = bar.createDiv({ cls: "classbinder-groups-icons" });
   if (isComplete) draw(icons, { key: "show", label: t.page.show, icon: "presentation", onClick: () => showGroups(view, set) }, "icon");
   if (isDrawn) draw(icons, { key: "print", label: t.page.print, icon: "printer", onClick: () => openGroupsPrint(view, set) }, "icon");
-  draw(icons, { key: "archive", label: set.isArchived ? t.page.unarchive : t.page.archive, icon: set.isArchived ? "archive-restore" : "archive", onClick: actions.archive }, "icon");
   draw(icons, { key: "delete", label: t.page.delete, icon: "trash-2", onClick: actions.remove }, "icon");
 }
 
