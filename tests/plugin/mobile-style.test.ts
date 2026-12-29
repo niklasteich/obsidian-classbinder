@@ -33,4 +33,8 @@ describe("the look on a phone", () => {
     expect(rule("body .suggestion-container.classbinder-suggest")).toContain("box-sizing: border-box");
     expect(rule("body .suggestion-container.classbinder-suggest")).toContain("calc(100vw - var(--classbinder-suggest-right)");
   });
+
+  it("gives the date fields of a dialog the height of the other fields: Obsidian leaves them at 27 px", () => {
+    expect(rule('body.is-mobile .classbinder-modal input[type="date"]')).toContain("min-height: 44px");
+  });
 });

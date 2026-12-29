@@ -1029,6 +1029,11 @@ body.is-mobile .classbinder-row th {
   min-height: 44px;
 }
 
+/* Obsidian leaves the date fields of a dialog at 27 px, next to text fields of 44 px. */
+body.is-mobile .classbinder-modal input[type="date"] {
+  min-height: 44px;
+}
+
 /* The box of a tick stays a square in every page and dialog: Obsidian stretches the fields of a phone's dialogs, and the rule above makes fields 44 px high. */
 body.is-mobile :is(.classbinder-view, .classbinder-modal) input[type="checkbox"] {
   /* The tick inside is as large as this says. */
