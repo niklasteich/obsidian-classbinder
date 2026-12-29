@@ -13,17 +13,25 @@ Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem 
 
 3. Prüfe oben das **Datum**. Es steht auf heute. Willst du eine frühere Stunde nachtragen oder ändern, wähle ihr Datum; die Noten dieses Tages werden geladen.
 4. Klicke in jeder Zeile auf die Note von 1 bis 6. Die gewählte Note ist farbig hinterlegt. Ein zweiter Klick auf dieselbe Note nimmt sie wieder weg.
-5. Für eine Bemerkung klicke rechts in der Zeile auf das Sprechblasen-Symbol, schreib den Text und drücke die Eingabetaste. Mit Esc brichst du ab.
+5. Für eine Bemerkung klicke rechts in der Zeile auf das Sprechblasen-Symbol, schreib den Text und drücke die Eingabetaste. Mit Esc brichst du ab. Unter dem Feld stehen **Textbausteine** zum Antippen (siehe unten).
 6. Fehlt jemand entschuldigt, klicke in der Zeile auf den Knopf **E** hinter der 6 (oder drücke E). Er ist ein Schalter: eingeschaltet ist er gefüllt und die Noten 1 bis 6 der Zeile sind blass und durchgestrichen, ein zweiter Klick nimmt die Entschuldigung zurück. Die durchgestrichenen Noten bleiben anklickbar: Ein Klick auf eine Note setzt sie und hebt die Entschuldigung auf. Eine gesetzte Note nimmst du zurück, indem du sie noch einmal anklickst oder Entf drückst.
 7. Klicke oben rechts auf **Fertig**. Du bist wieder in der Notentabelle.
 
-![Stunde benoten: je Zeile die Knöpfe 1 bis 6, der bisherige Schnitt und die Bemerkung](bilder/lesson.png)
+![Stunde benoten: je Zeile die Knöpfe 1 bis 6, der bisherige Schnitt und die Bemerkung, bei einer Person das offene Feld mit Textbausteinen](bilder/lesson.png)
 
 Jede Eingabe ist sofort gespeichert. Einen Knopf zum Speichern gibt es nicht. Unten bestätigt eine Zeile, was zuletzt gespeichert wurde; **Rückgängig** nimmt es zurück.
 
 ![Unterer Rand der Ansicht: Meldung „Bemerkung zu Testperson 08 gespeichert.“ und der Knopf „Rückgängig“](bilder/lesson-end.png)
 
 In Fächern mit Notenpunkten (Q1/Q2) gibst du die Mitarbeit genauso mit 1 bis 6 ein; Classbinder rechnet sie in Punkte um (siehe [Seite 6](06-so-entsteht-die-note.md#fächer-mit-notenpunkten)).
+
+## Textbausteine für Bemerkungen
+
+Was du oft notierst, musst du nicht jedes Mal tippen: Unter dem Bemerkungsfeld stehen Textbausteine wie „Hilft anderen“ oder „Material fehlt“. Ein Klick setzt den Text in die Bemerkung, ein zweiter nimmt ihn wieder heraus. Mehrere Bausteine und eigener Text lassen sich mischen.
+
+![Offenes Bemerkungsfeld einer Person mit fünf Textbausteinen darunter, einer davon gewählt](bilder/snippets.png)
+
+Die Liste pflegst du unter **Verwaltung › Noten** bei **Textbausteine**: anlegen, umbenennen, löschen und am Griff in eine andere Reihenfolge ziehen. Bemerkungen, die schon gespeichert sind, ändern sich dadurch nicht.
 
 ## Schneller mit der Tastatur
 
@@ -70,7 +78,7 @@ Auf der Liste stehen nur die Namen der Personen, die heute zur Klasse gehören, 
 
 - Neben jeder Zeile steht **Schnitt**: der Schnitt aller Mitarbeitsnoten in diesem Fach bis heute, die neue Note eingerechnet.
 - In der Notentabelle zeigt die Spalte **Mitarbeit** den neuen Wert, und die Note und die Endnote sind neu berechnet.
-- Bemerkungen siehst du später in der Gesprächsansicht. Ins PDF kommen sie nur, wenn du das beim Export auswählst.
+- Bemerkungen siehst du später in der Notenansicht und beim Gespräch mit der Person ([Seite 7](07-gespraech-auswertung-pdf.md#gespräche-festhalten)). Ins PDF kommen sie nur, wenn du das beim Export auswählst.
 
 ## Stolperstellen
 

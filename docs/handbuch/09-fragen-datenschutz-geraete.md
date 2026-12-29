@@ -5,8 +5,10 @@
 - **Alles bleibt bei dir.** Classbinder speichert nur in deinem Vault. Es hat keinen Server, schickt keine Daten weg und zählt nichts mit.
 - **Noten ohne Namen.** In den Notendaten steht je Person nur ein zufälliges Kürzel wie „GV390“. Die Namen stehen allein in der Schlüsseldatei.
 - **Namen ausblenden.** Vor dem Beamer blendet das durchgestrichene Auge in der Notentabelle alle Namen aus.
-- **Freitexte.** Bemerkungen und Notizen enthalten nur dann Namen, wenn du sie hineinschreibst. Schreibe dort keine Namen anderer Personen und keine Gesundheitsangaben.
+- **Freitexte.** Bemerkungen, Gespräche und Notizen enthalten nur dann Namen, wenn du sie hineinschreibst. Schreibe dort keine Namen anderer Personen und keine Gesundheitsangaben.
 - **Gruppen.** Konstellationsregeln („Nicht zusammen“) sind sensible Angaben. Gespeichert werden nur Kürzel, nie ein Grund, und die Klasse bekommt sie nie zu sehen ([Seite 11](11-gruppen.md#konstellationsregeln)).
+- **Gespräche.** Sie stehen unter dem Kürzel in der Datenablage und kommen in keinen Ausdruck oder Export ([Seite 7](07-gespraech-auswertung-pdf.md#gespräche-festhalten)).
+- **Löschen.** Eine Person lässt sich mit allen Daten endgültig löschen; was dabei bestehen bleibt, steht auf [Seite 2](02-klassen-und-schueler.md#eine-person-löschen).
 - **Import.** Aus einer Untis-Liste übernimmt Classbinder nur Name, Klasse, Eintritt, Austritt und E-Mail. Die Datei selbst wird nicht gespeichert.
 
 Bevor du echte Noten einträgst, kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Mehr dazu steht in [Datenschutz](../datenschutz.md).
@@ -17,9 +19,9 @@ Classbinder läuft am Computer, auf dem Tablet und auf dem Handy. Was überall g
 
 | Funktion | Computer | Tablet und Handy |
 |---|---|---|
-| Notentabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, Gesprächsansicht | ✓ | ✓ |
+| Notentabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, Notenansicht, Gespräche | ✓ | ✓ |
 | Gruppen bilden, Glücksrad, Gruppen anzeigen | ✓ | ✓ |
-| Gesprächsansicht in eigenem Fenster | ✓ | – |
+| Notenansicht in eigenem Fenster | ✓ | – |
 | Import aus CSV | ✓ | ✓ |
 | Namen aus einer Schlüsseldatei **im** Vault | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults | ✓ | – (nur Kürzel) |

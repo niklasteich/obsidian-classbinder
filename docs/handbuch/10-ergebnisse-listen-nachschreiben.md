@@ -34,7 +34,7 @@ Wichtig zu wissen:
 
 Eine **Liste** hakt für eine Klasse ab, wer etwas erledigt hat: Zettel abgegeben, Geld für den Ausflug bezahlt, Buch mitgebracht. Du findest sie im Reiter **Listen** (Noten · Notizen · Listen · Verwaltung). Oben wählst du eine **Klasse** oder **Alle Klassen**. Eine Liste hängt nur an ihrer Klasse, nicht an einem Halbjahr oder Schuljahr; ein Datum schreibst du am besten in den Namen.
 
-![Reiter „Listen“: vier Listen, eine davon überfällig, darunter das Archiv; jede Zeile hat Symbole zum Kopieren, Exportieren und Löschen](bilder/lists-overview.png)
+![Reiter „Listen“: vier Listen, eine davon überfällig, darunter das Archiv; jede Zeile hat Symbole zum Kopieren, Exportieren, Archivieren und Löschen](bilder/lists-overview.png)
 
 ### Eine Liste anlegen
 
@@ -70,11 +70,11 @@ Eine Liste mit Beträgen ist eine **Strichliste, keine Kasse**: Classbinder zäh
 - **Bearbeiten:** Name, Spalten, Bemerkungen und Personen ändern. Entfernst du eine Spalte, in der schon Haken stehen, fragt Classbinder vorher; die Haken gehen mit der Spalte verloren.
 Die Knöpfe oben rechts tragen nur ein Symbol; der Name erscheint beim Darüberfahren.
 
-- **Kopieren:** Das Symbol mit den zwei Blättern („Kopieren (ohne Einträge)“) steht in der Zeile der Übersicht (vor Exportieren und Papierkorb, wie bei den Notenschlüsseln); in der geöffneten Liste gibt es sie nicht. Es öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
+- **Kopieren:** Das Symbol mit den zwei Blättern („Kopieren (ohne Einträge)“) steht in der Zeile der Übersicht (vor Exportieren, Archivieren und Papierkorb, wie bei den Notenschlüsseln); in der geöffneten Liste gibt es sie nicht. Es öffnet den Dialog „Liste kopieren“, gefüllt mit Name, Spalten samt Beträgen und der Einstellung zu den Bemerkungen; auch bei archivierten Listen. Du kannst die **Klasse** wählen (nicht archivierte Klassen, vorgewählt ist die der Vorlage; die Personen kommen aus der gewählten Klasse), das **Fälligkeitsdatum** bleibt leer, und alles lässt sich vor dem Anlegen ändern. Erst **Anlegen** speichert, danach öffnet sich die neue Liste; **Abbrechen** legt nichts an. Die Kopie ist eine eigene Liste ohne Haken, Bemerkungstexte und Archivstatus; die Vorlage bleibt unverändert. So brauchst du eine wiederkehrende Liste („Ausflug“) nicht jedes Mal neu aufzubauen.
 
   ![Dialog „Liste kopieren“ mit Name, Klasse, Fälligkeit und den Spalten der Vorlage](bilder/list-copy.png)
 
-- **Archivieren:** Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt dich das Symbol „Wieder aktivieren“ zurück.
+- **Archivieren:** Das Symbol mit der Kiste steht in der Zeile der Übersicht. Die Liste wandert aus der Gruppe **Listen** in die Gruppe **Archiv** darunter (sie erscheint nur, wenn etwas archiviert ist). Dort holt das Symbol „Wieder aktivieren“ sie zurück.
 - **Löschen:** nach einer Rückfrage; **Rückgängig** holt die Liste zurück. Den Papierkorb gibt es auch schon in der Zeile der Übersicht.
 - **Als CSV exportieren:** das Symbol mit dem Pfeil nach unten, in der Zeile der Übersicht und oben in der geöffneten Liste, öffnet einen Dialog, danach fragt das System nach dem Speicherort. Die Datei ist für Excel gedacht (Semikolon, UTF-8). Du wählst:
   - **Personen:** Name und Kürzel (zwei Spalten), nur Name oder nur Kürzel. Namen gibt es nur, wenn die Schlüsseldatei geladen und die Namen eingeblendet sind; sonst bleibt „Nur Kürzel“.

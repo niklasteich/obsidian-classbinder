@@ -49,10 +49,12 @@ Einmal am Tag sichert Classbinder beim Öffnen alle Noten in einen versteckten O
 
 ## Stolperstellen
 
+- **Eine Sicherung aus Version 1.7 oder älter kennt keine Gespräche.** Stellst du sie wieder her, sind Gespräche, Themen und Textbausteine danach weg. Vorher legt Classbinder eine Sicherung des jetzigen Stands an; aus ihr oder mit **Rückgängig** holst du sie zurück.
+- **Gelöschte Personen kommen mit einer alten Sicherung zurück,** aber ohne Namen ([Seite 2](02-klassen-und-schueler.md#eine-person-löschen)).
 - **Die Schlüsseldatei mit den Namen ist in keiner Sicherung.** Sichere sie selbst, z. B. zusammen mit deinem Vault. Ohne sie siehst du nur Kürzel.
 - **Sicherungen liegen im selben Vault.** Geht der Rechner verloren, sind sie mit weg. Sichere den Vault deshalb auch woandershin, so wie es deine Schule erlaubt.
 - **Kein Vorhalbjahr zu sehen.** Die Vornote kommt nur aus dem 1. Halbjahr desselben Schuljahres und nur, wenn du beim Anlegen „Endnoten als Vorhalbjahr übernehmen“ angehakt hast.
 
 ---
 
-[← 7 Notengespräch, Auswertung und PDF](07-gespraech-auswertung-pdf.md) · [Startseite](README.md) · [Weiter: 9 Häufige Fragen →](09-fragen-datenschutz-geraete.md)
+[← 7 Gespräche, Auswertung und PDF](07-gespraech-auswertung-pdf.md) · [Startseite](README.md) · [Weiter: 9 Häufige Fragen →](09-fragen-datenschutz-geraete.md)

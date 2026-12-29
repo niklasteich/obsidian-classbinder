@@ -108,7 +108,11 @@ Nimmst du den Haken bei **Nachnamen mitdrucken** weg, stehen auf dem Blatt nur V
 
 ## Kopieren, archivieren, löschen
 
-Auf der Startseite des Reiters kopierst du Gruppen ohne ihre Einteilung, etwa für die nächste Stunde. **Archivieren** räumt sie in eine eigene Karte weg, von dort holst du sie zurück. **Löschen** fragt nach und lässt sich rückgängig machen.
+Auf der Startseite des Reiters stehen in jeder Zeile die Symbole für Glücksrad, Kopieren, Archivieren und Löschen.
+
+![Startseite des Reiters „Gruppen“: drei Einteilungen, jede Zeile mit Symbolen für Glücksrad, Kopieren, Archivieren und Löschen](bilder/groups-overview.png)
+
+**Kopieren** übernimmt Gruppen ohne ihre Einteilung, etwa für die nächste Stunde. **Archivieren** räumt sie in eine eigene Karte weg, von dort holst du sie zurück. **Löschen** fragt nach und lässt sich rückgängig machen.
 
 ---
 

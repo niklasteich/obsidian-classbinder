@@ -6,7 +6,7 @@ Eine lokale Notenverwaltung für Lehrkräfte, gebaut als [Obsidian](https://obsi
 
 **Classbinder ist für Berufskollegs in NRW eingerichtet und dort sofort nutzbar. Notenschlüssel, Gewichtungen und die Namen der Bereiche lassen sich frei anpassen, sodass auch andere berufliche Schulen und Schulformen damit arbeiten können.** Fest sind vier Bereiche je Fach (Schriftliches, zwei Teilleistungen, Mitarbeit), Halbjahre sowie Noten 1–6 oder Punkte 0–15. Alles andere, vom Notenschlüssel über die Gewichtungen bis zu den Namen, stellst du selbst ein; ein Schlüssel kann sogar in Prozent rechnen (wie der IHK-Schlüssel) und die Note erst am Ende geben. Weitere Schulformen sind geplant ([Ausblick](#ausblick)).
 
-**Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
+**[Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
 
 [![CI](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
@@ -59,14 +59,24 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 **Stunde benoten**
 
-![Stunde benoten: eine Mitarbeitsnote je Person, laufender Schnitt und Bemerkung](docs/assets/lesson.png)
+![Stunde benoten: eine Mitarbeitsnote je Person, laufender Schnitt und ein offenes Bemerkungsfeld mit Textbausteinen](docs/assets/lesson.png)
 
-- Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
+- Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person. **Textbausteine** wie „Hilft anderen“ stehen unter dem Feld und lassen sich antippen; die Liste pflegst du unter *Verwaltung › Noten*.
 - Mitarbeitsverlauf je Person als kleines Diagramm.
 - **Mitarbeitsliste zum Ausdrucken** (PDF, A4): Klasse, Fach und Halbjahr, ein leeres Datumsfeld und die Namen; als Stundenblatt mit Notenziffern zum Einkreisen, „E“ und Bemerkung oder als Sammelblatt für bis zu 16 Stunden mit je einer leeren Spalte für eigene Zeichen oder Noten. Ohne Noten oder Kürzel neben den Namen; zum Nachtragen unter „Stunde benoten“.
-- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: die Benotung als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrer eingestellten Gewichtung; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
+- Notenansicht zum gemeinsamen Ansehen mit einer Schülerin oder einem Schüler: die Benotung als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrer eingestellten Gewichtung; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
 
-![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
+![Notenansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
+
+**Gespräche**
+
+![Gespräch mit einer Person: links Notenstand und Bemerkungen seit dem letzten Gespräch, rechts Themen, Mitschrift, Ziele vom letzten Mal und neue Ziele](docs/assets/talk.png)
+
+- Halte Gespräche mit Datum, Themen zum Antippen, Mitschrift und Zielen fest. Die Ziele vom letzten Mal stehen direkt über den neuen.
+- Daneben siehst du die Noten aller Fächer, die du in dieser Klasse unterrichtest, im Vergleich zum letzten Gespräch, und die Bemerkungen aus den Stunden seitdem. Der heutige Notenstand wird auf Wunsch mit festgehalten.
+- *Verbergen* nimmt Noten, Bemerkungen, alte Ziele und bisherige Gespräche mit einem Klick vom Bildschirm, wenn jemand mitschaut.
+- Bisherige Gespräche stehen darunter, das neueste oben, und lassen sich ändern oder löschen. Die Liste der Schülerinnen und Schüler zeigt das letzte Gespräch und sortiert auf Wunsch nach der längsten Pause.
+- Gespräche liegen unter dem Kürzel in der Datenablage und sind in den Sicherungen. In der Notenansicht, im Druck, im PDF und in Exporten kommen sie nicht vor.
 
 **Notizen**
 
@@ -85,11 +95,14 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - **Nachschreibliste:** im Druckdialog der Noten („Nachschreibliste“): entsteht aus den Eingaben, ohne Pflege: wer bei einer schriftlichen Leistung oder Teilleistung entschuldigt war und noch kein Ergebnis hat, für die Klasse (alle Fächer) oder für alle Klassen. Wer nicht aufs Blatt soll, wählst du ab; die Auswahl wird nicht gespeichert.
 - **Ergebnisse aus einer CSV-Datei:** „Aus CSV füllen“ in der Eingabe einer Leistung füllt die Tabelle aus einer CSV-Datei mit Kürzel oder Name und Wert (das Kürzel ist der eindeutige Weg). Unklare Zeilen werden aufgeführt und von dir entschieden, Vorhandenes wird nie stillschweigend überschrieben, und gespeichert wird erst mit „Ergebnisse speichern“.
 
-![Abhakliste einer Klasse: eine Zeile je Person, Spalten zum Abhaken, überfälliges Fälligkeitsdatum, Schaltflächen zum Bearbeiten, Drucken, Exportieren, Archivieren und Löschen](docs/assets/lists.png)
+![Abhakliste einer Klasse: eine Zeile je Person, Spalten zum Abhaken, überfälliges Fälligkeitsdatum, Schaltflächen zum Bearbeiten, Drucken, Exportieren und Löschen](docs/assets/lists.png)
 
 **Gruppen**
 
 - **Gruppen einer Klasse** (eigener Reiter „Gruppen“): Größe wählen, dann alle mit einem Klick verteilen und mischen, Personen von Gruppe zu Gruppe ziehen oder sie vor der Klasse mit dem **Glücksrad** auslosen: Name für Name, im ganzen Fenster. Wer schon eine Gruppe hat, bleibt darin; gezeigt werden trotzdem alle Namen.
+
+![Glücksrad mit den Namen der Klasse, daneben die Gruppen, die sich nach und nach füllen](docs/assets/wheel.png)
+
 - **Konstellationsregeln** je Klasse: nicht zusammen, zusammen, gleichmäßig verteilen, andere Gruppen als zuletzt. Doppelte und widersprüchliche Einträge werden abgelehnt. Was Vorrang hat, legst du einmal fest. *Das sind sensible Angaben:* Gespeichert werden nur Kürzel, nach einem Grund wird nicht gefragt, und sie erscheinen nie beim Glücksrad, beim Anzeigen vor der Klasse, im Druck oder in einem Export. Auf der Seite der Gruppen steht, welche Regel nicht aufging, nie, um wen es geht.
 - **Abwesenheiten** je Einteilung und nur für heute, nur auf dem Gerät gemerkt: Wer fehlt, wird weder gemischt noch ausgelost und bekommt am Ende eine Gruppe.
 - **Rollen** wie Zeitwächter:in oder Präsentator:in, je Gruppe zufällig oder von Hand vergeben, aus deiner eigenen Liste.
@@ -104,7 +117,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 **Überblick und Auswertung**
 - Hinweise je Person (fehlende Leistungen, auffällige Ergebnisse) und je Kurs.
-- Auswertung: Notenverteilung, Schnitte, Mitarbeit im Zeitverlauf.
+- Auswertung: Notenverteilung, Schnitte, Mitarbeit im Zeitverlauf; Halbjahr, Klasse und Fach wählst du direkt dort.
 
 ![Auswertung: Endnoten, Kursschnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung](docs/assets/stats.png)
 
@@ -113,6 +126,8 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Ordner und Dateien (Datenablage, Schlüsseldatei, PDF-Ordner) trägst du in ein Feld mit Vorschlagsliste ein oder wählst sie mit *Auswählen …*. *Daten neu laden* liest Änderungen ein, die außerhalb von Classbinder an den Dateien passiert sind.
 - Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent; die Bezeichnungen der Noten stellst du einmal für alle Schlüssel ein) und löschen, und den Schlüssel jeder Klasse festlegen, für ein einzelnes Fach auch einen abweichenden; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Schlüssel für die Anlagen A, B/C und AV, D (EF), D (Q1/Q2, Punkte) und für die IHK (Prozent) sind dabei, es muss also nichts eingerichtet werden. Ein Schlüssel kann mit Noten oder in Prozent rechnen (die Note kommt erst am Ende, wie bei der IHK); jeder Schlüssel hat den Schalter *Genau x,5 zählt zur besseren Note*: bei Noten und Punkten an (2,5 wird 2), bei Prozent aus (2,5 sind 80 %, wie in der IHK-Tabelle; an ergibt 81 %). Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
+- Angaben zu einer Person in einem Formular: Name, Spitzname, E-Mail, erster und letzter Tag in der Klasse; Klassenwechsel mit gleichem Kürzel.
+- Eine Person endgültig löschen, mit allen Noten, Gesprächen und Notizen: Vorher zeigt Classbinder, was gelöscht wird und was bleibt (etwa in Sicherungen), und fragt nach dem Kürzel.
 - Schuljahre in der Verwaltung: Halbjahre abschließen und das nächste Halbjahr für alle Klassen auf einmal anlegen, Endnoten als Vornoten übernehmen.
 - Pseudonyme Kürzel mit Prüfziffer, nur einmal vergeben und nie wiederverwendet.
 - Erster Start: Ist der Datenordner leer, bietet die Ansicht an, eine neue Datenablage mit sinnvollen Grundeinstellungen anzulegen, und führt danach weiter zum ersten Fach, zur ersten Klasse, zu ihren Schülerinnen und Schülern und zu den Noten.
@@ -127,8 +142,8 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - **Auswertung als Blatt**: die Diagramme der Auswertung auf einer A4-Seite quer (Kennzahlen, Endnoten, Schnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung, alle Werte ausgeschrieben, ohne Namen und Kürzel); viele Leistungen laufen auf einer Folgeseite weiter.
 
 ![Auswertung als PDF: Kennzahlen, Endnoten, Schnitt je Bereich, Mitarbeit im Verlauf und Verteilung je Leistung](docs/assets/evaluation.png)
-- **Ein Dialog für Papier und PDF** (das Drucker-Symbol oben rechts in Notentabelle und Auswertung, links neben dem Auge; dasselbe Symbol in Seitenleiste, Gesprächsansicht und *Stunde benoten*): Du wählst, was gedruckt werden soll; *Drucken …* öffnet den Druckdialog deines Systems (es entsteht keine Datei), *Als PDF speichern* legt die Datei in deinen Ordner. Mit eigener Typst-Vorlage geht nur das Speichern.
-- Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Drucker-Symbol, dann *Benotungen*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Druck*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
+- **Ein Dialog für Papier und PDF** (das Drucker-Symbol oben rechts in Notentabelle und Auswertung, links neben dem Auge; dasselbe Symbol in Seitenleiste, Notenansicht und *Stunde benoten*): Du wählst, was gedruckt werden soll; *Drucken …* öffnet den Druckdialog deines Systems (es entsteht keine Datei), *Als PDF speichern* legt die Datei in deinen Ordner. Mit eigener Typst-Vorlage geht nur das Speichern.
+- Benotung je Person (Seitenleiste, Notenansicht) oder für den ganzen Kurs (Drucker-Symbol, dann *Benotungen*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Druck*. Notizen und Gespräche kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
 - Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Benotung als PDF mit Endnote, Bereichsnoten, Verlauf der Mitarbeit und allen Leistungen](docs/assets/sheet.png)
@@ -211,9 +226,9 @@ Das Plugin läuft am Computer und auf Smartphone und Tablet (`isDesktopOnly: fal
 
 | Funktion | Computer | Mobil |
 |---|---|---|
-| Tabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, änderbare Notenschlüssel, Gesprächsansicht | ✓ | ✓ |
+| Tabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, änderbare Notenschlüssel, Notenansicht, Gespräche | ✓ | ✓ |
 | Gruppen: mischen, Glücksrad, der Klasse anzeigen | ✓ | ✓ |
-| Gesprächsansicht im eigenen Fenster | ✓ | – |
+| Notenansicht im eigenen Fenster | ✓ | – |
 | Import aus CSV (Dateiauswahl des Systems) | ✓ | ✓ |
 | Schlüsseldatei **im** Vault (Namen am Bildschirm) | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults (`/…`, `~/…`) und der Knopf *Auswählen …* | ✓ | – (nur Kürzel) |
@@ -231,7 +246,7 @@ Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüs
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
-| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Gruppen in `groups/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
+| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Gruppen in `groups/`, Gespräche in `talks/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
 | Schlüsseldatei | `Classbinder/Schluessel/Namen.csv`, entsteht mit der Datenablage | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Für einen anderen Ort verschiebst du zuerst die Datei selbst und wählst sie dann hier; ein geleertes Feld führt zurück zur Datei am Standardort. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Wird dein Vault synchronisiert, kannst du die Datei aus Datenschutzgründen am Computer auch außerhalb des Vaults ablegen. |
 | Ordner für Notizen | `Classbinder/Notizen` | Ordner im Vault für die Notizen zu Klassen, Fächern und Personen, je Schuljahr und Klasse ein Unterordner. Schlägt beim Tippen Ordner vor. Nicht in den Sicherungen. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
@@ -259,7 +274,7 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 - **Dateien außerhalb des Vaults (nur am Computer).** Nur dort, wo du den Pfad selbst einträgst: Die Schlüsseldatei (Namen), der PDF-Ordner und der Ordner einer eigenen Typst-Vorlage dürfen außerhalb des Vaults liegen, damit Namen auf Wunsch nicht im synchronisierten Vault stehen und PDFs in einen Schulordner gehören. Sonst wird nichts außerhalb des Vaults gelesen oder geschrieben. Am Handy sind diese Funktionen aus.
 - **Ordner- und Dateivorschläge.** Klickst du in der Verwaltung auf ein Ordner- oder Dateifeld, listet Classbinder die Ordner und Dateien deines Vaults auf, um sie vorzuschlagen. Die Liste gibt es nur im Arbeitsspeicher, solange die Vorschläge offen sind; sie wird nicht gespeichert, ausgewertet oder irgendwohin gesendet.
 - **Externes Programm (optional).** Nur mit eigener Vorlage startet das Plugin auf deinem Computer das Programm [Typst](https://typst.app), um das PDF zu setzen (es ruft `typst compile` mit einer temporären Datendatei auf; das Plugin greift dabei nicht auf das Netz zu). Ohne solche Vorlage wird kein Programm gestartet. Das Plugin hat kein Konto, keine Bezahlfunktion und keine Werbung.
-- **Pseudonyme Kürzel.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie Namen. Freitexte (Bemerkungen, Notizen) enthalten Namen nur, wenn du sie selbst hineinschreibst. Ein Verzeichnis hält jedes je vergebene Kürzel fest, damit keines wiederverwendet wird.
+- **Pseudonyme Kürzel.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie Namen. Freitexte (Bemerkungen, Gespräche, Notizen) enthalten Namen nur, wenn du sie selbst hineinschreibst. Ein Verzeichnis hält jedes je vergebene Kürzel fest, damit keines wiederverwendet wird.
 - **Gruppen ohne Begründung.** Konstellationsregeln speichern nur, welche Kürzel zusammen oder getrennt sein sollen. Sie gehören zur Datenablage und ihren Sicherungen, aber zu keinem Ausdruck oder Export. Wer heute fehlt, merkt sich nur das Gerät, nur für diesen Tag.
 - **Eigene Schlüsseldatei.** Namen und E-Mail-Adressen stehen nur in der Schlüsseldatei, die außerhalb des Datenordners liegt. Namen ausblenden zeigt die ganze Ansicht mit Kürzeln.
 - **Import ohne Rückstände.** Der CSV-Import liest die Datei im Speicher, übernimmt Name, Klasse, Ein- und Austrittsdatum und E-Mail und speichert nie Geschlecht oder Telefonnummern.
@@ -293,7 +308,7 @@ Grundsätze:
 ## Qualität und Tests
 
 - **Laufende Integration.** Jeder Push startet auf GitHub Actions Typprüfung, alle Tests, die Python-Gegenrechnung und den Datenschutz-Wächter und baut das Plugin.
-- **Mehr als 1000 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Umstellung, Plugin-Logik und Import.
+- **Mehr als 1600 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Umstellung, Plugin-Logik und Import.
 - **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichtungen spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
 - **Unabhängige Referenz.** [`scripts/crosscheck.py`](scripts/crosscheck.py) setzt die Rechenregeln unabhängig in Python um, ohne den TypeScript-Code anzusehen. Jeder Testlauf vergleicht beide an den Referenzfällen und an 60 zufälligen Kursen (mehr als 600 Personen).
 - **Abdeckung.** Gemessen an den Anweisungen liegen Notenkern, Kurslogik, Umstellung und Berichte bei 99–100 %, die Kommandozeile bei 94 %, die Plugin-Logik (Datenablage, Tabellenmodell, Import, nächstes Halbjahr) bei 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.

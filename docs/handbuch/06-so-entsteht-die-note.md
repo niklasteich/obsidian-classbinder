@@ -4,9 +4,9 @@ Classbinder rechnet jede Note nach denselben festen Regeln aus. Diese Seite erkl
 
 ## Den Rechenweg ansehen
 
-Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unter **Wie kommt die Note zustande?** steht die Rechnung Schritt für Schritt, unter **Rechenweg als Text** dieselbe Rechnung in ganzen Sätzen. In der Gesprächsansicht (Seite 7) steht sie unter **So entsteht die Note**; **Rechenweg im Detail** klappt die einzelnen Schritte auf.
+Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unter **Wie kommt die Note zustande?** steht die Rechnung Schritt für Schritt, unter **Rechenweg als Text** dieselbe Rechnung in ganzen Sätzen. In der Notenansicht (Seite 7) steht sie unter **So entsteht die Note**; **Rechenweg im Detail** klappt die einzelnen Schritte auf.
 
-![So entsteht die Note in der Gesprächsansicht: Zusammenfassung und aufgeklappter Rechenweg im Detail für Testperson 03](bilder/calculation.png)
+![So entsteht die Note in der Notenansicht: Zusammenfassung und aufgeklappter Rechenweg im Detail für Testperson 03](bilder/calculation.png)
 
 ## Die Regeln in fünf Schritten
 
@@ -81,4 +81,4 @@ Beides nimmst du zurück, indem du das Feld leerst oder „Keine eigene Note“ 
 
 ---
 
-[← 5 Klassenarbeiten und Teilleistungen eintragen](05-leistungen-eintragen.md) · [Startseite](README.md) · [Weiter: 7 Notengespräch, Auswertung und PDF →](07-gespraech-auswertung-pdf.md)
+[← 5 Klassenarbeiten und Teilleistungen eintragen](05-leistungen-eintragen.md) · [Startseite](README.md) · [Weiter: 7 Gespräche, Auswertung und PDF →](07-gespraech-auswertung-pdf.md)

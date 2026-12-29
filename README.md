@@ -6,7 +6,7 @@ A local-first grade book for teachers, built as an [Obsidian](https://obsidian.m
 
 **Classbinder is set up for vocational schools (Berufskollegs) in North Rhine-Westphalia and works there straight away. Grading keys, weightings and the names of the categories can be changed freely, so that other vocational schools and school types can work with it as well.** What stays fixed: four categories per subject (written work, two partial assessments, participation), half-years, and grades 1–6 or points 0–15. Everything else, from the grading key to the weights and the names, is yours to set; a key can even calculate in percent (such as the IHK key) and give the grade only at the end. More school types are planned ([roadmap](#roadmap)).
 
-**New: [User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade talk with students, with many screenshots. Read it right here on GitHub.
+**[User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade talk with students, with many screenshots. Read it right here on GitHub.
 
 [![CI](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
@@ -59,14 +59,24 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Lesson grading**
 
-![Grading a lesson: one participation grade per student, running average and remark](docs/assets/en/lesson.png)
+![Grading a lesson: one participation grade per student, running average and an open remark with text snippets](docs/assets/en/lesson.png)
 
-- Participation grade per lesson in at most two steps, with a short remark per student.
+- Participation grade per lesson in at most two steps, with a short remark per student. **Text snippets** such as "Helps others" stand below the field, ready to tap; you keep the list under *Administration › Grades*.
 - **Printable participation list** (PDF, A4) for noting grades by hand: class, subject and term, an empty date field and the names; as a lesson sheet with grade digits to circle, an "E" box and a remark column, or as an overview sheet for up to 16 lessons with one empty column each for your own marks or grades. No grades or codes beside the names; enter them later under *Grade lesson*.
 - Participation trend per student as a small chart.
-- Conversation view for talks with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). The button *Note* leads to the note of this person (see below). Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
+- Grade view to look at together with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). The button *Note* leads to the note of this person (see below). Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
 
-![Conversation view: one student's grades, participation trend and derivation](docs/assets/en/conversation.png)
+![Grade view: one student's grades, participation trend and derivation](docs/assets/en/conversation.png)
+
+**Conversations**
+
+![Conversation with a student: on the left the grades and the remarks since the last conversation, on the right topics, notes, the goals from last time and new goals](docs/assets/en/talk.png)
+
+- Record conversations with a date, topics to tap, notes and goals. The goals from last time stand right above the new ones.
+- Beside them you see the grades of all subjects you teach in this class, compared with the last conversation, and the remarks from lessons since then. Today's grades are kept with the conversation if you want.
+- *Hide* takes grades, remarks, old goals and earlier conversations off the screen with one click, for when somebody is looking on.
+- Earlier conversations are listed below, newest first, and can be edited or deleted. The list of students shows the last conversation and can be sorted by the longest pause.
+- Conversations are stored under the student's code in the data store and are part of the backups. They never appear in the grade view, in print, in the PDF or in exports.
 
 **Notes**
 
@@ -85,11 +95,14 @@ The user interface is German or English, following Obsidian's language. Code, id
 - **Make-up list:** in the print dialog of the grades (*Make-up list*): worked out from the entries, with no upkeep: who was excused from a written or partial assessment and has no result yet, for the class (all subjects) or for all classes. You untick people who should not be on the sheet; the choice is not saved.
 - **Results from a file:** *Fill from CSV* in the entry of an assessment fills the table from a CSV file with code or name and value (the code is the unambiguous choice). Unclear lines are listed and decided by you, existing entries are never overwritten silently, and nothing is saved until you press *Save results*.
 
-![Checklist of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export, archive and delete](docs/assets/en/lists.png)
+![Checklist of a class: one row per student, columns to tick, due date flagged as overdue, buttons to edit, print, export and delete](docs/assets/en/lists.png)
 
 **Groups**
 
 - **Groups of a class** (own tab *Groups*): set a size, then distribute and shuffle everybody with one click, or drag people from group to group. To form the groups in front of the class, a wheel can draw the open names one by one, over the whole window. Whoever has a group already stays in it; all names are shown all the same.
+
+![Wheel with the names of the class, beside it the groups that fill up one by one](docs/assets/en/wheel.png)
+
 - **Constellation rules** per class: not together, together, spread evenly, other groups than last time. Duplicate and contradicting entries are refused. You set once which of them comes first. *These are sensitive statements about people:* only codes are stored, no reason is asked for, and they never appear with the wheel, when groups are shown to the class, in print or in an export. The page of the groups says which rule failed, never whom it is about.
 - **Absences** per set of groups and for today only, kept on the device only: absent people are neither mixed nor drawn and get a group at the end.
 - **Roles** such as timekeeper or presenter, given to each group by chance or by hand, from your own list.
@@ -104,7 +117,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 **Overview and analysis**
 - Hints per student (missing assessments, unusual results) and per course.
-- Statistics view: grade distribution, averages, participation over time.
+- Statistics view: grade distribution, averages, participation over time; term, class and subject are chosen right there.
 
 ![Statistics view: final grades, course average per category, participation over time, distribution per assessment](docs/assets/en/stats.png)
 
@@ -113,6 +126,8 @@ The user interface is German or English, following Obsidian's language. Code, id
 - Folders and files (data store, key file, PDF folder) are typed into a field with a list of suggestions or chosen with *Choose …*. *Reload data* picks up changes made to the files outside Classbinder.
 - Editable grading keys: create, copy, edit (grade from … percent; the names of the grades are set once for all keys) and delete keys, and choose the key of each class, and for a single subject if it differs; export a key as a file and import it elsewhere to share it. Keys are included for the Anlagen A, B/C and AV, D (EF), D (Q1/Q2, points) and for the IHK (percent), so nothing needs to be set up. A key can calculate with grades or in percent (the grade comes only at the end, as with the IHK); every key has the switch *Exactly x.5 counts to the better grade*: on for grades and points (2.5 becomes a 2), off for percent (2.5 is 80 %, as in the IHK table; on gives 81 %). When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
 - Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
+- The details of a student in one form: name, nickname, e-mail, first and last day in the class; moving to another class keeps the code.
+- Delete a student for good, with all grades, conversations and notes: Classbinder first shows what will be deleted and what stays (for example in backups), and asks for the code.
 - School years in the administration: close terms and create the next term for all classes at once, carrying final grades over as previous-term grades.
 - Pseudonymous student IDs with a check digit, issued once and never reused.
 - First start: if the data folder is empty, the view offers to create a new data store with sensible defaults, and then leads on to the first subject, the first class, its students and the grades.
@@ -127,8 +142,8 @@ The user interface is German or English, following Obsidian's language. Code, id
 - **Statistics as a sheet**: the charts of the statistics on one A4 landscape page (key figures, final grades, average per category, participation over time, distribution per assessment, all values written out, no names or codes); many assessments continue on a further page.
 
 ![Statistics as PDF: key figures, final grades, average per category, participation over time and distribution per assessment](docs/assets/en/evaluation.png)
-- **One dialog for paper and PDF** (the printer icon at the top right of the grade table and the statistics, left of the eye; the same icon in the side panel, the conversation view and *Grade lesson*): choose what to print, then *Print …* opens the print dialog of your system (no file is made) or *Save as PDF* writes the file into your folder. With your own Typst template only saving works.
-- Grade sheet per student (side panel, conversation view) or for the whole course (printer icon, then *Grade sheets*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Print*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
+- **One dialog for paper and PDF** (the printer icon at the top right of the grade table and the statistics, left of the eye; the same icon in the side panel, the grade view and *Grade lesson*): choose what to print, then *Print …* opens the print dialog of your system (no file is made) or *Save as PDF* writes the file into your folder. With your own Typst template only saving works.
+- Grade sheet per student (side panel, grade view) or for the whole course (printer icon, then *Grade sheets*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Print*. Notes and conversations never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
 - Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Grade sheet as PDF with final grade, category grades, participation trend and all assessments](docs/assets/en/sheet.png)
@@ -211,9 +226,9 @@ The plugin runs on desktop and on phones and tablets (`isDesktopOnly: false`); i
 
 | Function | Desktop | Mobile |
 |---|---|---|
-| Table, lesson grading, assessments, statistics, administration, editable grading keys, conversation view | ✓ | ✓ |
+| Table, lesson grading, assessments, statistics, administration, editable grading keys, grade view, conversations | ✓ | ✓ |
 | Groups: mixing, showing them to the class, wheel | ✓ | ✓ |
-| Conversation view in its own window | ✓ | – |
+| Grade view in its own window | ✓ | – |
 | Student import from CSV (file picker of the system) | ✓ | ✓ |
 | Key file **inside** the vault (names on screen) | ✓ | ✓ |
 | Key file **outside** the vault (`/…`, `~/…`) and the *Choose …* button | ✓ | – (only IDs are shown) |
@@ -231,7 +246,7 @@ These settings are in the administration: data store folder and key file under *
 
 | Setting | Default | Description |
 |---|---|---|
-| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, groups in `groups/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
+| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, groups in `groups/`, conversations in `talks/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
 | Key file | `Classbinder/Key/Names.csv` (German interface: `Classbinder/Schluessel/Namen.csv`), created with the data store | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. For another place, move the file itself first and then choose it here; an emptied field leads back to the file in the default place. Reports how many IDs of the data store have a name. Not part of the backups. If your vault is synchronised, you can keep the file outside the vault on a computer for reasons of data protection. |
 | Folder for notes | `Classbinder/Notes` (German: `Classbinder/Notizen`) | Vault folder for the notes of classes, subjects and students, one subfolder per school year and class. Suggests folders while typing. Not part of the backups. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
@@ -259,7 +274,7 @@ Grading settings live in the data store and are edited in the administration:
 - **Files outside the vault (desktop only).** Only where you set a path yourself: the key file (names), the folder for PDFs and the folder of your own Typst template can lie outside the vault, so that names need not sit in a synchronised vault and PDFs belong in a school folder. Nothing else outside the vault is read or written. On mobile these functions are off.
 - **Folder and file suggestions.** When you click a folder or file field in the administration, Classbinder lists the folders and files of your vault to suggest them. The list exists only in memory while the suggestions are open; it is not saved, analysed or sent anywhere.
 - **External program (optional).** Only with your own template, the plugin starts the program [Typst](https://typst.app) on your computer to typeset the PDF (it runs `typst compile` on a temporary data file, with no network access of the plugin). Without such a template no program is started. The plugin has no account, no payment and no advertising.
-- **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
+- **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, conversations, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
 - **Groups without reasons.** Constellation rules store only which codes belong together or apart. They are part of the data store and its backups, but of no printout or export. Who is absent today is kept on the device only, for that day.
 - **Separate key file.** Names and e-mail addresses are only in the key file, which lies outside the data folder. Hiding names shows IDs throughout the view.
 - **Minimal import.** The CSV import reads the file in memory, keeps name, class, joining and leaving date and e-mail, and never stores gender or phone numbers.
@@ -293,7 +308,7 @@ Principles:
 ## Quality and tests
 
 - **Continuous integration.** Every push runs the type check, all tests, the Python cross-check and the privacy guard on GitHub Actions, and builds the plugin.
-- **More than 1,000 tests** (Vitest) covering the grading core, command line, data store, migration, plugin logic and import.
+- **More than 1,600 tests** (Vitest) covering the grading core, command line, data store, migration, plugin logic and import.
 - **Property-based tests** (fast-check): the result lies between the input grades, order and scaling of weights do not matter, student IDs stay unique, and more.
 - **Independent reference.** [`scripts/crosscheck.py`](scripts/crosscheck.py) re-implements the grading rules independently in Python, without looking at the TypeScript code. Every test run compares both on the reference cases and on 60 random courses (more than 600 students).
 - **Coverage.** Measured by statements, the grading core, course logic, migration and reports reach 99–100 %, the command line 94 %, and the plugin logic (data store, table model, import, next term) 93–100 %. The Obsidian views and dialogs are checked in the test vault before every release.

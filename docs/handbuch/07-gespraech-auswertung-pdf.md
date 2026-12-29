@@ -1,16 +1,16 @@
-# 7 Notengespräch, Auswertung und Benotung als PDF
+# 7 Gespräche, Auswertung und Benotung als PDF
 
-Wenn die Noten stehen, hilft Classbinder beim Gespräch mit der Schülerin oder dem Schüler, gibt dir einen Überblick über den ganzen Kurs und erstellt auf Wunsch eine Benotung als PDF.
+Wenn die Noten stehen, hilft Classbinder beim Gespräch mit der Schülerin oder dem Schüler, hält fest, was ihr besprochen habt, gibt dir einen Überblick über den ganzen Kurs und erstellt auf Wunsch eine Benotung als PDF.
 
-## Die Gesprächsansicht
+## Die Notenansicht
 
-Die Gesprächsansicht zeigt eine einzelne Person in Ruhe, ohne die Noten der anderen. So kannst du den Bildschirm im Gespräch zeigen.
+Die Notenansicht zeigt eine einzelne Person in Ruhe, ohne die Noten der anderen. So kannst du den Bildschirm im Gespräch zeigen.
 
 1. Klicke in der Notentabelle auf einen Namen.
-2. Klicke in der rechten Spalte auf **Gesprächsansicht**.
+2. Klicke in der rechten Spalte auf **Notenansicht**.
 3. Mit ← und → oder den Knöpfen oben wechselst du zur vorigen oder nächsten Person.
 
-![Gesprächsansicht: Endnote, Leistungen je Bereich mit Anteil, Verlauf der Mitarbeit und Bemerkungen](../assets/conversation.png)
+![Notenansicht: Endnote, Leistungen je Bereich mit Anteil, Verlauf der Mitarbeit und Bemerkungen](../assets/conversation.png)
 
 Zu sehen sind die Endnote, die Leistungen je Bereich mit ihrem Anteil, der Verlauf der Mitarbeit, die Bemerkungen aus den Stunden und unten der Rechenweg. Hat ein Bereich noch keine Note, steht dort, dass die übrigen Bereiche bis dahin mehr zählen.
 
@@ -18,16 +18,61 @@ Auf einem zweiten Bildschirm öffnest du die Ansicht mit **In eigenem Fenster** 
 
 **Vor dem Beamer:** Der Knopf mit dem durchgestrichenen Auge oben rechts in der Notentabelle blendet alle Namen aus; dann stehen nur Kürzel da, und Notizen und Farbpunkte sind verborgen. Die Mitarbeitsliste als PDF kannst du ebenfalls mit Kürzeln statt Namen erstellen (Seite 4).
 
+## Gespräche festhalten
+
+Zu einem Gespräch gehört mehr als die Note. Auf der Seite **Gespräch** hast du links, was du wissen willst, und rechts, was du festhältst.
+
+![Gespräch mit Testperson 08: links Notenstand und Bemerkungen, rechts Datum, Themen, Mitschrift, Ziele vom letzten Mal und neue Ziele](bilder/talk.png)
+
+**So öffnest du ein Gespräch**
+- im Reiter **Notizen** mit den Sprechblasen in der Zeile der Person,
+- in der Notentabelle: auf den Namen klicken, dann in der rechten Spalte auf die Sprechblasen,
+- mit dem Befehl **Gespräch führen** (suchen und öffnen).
+
+**Was links steht**
+- **Notenstand:** die Noten aller Fächer, die du in dieser Klasse unterrichtest, heute und beim letzten Gespräch. Ein Klick auf das Fach öffnet die Notenansicht.
+- **Bemerkungen** aus den Stunden seit dem letzten Gespräch.
+- **Verbergen** nimmt Noten, Bemerkungen, die alten Ziele und die bisherigen Gespräche vom Bildschirm, wenn die Person mitschaut. Das bleibt so, bis du auf **Zeigen** klickst, auch bei der nächsten Person.
+
+**Was du rechts festhältst**
+1. Das **Datum** steht auf heute.
+2. Tippe die **Themen** an, um die es ging.
+3. Schreibe unter **Mitschrift** auf, was gesagt wurde. Das Feld wächst mit.
+4. Darunter stehen die **Ziele vom letzten Mal**. Trage unter **Neue Ziele** ein, was ihr jetzt vereinbart.
+5. Lass **Heutigen Notenstand mit festhalten** angehakt, wenn du beim nächsten Mal vergleichen möchtest.
+6. Klicke auf **Speichern**. Verlässt du die Seite vorher, speichert Classbinder von selbst; mit **Rückgängig** nimmst du es zurück, der Text bleibt dabei im Formular.
+
+Mit den Pfeilen oben rechts gehst du zur nächsten Person der Klasse, etwa an einem Sprechtag.
+
+**Bisherige Gespräche** stehen darunter, das neueste oben, über alle Schuljahre. Ein Klick klappt Mitschrift und Noten von damals auf. Mit dem Stift änderst du ein Gespräch, mit dem Papierkorb löschst du es (mit **Rückgängig** zurück).
+
+![Bisherige Gespräche: das neueste aufgeklappt mit Zielen, Noten und Mitschrift, darunter ein älteres](bilder/talk-history.png)
+
+**Wer ist an der Reihe?** Im Reiter **Notizen** zeigt die Spalte **Letztes Gespräch**, wann du zuletzt mit jemandem gesprochen hast. Ein Klick auf die Überschrift sortiert nach der längsten Pause.
+
+![Reiter Notizen: Klassennotiz, Fächer und die Schülerliste mit der Spalte „Letztes Gespräch“](bilder/notes-list.png)
+
+**Eigene Themen** legst du unter **Verwaltung › Gespräche** an, benennst sie um und ziehst sie in deine Reihenfolge. Gespeicherte Gespräche ändern sich dadurch nicht.
+
+![Verwaltung › Gespräche: die Liste der Themen mit Stift, Papierkorb und Griff zum Verschieben](bilder/talk-topics.png)
+
+**Datenschutz**
+- Gespräche sind nur für dich. Sie erscheinen nie in der Notenansicht, im Druck, im PDF oder in einem Export.
+- Gespeichert werden sie unter dem Kürzel in der Datenablage, ohne Namen, und sie sind in den Sicherungen von Classbinder enthalten.
+- Schreibe sachlich und nur, was du für deine Arbeit brauchst. Gesundheitsangaben und Angaben über andere Personen gehören nicht hinein. Wie lange du Gespräche aufbewahren darfst, klärst du mit deiner Schule.
+
+**Gespräch oder Notiz?** Ein Gespräch hat feste Felder und zeigt dir beim nächsten Mal die Ziele. Eine Notiz ist eine freie Textdatei, die du in Obsidian beliebig gestaltest.
+
 ## Notizen
 
-Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen. Sie sind gewöhnliche Markdown-Dateien in deinem Vault; du schreibst sie in Obsidian wie jede andere Notiz.
+Für alles andere, etwa eine Klassenfahrt oder einen Elternabend, gibt es Notizen. Sie sind gewöhnliche Markdown-Dateien in deinem Vault; du schreibst sie in Obsidian wie jede andere Notiz.
 
 ![Reiter Notizen: links die Liste, rechts eine geöffnete Notiz](../assets/notes.png)
 
 **Notiz schreiben**
 1. Öffne oben den Reiter **Notizen** und wähle Halbjahr und Klasse.
 2. Dort stehen die **Klassennotiz**, die **Fächer** und alle **Schülerinnen und Schüler**. Klicke auf eine Zeile: Die Notiz öffnet sich neben der Ansicht, mit einem neuen Eintrag für heute. Der Cursor steht schon darin.
-3. Alternativ: **Notiz** in der rechten Spalte der Notentabelle oder in der Gesprächsansicht, oder der Befehl **Notiz schreiben** (suchen und öffnen).
+3. Alternativ: das Notiz-Symbol in der rechten Spalte der Notentabelle, **Notiz** in der Notenansicht oder der Befehl **Notiz schreiben** (suchen und öffnen).
 4. Für eigene Notizen, etwa einen Elternabend, klicke auf **Neue Klassennotiz** und gib einen Titel ein.
 
 **Wie die Dateien heißen und aufgebaut sind**
@@ -39,7 +84,7 @@ Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen.
 
 **Neues Schuljahr:** Beim Anlegen des nächsten Halbjahrs fragt Classbinder, ob die Notizen der Klasse ins neue Schuljahr kopiert werden sollen. Die alten bleiben unverändert.
 
-**Gesprächsnotizen früherer Versionen** (bis 1.2) werden beim ersten Start einmal in die Notizen der Personen übernommen, mit einer Zeile, woher sie stammen. Die alten Dateien bleiben liegen.
+**Gesprächsnotizen früherer Versionen** (bis 1.2) werden beim ersten Start einmal in die Notizen der Personen übernommen, nicht in die Gespräche, mit einer Zeile, woher sie stammen. Die alten Dateien bleiben liegen.
 
 **Datenschutz**
 - Notizen sind nur für dich: Sie kommen nie ins PDF und sind in der Ansicht verborgen, solange die Namen ausgeblendet sind.
@@ -48,7 +93,7 @@ Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen.
 
 ## Die Auswertung
 
-Klicke oben auf **Auswertung**, um den ganzen Kurs zu sehen:
+Klicke oben auf **Auswertung**, um den ganzen Kurs zu sehen. Halbjahr, Klasse und Fach wählst du auch hier oben links:
 
 - **Endnoten:** wie viele Einsen, Zweien usw. es gibt.
 - **Kursschnitt je Bereich:** wo der Kurs stark oder schwach ist.
@@ -57,7 +102,7 @@ Klicke oben auf **Auswertung**, um den ganzen Kurs zu sehen:
 
 ![Auswertung mit Verteilung der Endnoten, Schnitt je Bereich und Verlauf der Mitarbeit](../assets/stats.png)
 
-Unter jedem Diagramm zeigt **Werte als Tabelle** dieselben Zahlen als Tabelle. **Zurück zur Tabelle** bringt dich zur Notentabelle.
+Unter jedem Diagramm zeigt **Werte als Tabelle** dieselben Zahlen als Tabelle. **Tabelle** oben rechts bringt dich zur Notentabelle.
 
 ## Benotung als PDF
 
@@ -65,13 +110,13 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 ![Benotung als PDF für Testperson 03](../assets/sheet.png)
 
-**Für eine Person:** Klicke auf den Namen und in der rechten Spalte neben **Gesprächsansicht** auf das **Drucker-Symbol**. Das geht auch in der Gesprächsansicht mit dem Drucker-Symbol neben **Notiz**.
+**Für eine Person:** Klicke auf den Namen und in der rechten Spalte in der Zeile von **Notenansicht** auf das **Drucker-Symbol**. Das geht auch in der Notenansicht mit dem Drucker-Symbol neben **Notiz**.
 
-![Rechte Spalte zu einer Person: Gesprächsansicht, Benotung als PDF, eigene Endnote, Vornote und Verlauf der Mitarbeit](bilder/panel.png)
+![Rechte Spalte zu einer Person: Notenansicht, Notiz, Gespräch, Drucken, eigene Endnote, Vornote und Verlauf der Mitarbeit](bilder/panel.png)
 
 **Für die ganze Klasse:** Klicke oben rechts in der Notentabelle auf das **Drucker-Symbol** und wähle **Benotungen**. Ein Druckauftrag bzw. ein PDF enthält dann eine Seite je Person.
 
-Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Druck**. Deine Notizen kommen nie ins PDF. Der Knopf **Drucken …** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
+Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Druck**. Deine Notizen und Gespräche kommen nie ins PDF. Der Knopf **Drucken …** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
 
 ![Dialog „Drucken / PDF“ mit der Auswahl „Was soll gedruckt werden?“, Namen oder Kürzeln auf dem Blatt, dem Ordner zum Speichern und den Knöpfen „Abbrechen“, „Als PDF speichern“ und „Drucken …“](bilder/print-dialog.png)
 
@@ -99,7 +144,7 @@ Klicke in der Auswertung oben rechts auf das **Drucker-Symbol**; **Auswertung** 
 
 ## Drucken oder als PDF speichern
 
-Alles, was auf Papier oder als PDF geht, liegt hinter einem Symbol: dem **Drucker-Symbol** (Tooltip: „Drucken oder als PDF speichern“) oben rechts in der Notentabelle, in der Auswertung, in der rechten Spalte einer Person, in der Gesprächsansicht und in **Stunde benoten**. Der Dialog fragt, was gedruckt werden soll (Notenübersicht, Auswertung, Benotungen, Mitarbeitslisten, Kürzelliste), und bietet zwei Wege:
+Alles, was auf Papier oder als PDF geht, liegt hinter einem Symbol: dem **Drucker-Symbol** (Tooltip: „Drucken oder als PDF speichern“) oben rechts in der Notentabelle, in der Auswertung, in der rechten Spalte einer Person, in der Notenansicht und in **Stunde benoten**. Der Dialog fragt, was gedruckt werden soll (Notenübersicht, Auswertung, Benotungen, Mitarbeitslisten, Kürzelliste), und bietet zwei Wege:
 
 - **Drucken …** öffnet den Druckdialog deines Systems, in dem du Drucker, Exemplare und Seiten wählst. Es entsteht keine Datei. Brichst du dort ab, bleibt der Dialog von Classbinder offen; eine Fehlermeldung gibt es dafür nicht.
 - **Als PDF speichern** legt das PDF im **Ordner zum Speichern** ab. Der Ordner gilt nur dafür.
