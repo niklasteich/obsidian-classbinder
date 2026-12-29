@@ -1319,6 +1319,41 @@ body.is-mobile .classbinder-conversation button {
   white-space: nowrap;
 }
 
+.classbinder-admin-menu > .clickable-icon {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.classbinder-admin-menu > .is-absent {
+  visibility: hidden;
+}
+
+.classbinder-admin-menu > .classbinder-erase-icon:hover {
+  color: var(--text-error);
+}
+
+.classbinder-erase-instead {
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-s);
+  background-color: var(--background-secondary);
+}
+
+.classbinder-erase-heading {
+  margin-block-end: var(--size-4-1);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-erase-list {
+  margin-block-start: 0;
+  padding-inline-start: var(--size-4-5);
+}
+
+@container (max-width: 30rem) {
+  .classbinder-minor-column {
+    display: none;
+  }
+}
+
 .classbinder-mono {
   font-family: var(--font-monospace);
   font-size: var(--font-ui-small);

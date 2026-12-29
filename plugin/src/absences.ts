@@ -23,6 +23,15 @@ export function absentToday(device: DeviceStorage, today: string, setId: string)
   return new Set(stored.sets[setId] ?? stored.people);
 }
 
+/** Takes a person out of every set, when the person is deleted. */
+export function forgetAbsent(device: DeviceStorage, today: string, id: string): void {
+  const stored = storedToday(device, today);
+  const sets = Object.fromEntries(Object.entries(stored.sets).map(([setId, ids]) => [setId, ids.filter((x) => x !== id)]));
+  const rest = stored.people.filter((x) => x !== id);
+  const isEmpty = rest.length === 0 && Object.values(sets).every((ids) => ids.length === 0);
+  device.saveLocalStorage(ABSENCES_KEY, isEmpty ? null : { ...stored, people: rest, sets });
+}
+
 /** Nothing stays on the device when nobody is absent from any set. */
 export function saveAbsent(device: DeviceStorage, today: string, setId: string, absent: ReadonlySet<string>): void {
   const stored = storedToday(device, today);

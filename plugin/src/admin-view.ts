@@ -1,3 +1,4 @@
+import type { EraseInfo } from "./view-erase.js";
 import { GRADES_ICON, GROUPS_ICON, TALK_ICON } from "./view-shared.js";
 import type { AdminClass, StoreData } from "./store.js";
 import type { Course, CourseResult } from "../../src/core/index.js";
@@ -55,6 +56,12 @@ export interface AdminContext {
   keyFile: string;
   /** Goes on once there is a key file to write names to; with a fresh context, because its names may have been read only now. */
   withKeyFile: (next: (ctx: AdminContext) => void) => Promise<void>;
+  /** Goes on without a key file too, and then says why names cannot be changed. */
+  withKeyFileOrReason: (next: (ctx: AdminContext, reason: string | null) => void) => Promise<void>;
+  /** What there is of a student in the whole store, or why nothing can be deleted now. */
+  eraseInfo: (studentId: string) => Promise<EraseInfo | string>;
+  /** Deletes a student for good, without undo; the answer is why it did not work, or null. */
+  erase: (studentId: string, label: string) => Promise<string | null>;
   /** The folder of the notes (a setting of the plugin). */
   notesFolder: string;
   term: string;

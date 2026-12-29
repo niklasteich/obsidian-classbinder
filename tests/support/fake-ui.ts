@@ -185,6 +185,10 @@ export class FakeSetting {
     const input = this.controlEl.createEl("input", { type: "text" });
     const t = {
       inputEl: input,
+      setDisabled(v: boolean) {
+        input.disabled = v;
+        return t;
+      },
       setValue(v: string) {
         input.value = v;
         return t;
@@ -423,21 +427,7 @@ export function fakeObsidianModule(base: Record<string, unknown>) {
   }
   class SuggestModal extends FakeModal {}
   class Scope {}
-  /** Keeps the entries of the menu opened last, so a test can choose one by its title. */
-  class Menu {
-    static items: { title: string; run: () => void }[] = [];
-    constructor() {
-      Menu.items = [];
-    }
-    addItem(build: (item: unknown) => void): this {
-      const entry = { title: "", run: () => undefined as void };
-      const item = { setTitle: (title: string) => ((entry.title = title), item), setIcon: () => item, onClick: (run: () => void) => ((entry.run = run), item) };
-      build(item);
-      Menu.items.push(entry);
-      return this;
-    }
-    showAtMouseEvent(): void {}
-  }
+  class Menu {}
   class AbstractInputSuggest {}
   return { ...base, ItemView, SuggestModal, Platform: { isDesktopApp: true, isMobile: false, isMacOS: true }, Modal: FakeModal, Setting: FakeSetting, Notice, Scope, Menu, AbstractInputSuggest, setIcon: () => undefined, setTooltip: () => undefined, Component };
 }

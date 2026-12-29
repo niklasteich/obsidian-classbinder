@@ -24,6 +24,8 @@ export interface FormField {
   /** For "checklist": people, in even columns. */
   arePeople?: boolean;
   placeholder?: string;
+  /** For "text": shown, but not to be changed now; the first focus goes elsewhere. */
+  isLocked?: boolean;
   /** For "select": value and label; a function when they depend on other fields. A chosen value that is gone becomes the last one there is. */
   options?: Options | ((value: (key: string) => string) => Options);
   /** For "select" with changing options: the value that follows the other fields until somebody chooses one. */
@@ -283,12 +285,13 @@ export class FormModal extends Modal {
         error.setText(problem ?? "");
       });
       t.inputEl.setAttr("aria-label", field.unit ? `${field.label} (${field.unit})` : field.label);
+      if (field.isLocked) t.setDisabled(true);
       if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
       // Enter submits, unless it picks an open suggestion.
       t.inputEl.addEventListener("keydown", (event) => {
         if (event.key === "Enter") void this.submit(error);
       });
-      first = t.inputEl;
+      if (!field.isLocked) first = t.inputEl;
     });
     if (field.unit) setting.controlEl.createSpan({ cls: "classbinder-unit", text: field.unit });
     return first;

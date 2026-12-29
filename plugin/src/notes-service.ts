@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, renamedSubjectNote, movedStudentNote, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, importedText, isStudentNote, lastEntryDate, renamedSubjectNote, movedStudentNote, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -152,12 +152,30 @@ export class NotesService {
   async remove(listing: NoteListing): Promise<void> {
     const file = this.fileOf(listing);
     if (!file) return;
+    await this.trash(file);
+    this.onCleared?.();
+  }
+
+  /** The notes of a person in every class and school year, as paths. */
+  studentNotes(root: string, code: string, studentFolders: readonly string[]): string[] {
+    return this.markdownBelow(root.replace(/\/+$/, "")).map((file) => file.path).filter((path) => isStudentNote(path, code, studentFolders));
+  }
+
+  /** Deletes all of them the way `remove` does. */
+  async removeStudentNotes(root: string, code: string, studentFolders: readonly string[]): Promise<void> {
+    for (const path of this.studentNotes(root, code, studentFolders)) {
+      const file = this.app.vault.getFileByPath(path);
+      if (file) await this.trash(file);
+    }
+    this.onCleared?.();
+  }
+
+  private async trash(file: TFile): Promise<void> {
     const { path } = file;
     this.pending = this.pending.filter((p) => p.path !== path);
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) if (leaf.view instanceof MarkdownView && leaf.view.file?.path === path) leaf.detach();
     await this.app.fileManager.trashFile(file);
     await this.removeEmptyFolders(path);
-    this.onCleared?.();
   }
 
   /** Opens a note as it is, without adding anything. */

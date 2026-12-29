@@ -89,7 +89,7 @@ describe("plugin: key file", () => {
 describe("plugin: nickname wiring", () => {
   const read = (p: string) => readFileSync(p, "utf8");
   it("is edited in the person form and cleaned before it is saved", () => {
-    const admin = read("plugin/src/admin-classes.ts");
+    const admin = read("plugin/src/admin-people.ts");
     expect(admin).toContain('key: "nickname"');
     expect(admin).toContain('cleanNickname(v.nickname ?? "")');
   });

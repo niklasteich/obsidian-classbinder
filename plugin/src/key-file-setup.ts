@@ -29,24 +29,26 @@ export async function enteredKeyFile(files: FileAccess, entered: string, storeFo
  * An entered file that is missing while people exist was moved or is not synchronised yet: an empty one in its place would hide that.
  */
 export async function ensureKeyFile(view: GradesView, hasPeople: boolean): Promise<boolean> {
+  const problem = await keyFileProblem(view, hasPeople);
+  if (problem !== null) new Notice(problem);
+  return problem === null;
+}
+
+/** The same without the notice: why names cannot be written now, or null once there is a key file. */
+export async function keyFileProblem(view: GradesView, hasPeople: boolean): Promise<string | null> {
   const { files, settings } = view.plugin;
   const path = settings.keyFile || standardKeyFile(settings.storeFolder);
   try {
     const content = await files.read(path);
-    if (content === null && hasPeople && settings.keyFile !== "") return refuse(admin.keyFileGone(path));
-    if (content !== null && !isKeyFile(content)) return refuse(admin.keyFileForeign(path));
+    if (content === null && hasPeople && settings.keyFile !== "") return admin.keyFileGone(path);
+    if (content !== null && !isKeyFile(content)) return admin.keyFileForeign(path);
     if (content === null) await files.write(path, formatKeyFile(new Map()));
   } catch (error) {
-    return refuse(messages.plugin.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
+    return messages.plugin.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error));
   }
   if (settings.keyFile === "") {
     settings.keyFile = path;
     await view.plugin.saveData(settings);
   }
-  return true;
-}
-
-function refuse(reason: string): false {
-  new Notice(reason);
-  return false;
+  return null;
 }

@@ -8,7 +8,9 @@ import { button, renderStatus } from "./view-widgets.js";
 import { loadClasses, loadCourse, type AdminClass, StoreError, type StoreData } from "./store.js";
 import { messages, type Course } from "../../src/core/index.js";
 import { newStoreFiles, storeState } from "./store-setup.js";
-import { ensureKeyFile } from "./key-file-setup.js";
+import { ensureKeyFile, keyFileProblem } from "./key-file-setup.js";
+import { eraseInfo, eraseStudent } from "./view-erase.js";
+import { Notice } from "obsidian";
 import { renderAdmin, type AdminContext } from "./admin-view.js";
 import { subjectsOf, termsOf, currentTerm, termOfDate } from "./grade-book.js";
 import { text } from "./view-shared.js";
@@ -114,6 +116,9 @@ function adminContext(view: GradesView, store: StoreData): AdminContext {
     showNames: view.plugin.settings.showNames,
     keyFile: view.plugin.settings.keyFile,
     withKeyFile: (next) => withKeyFile(view, next),
+    withKeyFileOrReason: (next) => withKeyFileOrReason(view, next),
+    eraseInfo: (id) => eraseInfo(view, id),
+    erase: (id, label) => eraseStudent(view, id, label),
     notesFolder: view.plugin.settings.notesFolder,
     // Without any course yet the admin offers the term of today (first start).
     term: currentTermName(view),
@@ -149,13 +154,18 @@ async function firstCourse(view: GradesView, store: StoreData, c: AdminClass): P
 
 /** A key file that was only made or found now, or that has changed since, is read before the dialog opens: its names must not get lost. */
 async function withKeyFile(view: GradesView, next: (ctx: AdminContext) => void): Promise<void> {
+  await withKeyFileOrReason(view, (ctx, reason) => (reason === null ? next(ctx) : void new Notice(reason)));
+}
+
+/** The same, going on without a key file: the reason says why there is none. */
+async function withKeyFileOrReason(view: GradesView, next: (ctx: AdminContext, reason: string | null) => void): Promise<void> {
   const { files, settings } = view.plugin;
   const before = settings.keyFile;
   const isStale = before === "" || (await files.changedOutside([before]).catch(() => [before])).length > 0;
   const hasPeople = view.store!.register.length > 0 || view.adminClasses.some((c) => c.members.length > 0);
-  if (!(await ensureKeyFile(view, hasPeople))) return;
-  if (isStale) await view.reload(false);
-  if (view.store) next(adminContext(view, view.store));
+  const reason = await keyFileProblem(view, hasPeople);
+  if (isStale && reason === null) await view.reload(false);
+  if (view.store) next(adminContext(view, view.store), reason);
 }
 
 /** First start in a vault: offer to create the store, never over files that are there. */

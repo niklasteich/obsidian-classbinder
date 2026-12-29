@@ -74,6 +74,12 @@ export function movedStudentNote(path: string, code: string, fromClass: string, 
   return [...parts, toClass, folder, `${subjectFileName(toClass, code)}.md`].join("/");
 }
 
+/** Whether a file is the note of this person, in any class and school year. */
+export function isStudentNote(path: string, code: string, studentFolders: readonly string[]): boolean {
+  const [file, folder, className] = path.split("/").reverse();
+  return className !== undefined && studentFolders.includes(folder!) && file === `${subjectFileName(className, code)}.md`;
+}
+
 /** The file of a note. All but an own note carry the class in their name, a person only with the code: "AX23 (GV390)". */
 export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;

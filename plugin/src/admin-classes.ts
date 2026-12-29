@@ -2,20 +2,19 @@ import { withoutDialog } from "./dialog-save.js";
 import type { AdminContext } from "./admin-view.js";
 import { FormModal, type FormField } from "./form-modal.js";
 import { ImportModal } from "./import-modal.js";
-import { Menu, Notice } from "obsidian";
-import { NotesService } from "./notes-service.js";
-import { addStudents, AdminError, changeStay, classesMeanwhile, moveStudent, nameProblem, usualFirstDay } from "./admin.js";
-import { applyImport, isEmail } from "./untis-import.js";
+import { Notice } from "obsidian";
+import { addStudents, nameProblem, usualFirstDay } from "./admin.js";
+import { applyImport } from "./untis-import.js";
 import { assignSubjectForm, renderSubjects } from "./admin-subjects.js";
 import { classPaths, REGISTER_PATH, type AdminClass } from "./store.js";
-import { cleanNickname, formatKeyFile, sortName } from "./key-file.js";
-import { createStudentIds, takenStudentIds, type ClassInfo, type ClassMember, translations } from "../../src/core/index.js";
+import { formatKeyFile } from "./key-file.js";
+import { createStudentIds, takenStudentIds, type ClassInfo } from "../../src/core/index.js";
 import { editClass } from "./admin-class-forms.js";
-import { group, groupNote, nextStepHint } from "./admin-rows.js";
+import { group, nextStepHint } from "./admin-rows.js";
+import { renderStudents } from "./admin-people.js";
 import { json } from "./view-helpers.js";
 import { keyName } from "./admin-keys.js";
-import { schoolYearOf } from "./notes.js";
-import { text, admin } from "./admin-shared.js";
+import { admin } from "./admin-shared.js";
 
 async function setArchived(ctx: AdminContext, c: AdminClass, isArchived: boolean): Promise<void> {
   if (!c.info) return void new Notice(admin.needsClassInfo);
@@ -62,58 +61,6 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
 
 // ── Students ───────────────────────────────────────────────────────────────
 
-const labelOf = (ctx: AdminContext, id: string) => (ctx.showNames ? (ctx.names.get(id) ?? id) : id);
-
-/** Like the class book: by last name. */
-const sortOf = (ctx: AdminContext, id: string) => {
-  const person = ctx.people.get(id);
-  return ctx.showNames && person ? sortName(person) : id;
-};
-
-function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): void {
-  if (c.members.length === 0) {
-    groupNote(main, admin.noStudentsYet);
-    return;
-  }
-  const table = main.createEl("table", { cls: "classbinder-admin-table" });
-  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.studentsCaption(c.name) });
-  const head = table.createEl("thead").createEl("tr");
-  // E-mail addresses are personal data like names: shown only when names are.
-  const emailOf = (id: string) => ctx.people.get(id)?.email;
-  const withEmail = ctx.showNames && c.members.some((m) => emailOf(m.studentId) !== undefined);
-  const headers = [admin.columns.name, ...(withEmail ? [admin.emailLabel] : []), admin.columns.id, admin.columns.from, admin.columns.to, ""];
-  for (const h of headers) head.createEl("th", { text: h, attr: { scope: "col" } });
-  const body = table.createEl("tbody");
-  const sorted = [...c.members].sort((a, b) => Number(a.to !== undefined) - Number(b.to !== undefined) || sortOf(ctx, a.studentId).localeCompare(sortOf(ctx, b.studentId), "de", { numeric: true }));
-  for (const m of sorted) {
-    const tr = body.createEl("tr", { cls: "classbinder-row-link", attr: { tabindex: "0", "aria-label": admin.editPersonOf(labelOf(ctx, m.studentId)) } });
-    if (m.to !== undefined) tr.addClass("classbinder-muted");
-    // The row opens "edit"; the other actions are in the menu at its end.
-    const edit = () => void ctx.withKeyFile((fresh) => renameDialog(fresh, m.studentId));
-    tr.addEventListener("click", (event) => {
-      if (!(event.target as HTMLElement).closest(".classbinder-admin-menu")) edit();
-    });
-    tr.addEventListener("keydown", (event) => {
-      if (event.target === tr && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        edit();
-      }
-    });
-    tr.createEl("th", { text: labelOf(ctx, m.studentId), attr: { scope: "row" } });
-    if (withEmail) tr.createEl("td", { cls: "classbinder-muted", text: emailOf(m.studentId) ?? text.empty });
-    tr.createEl("td", { cls: "classbinder-mono", text: m.studentId });
-    tr.createEl("td", { text: ctx.shownDate(m.from) });
-    tr.createEl("td", { text: m.to ? ctx.shownDate(m.to) : text.empty });
-    const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });
-    ctx.button(cell, {
-      label: admin.studentMenu(labelOf(ctx, m.studentId)),
-      icon: "more-horizontal",
-      iconOnly: true,
-      onClick: (event) => studentMenu(ctx, c, m, event),
-    });
-  }
-}
-
 /** Opens a dialog that writes names, with the class as it is after the key file was read. */
 const withKeyFile = (ctx: AdminContext, c: AdminClass, open: (ctx: AdminContext, c: AdminClass) => void): void =>
   void ctx.withKeyFile((fresh) => open(fresh, fresh.classes.find((x) => x.name === c.name) ?? c));
@@ -150,16 +97,6 @@ function studentsDialog(ctx: AdminContext, c: AdminClass): void {
   }).open();
 }
 
-function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: MouseEvent): void {
-  const menu = new Menu();
-  menu.addItem((i) => i.setTitle(admin.editPerson).setIcon("pencil").onClick(() => void ctx.withKeyFile((fresh) => renameDialog(fresh, m.studentId))));
-  menu.addItem((i) => i.setTitle(admin.stay).setIcon("calendar-range").onClick(() => stayForm(ctx, c, m)));
-  if (m.to === undefined) {
-    menu.addItem((i) => i.setTitle(admin.move).setIcon("arrow-right-left").onClick(() => moveForm(ctx, c, m)));
-  }
-  menu.showAtMouseEvent(event);
-}
-
 function importDialog(ctx: AdminContext, c: AdminClass): void {
   new ImportModal(ctx.app, c.name, { members: c.members, people: ctx.people }, ctx.shownDate, async (plan) => {
     const ids = createIds(ctx, plan.added.length);
@@ -175,80 +112,3 @@ function importDialog(ctx: AdminContext, c: AdminClass): void {
     );
   }).open();
 }
-
-function renameDialog(ctx: AdminContext, id: string): void {
-  const fields: FormField[] = [
-    { key: "firstName", label: admin.firstNameLabel, kind: "text", value: ctx.people.get(id)?.firstName ?? "" },
-    { key: "lastName", label: admin.lastNameLabel, kind: "text", value: ctx.people.get(id)?.lastName ?? "" },
-    { key: "email", label: admin.emailLabel, description: admin.emailDescription, kind: "text", value: ctx.people.get(id)?.email ?? "" },
-    { key: "nickname", label: admin.nicknameLabel, description: admin.nicknameDescription, kind: "text", value: ctx.people.get(id)?.nickname ?? "" },
-  ];
-  new FormModal(ctx.app, admin.renameTitle(id), fields, text.saveChanges, async (v) => {
-    const firstName = (v.firstName ?? "").trim();
-    const lastName = (v.lastName ?? "").trim();
-    if (lastName === "") return admin.lastNameMissing;
-    const problem = nameProblem(`${firstName} ${lastName}`);
-    if (problem) return problem;
-    const email = (v.email ?? "").trim();
-    if (email !== "" && !isEmail(email)) return admin.emailInvalid;
-    const people = new Map(ctx.people);
-    const nickname = cleanNickname(v.nickname ?? "");
-    people.set(id, { lastName, firstName, ...(email === "" ? {} : { email }), ...(nickname === "" ? {} : { nickname }) });
-    await ctx.write([{ path: ctx.keyFile, content: formatKeyFile(people) }], admin.renamed(id));
-    return null;
-  }).open();
-}
-
-/** First and last day in the class; an empty last day takes a leaving back. */
-function stayForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
-  const label = labelOf(ctx, m.studentId);
-  const fields: FormField[] = [
-    { key: "from", label: admin.fromLabel, kind: "date", value: m.from },
-    { key: "to", label: admin.leaveDate, description: admin.leaveOpenDescription, kind: "date", value: m.to ?? "" },
-  ];
-  new FormModal(ctx.app, admin.stayTitle(label), fields, text.saveChanges, async (v) => {
-    const [from, to] = [v.from ?? "", v.to ?? ""];
-    if (from === "") return { field: "from", message: admin.dateMissing };
-    try {
-      const members = changeStay(c.members, m, from, to);
-      await ctx.write([{ path: classPaths(ctx.store.root, c.name).members, content: json(members) }], admin.stayChanged(label));
-      const others = classesMeanwhile(ctx.classes, c.name, m.studentId, from, to);
-      if (others.length > 0) new Notice(admin.alsoIn(label, others));
-      return null;
-    } catch (error) {
-      if (error instanceof AdminError) return { field: "to", message: error.message };
-      throw error;
-    }
-  }).open();
-}
-
-function moveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
-  const targets = ctx.classes.filter((x) => x.name !== c.name && !x.info?.isArchived);
-  if (targets.length === 0) return void new Notice(admin.noOtherClass);
-  const fields: FormField[] = [
-    { key: "target", label: admin.moveTarget, kind: "select", value: targets[0]!.name, options: targets.map((x) => [x.name, x.name] as const) },
-    { key: "date", label: admin.moveDate, description: admin.moveDescription, kind: "date", value: ctx.today },
-  ];
-  new FormModal(ctx.app, admin.moveTitle(labelOf(ctx, m.studentId)), fields, admin.move, async (v) => {
-    const target = targets.find((x) => x.name === v.target)!;
-    try {
-      const moved = moveStudent(c.members, target.members, m.studentId, v.date ?? "");
-      await ctx.write(
-        [
-          { path: classPaths(ctx.store.root, c.name).members, content: json(moved.from) },
-          { path: classPaths(ctx.store.root, target.name).members, content: json(moved.to) },
-        ],
-        admin.moved(labelOf(ctx, m.studentId), target.name),
-      );
-      const folders = Object.values(translations).flatMap((t) => (t ? [t.plugin.noteFiles.students] : []));
-      const kept = await new NotesService(ctx.app).moveStudentNotes(ctx.notesFolder, schoolYearOf(ctx.term), m.studentId, c.name, target.name, folders);
-      if (kept.skipped.length > 0) new Notice(admin.notesKeptName(kept.skipped.length));
-      return null;
-    } catch (error) {
-      if (error instanceof AdminError) return error.message;
-      throw error;
-    }
-  }).open();
-}
-
-// ── Subjects of a class ────────────────────────────────────────────────────
