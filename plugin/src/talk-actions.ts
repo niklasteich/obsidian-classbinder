@@ -1,12 +1,14 @@
 /** Opening, saving and leaving a talk. What was typed is never lost silently: leaving saves it, and what cannot be saved stays as a draft. */
-import { Notice } from "obsidian";
+import { Notice, Platform } from "obsidian";
 import { messages, type Course } from "../../src/core/index.js";
 import { applyChanges, type FileChange } from "./changes.js";
 import type { WriteOutcome } from "./dialog-save.js";
+import { isNodeOf } from "./dom.js";
 import { loadCourse } from "./store.js";
 import { draftOf, talkToSave, withTalk, type TalkDraft } from "./talk-draft.js";
 import { gradesToNote } from "./talk-grades.js";
-import { draftFor, freshDraft, isDraftUnsaved, isOpen, loadOpenTalk, readCourses, savedOf, talksOf } from "./talk-state.js";
+import { labelOf } from "./lists-people.js";
+import { draftFor, freshDraft, isDraftUnsaved, isOpen, isPast, loadOpenTalk, readCourses, savedOf, talksOf } from "./talk-state.js";
 import { loadTalks, talkChanges } from "./talks-store.js";
 import { hasContent, type Talk } from "./talks.js";
 import { shownDate, today } from "./view-helpers.js";
@@ -16,14 +18,25 @@ import { inOrder } from "./view-write.js";
 const t = messages.plugin.talks;
 
 export async function openTalk(view: GradesView, talk: { studentId: string; className: string; from: "notes" | "grades" }): Promise<void> {
-  if (!view.store || !(await leaveOpenTalk(view))) return;
+  if (!view.store) return;
+  // Cleared before leaving: what is saved then is said on the next page, with undo.
+  view.status = null;
+  if (!(await leaveOpenTalk(view))) return;
   await inOrder(view, async () => {
     view.talkCourses = await readCourses(view, talk.studentId);
     view.mode = { kind: "talk", ...talk };
-    view.status = null;
-    view.render();
-    view.contentEl.scrollTop = 0;
+    showFromTop(view);
   });
+}
+
+/** Draws the talk anew with the cursor at the end of the notes; not on a phone or tablet, where the keyboard would jump up. */
+function showFromTop(view: GradesView): void {
+  view.render();
+  const notes = view.contentEl.querySelector<HTMLElement>('[data-key="talk-notes"]');
+  if (!Platform.isMobile) notes?.focus({ preventScroll: true });
+  // Behind what is there already, to go on writing.
+  if (isNodeOf(notes, "HTMLTextAreaElement")) notes.setSelectionRange(notes.value.length, notes.value.length);
+  view.contentEl.scrollTop = 0;
 }
 
 /** Saves the open talk before another one takes its place; false when it could not be saved and stays open. */
@@ -39,7 +52,9 @@ const savesItself = (view: GradesView, studentId: string, draft: TalkDraft): boo
 
 /** The talk as it goes into the store, with the grades of the moment. */
 function readyTalk(view: GradesView, studentId: string, draft: TalkDraft): Talk {
-  const grades = view.talkCourses?.studentId === studentId ? gradesToNote(view.talkCourses, today()) : null;
+  // The grades of today are not those of a past talk.
+  const isOfToday = view.talkCourses?.studentId === studentId && !isPast(view, studentId, draft);
+  const grades = isOfToday ? gradesToNote(view.talkCourses!, today()) : null;
   const talk = talkToSave(draft, grades);
   // Without any grade there is nothing to note. What was noted stays with the draft, so saving again does not calculate it anew.
   draft.keepsGrades = talk.grades !== undefined;
@@ -56,6 +71,8 @@ function changesFor(view: GradesView, studentId: string, next: readonly Talk[]):
   return null;
 }
 
+const savedText = (view: GradesView, studentId: string, talk: Talk): string => t.saved(shownDate(talk.date), labelOf(view, studentId));
+
 /** Saves what the draft of a person holds. A draft of a page that was left is done with then. */
 export function saveTalk(view: GradesView, studentId: string): Promise<WriteOutcome> {
   const draft = view.talkDrafts.get(studentId);
@@ -68,7 +85,7 @@ export function saveTalk(view: GradesView, studentId: string): Promise<WriteOutc
   return inOrder(view, async () => {
     if (!isDraftUnsaved(view, studentId, draft)) return "saved";
     const changes = changesFor(view, studentId, withTalk(talksOf(view, studentId), talk));
-    const outcome = changes === null ? "failed" : await view.write(changes, t.saved(shownDate(talk.date)));
+    const outcome = changes === null ? "failed" : await view.write(changes, savedText(view, studentId, talk));
     // A write that failed is not tried again with every drawing of the page.
     draft.isHeld = outcome === "failed";
     if (outcome === "saved" && !isOpen(view, studentId)) view.talkDrafts.delete(studentId);
@@ -104,6 +121,9 @@ export async function saveTalkQuietly(view: GradesView): Promise<void> {
       const before = await applyChanges(files, changes);
       view.undoSteps.push(before.map((b, i) => ({ ...b, written: changes[i]!.content })));
       view.talks = await loadTalks(files, view.store!.root);
+      // Undo now takes back this one, so the line beside it must not name the talk saved before.
+      view.status = { message: savedText(view, studentId, talk), canUndo: true };
+      if (isPast(view, studentId, draft)) await loadOpenTalk(view);
     } catch (error) {
       new Notice(messages.plugin.writeFailed(error instanceof Error ? error.message.split("\n")[0]! : String(error)));
     }
@@ -121,13 +141,12 @@ export function discardDraft(view: GradesView, studentId: string): void {
 /** Puts another talk of the person into the form: a saved one, or a new one. The one that was there is saved first. */
 export async function editTalk(view: GradesView, studentId: string, talk: Talk | null): Promise<void> {
   const draft = view.talkDrafts.get(studentId);
+  view.status = null;
   // Here the form is filled anew, so an undone draft is saved, too.
   if (draft && hasContent(draft.talk) && isDraftUnsaved(view, studentId, draft) && (await saveTalk(view, studentId)) !== "saved") return;
   view.talkDrafts.set(studentId, talk ? draftOf(talk) : freshDraft());
   await loadOpenTalk(view);
-  view.status = null;
-  view.render();
-  view.contentEl.scrollTop = 0;
+  showFromTop(view);
 }
 
 export async function deleteTalk(view: GradesView, studentId: string, talk: Talk): Promise<void> {

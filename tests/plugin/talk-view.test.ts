@@ -6,17 +6,19 @@ vi.mock("obsidian", async () => {
   return fakeObsidianModule(await import("../support/fake-obsidian.js"));
 });
 
-import { Notice } from "obsidian";
+import { Notice, Platform } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { currentIds } from "../../plugin/src/lists-people.js";
+import { applyChanges } from "../../plugin/src/changes.js";
+import { currentIds, labelOf } from "../../plugin/src/lists-people.js";
 import { openTalk, saveTalkQuietly } from "../../plugin/src/talk-actions.js";
 import { coursesFor, gradesNow, remarksSince } from "../../plugin/src/talk-grades.js";
 import { renderTalkPage } from "../../plugin/src/talk-page.js";
 import type { Talk } from "../../plugin/src/talks.js";
+import { talkChanges } from "../../plugin/src/talks-store.js";
 import { holdTalk, renderNotesSection } from "../../plugin/src/view-notes.js";
-import { today } from "../../plugin/src/view-helpers.js";
+import { shownDate, today } from "../../plugin/src/view-helpers.js";
 import { renderPanel } from "../../plugin/src/view-panel.js";
-import { FakeEl, rowsIn } from "../support/fake-ui.js";
+import { FakeEl, focused, rowsIn } from "../support/fake-ui.js";
 import { ENTRIES, lastModal, openGradesView, pressButton, REMARKS, settle } from "../support/grades-view.js";
 
 const t = messages.plugin.talks;
@@ -45,6 +47,15 @@ const type = (key: string, value: string) => {
 const files = () => [...o.disk.files.keys()].filter((p) => p.startsWith("Store/talks/"));
 const saved = (studentId: string): Talk[] => files().filter((p) => p.includes(`/${studentId}-`)).flatMap((p) => (JSON.parse(o.disk.files.get(p)!) as { talks: Talk[] }).talks);
 const texts = (root: FakeEl) => root.all().map((e) => e.textContent).filter(Boolean);
+/** Somebody who has a grade in the open course. */
+const graded = () => o.view.table()!.rows.find((r) => r.final.grade !== null)!.studentId;
+/** A talk that is in the store already. */
+const savedOn = async (studentId: string, date: string, over: Partial<Talk>) => {
+  const talk: Talk = { id: `t${date.replaceAll("-", "")}`, date, topics: [], notes: "Notiert", goals: "", ...over };
+  const before = o.view.talks.byPerson.get(studentId) ?? [];
+  await applyChanges(o.view.plugin.files, talkChanges("Store", studentId, before, [...before, talk]));
+  await o.view.loadLists();
+};
 
 beforeEach(async () => {
   shown.length = 0;
@@ -262,6 +273,267 @@ describe("the grades and remarks beside a talk", () => {
       expect(root.querySelector(".classbinder-remarks")).toBeNull();
       expect(texts(root).some((x) => x.startsWith("Noten:"))).toBe(false);
       await press(t.next);
+    }
+  });
+});
+
+describe("hiding what is known, while somebody looks at the screen", () => {
+  const known = ["Alte Mitschrift", "Altes Ziel", "Noten:", t.admin.start[2]!];
+  const knownIn = (root: FakeEl) => {
+    const chips = root.querySelector(".classbinder-chips")!.all();
+    const words = root.all().filter((e) => !chips.includes(e)).map((e) => e.textContent);
+    return known.filter((k) => words.some((w) => w.includes(k)));
+  };
+
+  it("takes the earlier talks and the goals of the last time away too, says so, and brings everything back", async () => {
+    const id = graded();
+    await savedOn(id, "2026-11-12", { topics: [t.admin.start[2]!], notes: "Alte Mitschrift", goals: "Altes Ziel", grades: { on: "2026-11-12", subjects: [{ subject: "D", final: 4, exact: "3.7" }] } });
+    await open(id);
+    type("talk-notes", "Gerade getippt");
+    type("talk-goals", "Neues Ziel");
+    expect(knownIn(page())).toEqual(known);
+    await press(t.hide);
+    const hidden = page();
+    expect(knownIn(hidden)).toEqual([]);
+    expect(texts(hidden)).toEqual(expect.arrayContaining([t.hidden, t.hiddenGoals, t.hiddenHistory]));
+    expect([field(hidden, "talk-notes").value, field(hidden, "talk-goals").value]).toEqual(["Gerade getippt", "Neues Ziel"]);
+    await press(t.show);
+    expect(knownIn(page())).toEqual(known);
+    expect(texts(page())).not.toContain(t.hiddenHistory);
+  });
+});
+
+describe("a talk of the past in the form", () => {
+  const grades = (on: string, final: number, exact: string) => ({ on, subjects: [{ subject: "D", final, exact }] });
+  const cells = () => page().querySelector(".classbinder-talk-grades")?.all().map((e) => e.textContent).filter(Boolean);
+  const heading = (root: FakeEl) => root.all().find((e) => e.tag === "h3")!.textContent;
+  const edit = async (date: string) => {
+    button(page(), t.edit(shownDate(date))).click();
+    await settle();
+  };
+
+  it("has its day in the title and the grades noted then beside those of the talk before", async () => {
+    const id = graded();
+    await savedOn(id, "2026-09-24", { grades: grades("2026-09-24", 5, "4.9") });
+    await savedOn(id, "2026-11-12", { grades: grades("2026-11-12", 4, "3.7") });
+    await open(id);
+    expect(heading(page())).toBe(t.title(labelOf(o.view, id)));
+    await edit("2026-11-12");
+    expect(heading(page())).toBe(`Gespräch vom 12.11.2026 mit ${labelOf(o.view, id)}`);
+    expect(cells()).toEqual(["Fach", "Am 12.11.", "Genau", "Am 24.09.", "D", "4", "3,7", "5 (4,9)"]);
+    await press(t.another);
+    expect(heading(page())).toBe(t.title(labelOf(o.view, id)));
+    expect(cells()).toContain("Heute");
+  });
+
+  it("says when no grades were noted then, and never notes those of today in their place", async () => {
+    const id = graded();
+    await savedOn(id, "2026-11-12", {});
+    await open(id);
+    await edit("2026-11-12");
+    expect(cells()).toBeUndefined();
+    expect(texts(page())).toContain(t.noGradesThen);
+    expect(field(page(), "talk-grades")).toBeUndefined();
+    type("talk-notes", "Ergänzt");
+    await press(t.save);
+    expect(saved(id)[0]).toMatchObject({ notes: "Ergänzt" });
+    expect(saved(id)[0]).not.toHaveProperty("grades");
+  });
+
+  it("does not note the grades of today either when a talk of today is moved to an earlier day", async () => {
+    const id = graded();
+    await open(id);
+    const box = field(page(), "talk-grades");
+    box.checked = false;
+    box.fire("change");
+    type("talk-notes", "a");
+    await press(t.save);
+    const again = field(page(), "talk-grades");
+    again.checked = true;
+    again.fire("change");
+    const date = field(page(), "talk-date");
+    date.value = "2026-11-12";
+    date.fire("change");
+    date.fire("blur");
+    await settle();
+    await press(t.save);
+    expect(saved(id)[0]).toMatchObject({ date: "2026-11-12" });
+    expect(saved(id)[0]).not.toHaveProperty("grades");
+    expect(texts(page())).toContain(t.isSaved);
+  });
+
+  it("keeps the noted grades whatever is changed, and offers the way back to a new talk at any time", async () => {
+    const id = graded();
+    const noted = grades("2026-11-12", 4, "3.7");
+    await savedOn(id, "2026-11-12", { grades: noted });
+    await open(id);
+    await edit("2026-11-12");
+    type("talk-notes", "Ergänzt");
+    expect(button(page(), t.another).classes.has("classbinder-hidden")).toBe(false);
+    await press(t.another);
+    expect(saved(id)).toHaveLength(1);
+    expect(saved(id)[0]).toMatchObject({ notes: "Ergänzt", grades: noted });
+    expect(field(page(), "talk-notes").value).toBe("");
+  });
+
+  it("shows only the remarks from the talk before it up to its own day", async () => {
+    const id = graded();
+    const remark = (date: string) => ({ studentId: id, courseId: "AX23-D", date, note: `am ${date}` });
+    o.elsewhere(REMARKS, () => JSON.stringify(["2026-09-01", "2026-09-24", "2026-10-15", "2026-11-12", "2026-11-13"].map(remark)));
+    await o.view.reload(false);
+    const shownRemarks = () => page().querySelector(".classbinder-remarks")!.all().map((e) => e.textContent).filter((x) => x.startsWith("am ")).map((x) => x.slice(3));
+    await savedOn(id, "2026-11-12", {});
+    await open(id);
+    await edit("2026-11-12");
+    expect(shownRemarks()).toEqual(["2026-11-12", "2026-10-15", "2026-09-24", "2026-09-01"]);
+    expect(texts(page())).toContain("Bemerkungen im Halbjahr bis zum 12.11.");
+    await savedOn(id, "2026-09-24", {});
+    await o.view.redrawTalk();
+    expect(shownRemarks()).toEqual(["2026-11-12", "2026-10-15", "2026-09-24"]);
+    expect(texts(page())).toContain("Bemerkungen vom 24.09. bis zum 12.11.");
+  });
+});
+
+describe("changing the person with something unsaved", () => {
+  it("says whose talk was saved, and undo brings back that one, not the one that is open", async () => {
+    await open(ids[0]!);
+    type("talk-notes", "Für die erste");
+    await press(t.next);
+    expect(o.view.mode).toMatchObject({ studentId: ids[1] });
+    expect(o.view.status).toEqual({ message: t.saved(shownDate(today()), labelOf(o.view, ids[0]!)), canUndo: true });
+    type("talk-notes", "Für die zweite");
+    await o.view.undo();
+    await settle();
+    expect([saved(ids[0]!), saved(ids[1]!)]).toEqual([[], []]);
+    expect(field(page(), "talk-notes").value).toBe("Für die zweite");
+    await press(t.previous);
+    expect(field(page(), "talk-notes").value).toBe("Für die erste");
+  });
+
+  it("names the open talk once that was saved in the background, as undo then takes back that one", async () => {
+    await open(ids[0]!);
+    type("talk-notes", "Für die erste");
+    await press(t.next);
+    type("talk-notes", "Für die zweite");
+    await saveTalkQuietly(o.view);
+    expect(o.view.status).toEqual({ message: t.saved(shownDate(today()), labelOf(o.view, ids[1]!)), canUndo: true });
+    await o.view.undo();
+    expect([saved(ids[0]!).length, saved(ids[1]!).length]).toEqual([1, 0]);
+  });
+
+  it("says nothing when nothing was saved", async () => {
+    await open(ids[0]!);
+    await press(t.next);
+    expect(o.view.status).toBeNull();
+  });
+
+  it("keeps what was added to a saved talk when that is undone, also when the person is open again", async () => {
+    await savedOn(ids[0]!, today(), { notes: "Alt" });
+    await open(ids[0]!);
+    button(page(), t.edit(shownDate(today()))).click();
+    await settle();
+    type("talk-notes", "Alt und neu");
+    await press(t.next);
+    await press(t.previous);
+    await o.view.undo();
+    await settle();
+    expect(saved(ids[0]!).map((talk) => talk.notes)).toEqual(["Alt"]);
+    expect(field(page(), "talk-notes").value).toBe("Alt und neu");
+  });
+});
+
+describe("an earlier talk in the list", () => {
+  it("shows day, topics and goals; what was said and the grades unfold by a button that says its state", async () => {
+    const id = ids[0]!;
+    await savedOn(id, "2026-11-12", { topics: ["Praktikum"], notes: "Lang", goals: "Bewerben", grades: { on: "2026-11-12", subjects: [{ subject: "D", final: 4, exact: "3.7" }] } });
+    await savedOn(id, "2026-09-24", { notes: "", goals: "Nur ein Ziel" });
+    await open(id);
+    const items = () => page().querySelectorAll(".classbinder-talk-item");
+    const item = items()[0]!;
+    const fold = () => item.all().find((e) => "aria-expanded" in e.attrs)!;
+    const visible = () => {
+      const closed = item.querySelectorAll(".classbinder-hidden").flatMap((e) => [e, ...e.all()]);
+      return item.all().filter((e) => !closed.includes(e)).map((e) => e.textContent).join(" ");
+    };
+    expect(fold().tag).toBe("button");
+    expect(visible()).toMatch(/12\.11\.2026.*Praktikum.*Bewerben/);
+    expect(visible()).not.toMatch(/Lang|Noten:/);
+    fold().click();
+    expect(fold().attrs["aria-expanded"]).toBe("true");
+    expect(visible()).toMatch(/Noten: D 4 \(3,7\).*Lang/);
+    // Still open when the page is drawn anew.
+    expect(items()[0]!.querySelector('[aria-expanded="true"]')).not.toBeNull();
+    fold().click();
+    expect(visible()).not.toContain("Lang");
+    // Nothing to unfold: no button that does nothing.
+    expect(items()[1]!.all().some((e) => "aria-expanded" in e.attrs)).toBe(false);
+  });
+});
+
+describe("the page of a talk on a phone and at a computer", () => {
+  it("folds the grades and remarks on a phone until they are wanted, also for the next person", async () => {
+    await open(ids[0]!);
+    const side = () => page().querySelector(".classbinder-talk-side")!;
+    const fold = () => side().querySelector(".classbinder-talk-fold")!;
+    expect([side().classes.has("is-folded"), fold().attrs["aria-expanded"]]).toEqual([true, "false"]);
+    fold().click();
+    await press(t.next);
+    expect([side().classes.has("is-folded"), fold().attrs["aria-expanded"]]).toEqual([false, "true"]);
+    await press(t.hide);
+    expect(side().classes.has("is-folded")).toBe(false);
+    expect(side().querySelector(".classbinder-talk-fold")).toBeNull();
+  });
+
+  it("puts the cursor into the notes at a computer, not where a keyboard would jump up", async () => {
+    // The stand-in view draws no page of its own.
+    const draw = () => {
+      o.view.contentEl.empty();
+      if (o.view.mode.kind === "talk") renderTalkPage(o.view, o.view.contentEl, o.view.mode);
+    };
+    o.view.renderPage = draw;
+    const focusedKey = async (action: () => Promise<unknown>) => {
+      focused.el = null;
+      await action();
+      return (focused.el as FakeEl | null)?.attrs["data-key"] ?? null;
+    };
+    const platform = Platform as { isMobile: boolean };
+    expect(await focusedKey(() => open(ids[0]!))).toBe("talk-notes");
+    expect(await focusedKey(() => press(t.next))).toBe("talk-notes");
+    platform.isMobile = true;
+    try {
+      expect(await focusedKey(() => press(t.next))).toBeNull();
+    } finally {
+      platform.isMobile = false;
+    }
+  });
+
+  it("lets the text fields grow with their text", async () => {
+    await open(ids[0]!);
+    type("talk-notes", "Eine\nZwei\nDrei");
+    const area = field(page(), "talk-notes");
+    expect(area.parent!.attrs["data-text"]).toBe("Eine\nZwei\nDrei");
+    area.value = "Neu";
+    area.fire("input");
+    expect(area.parent!.attrs["data-text"]).toBe("Neu");
+  });
+});
+
+describe("the look of a talk", () => {
+  const css = readFileSync("plugin/styles.css", "utf8");
+  const rule = (selector: string): string => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+  const looks: [string, string, string[], string[]][] = [
+    ["a field and the copy of its text lie in one cell", ".classbinder-talk-grow::after,\n.classbinder-view .classbinder-talk-area", ["grid-area: 1 / 1", "white-space: pre-wrap"], []],
+    ["the copy is measured, not seen", ".classbinder-talk-grow::after", ["content: attr(data-text)", "visibility: hidden"], []],
+    ["no frame around the goals", ".classbinder-talk-goals", ["gap: var(--size-4-2)"], ["border"]],
+    ["no line beside the last time", ".classbinder-talk-last", ["font-size"], ["border"]],
+    ["the tick is as large as the other text", ".classbinder-talk-form :is(.classbinder-check, .classbinder-talk-state)", ["font-size: var(--font-ui-small)"], []],
+    ["a subject is a large target", ".classbinder-view .classbinder-talk-grades .classbinder-groups-link", ["min-height: 40px", "width: 100%"], []],
+  ];
+  it("is as described", () => {
+    for (const [name, selector, has, hasNot] of looks) {
+      const found = rule(selector);
+      for (const part of has) expect(found, name).toContain(part);
+      for (const part of hasNot) expect(found, name).not.toContain(part);
     }
   });
 });

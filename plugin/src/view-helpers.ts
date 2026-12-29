@@ -13,6 +13,8 @@ export const asDate = (iso: string) => new Date(`${iso}T12:00:00`);
 export const shownDate = (iso: string) =>
   asDate(iso).toLocaleDateString(messages.format.locale, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** The day without its weekday, for running text. */
+export const plainDate = (iso: string) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 export const shortDate = (iso: string) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit" });
 export const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));

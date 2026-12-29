@@ -2332,6 +2332,7 @@ body .suggestion-container.classbinder-suggest {
   display: grid;
   gap: var(--size-4-6);
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  margin-top: var(--size-4-4);
 }
 
 .classbinder-talk-side,
@@ -2351,6 +2352,45 @@ body .suggestion-container.classbinder-suggest {
   align-items: center;
   display: flex;
   gap: var(--size-4-2);
+}
+
+/* "Notenstand" and "Datum" stand on one line. */
+.classbinder-talk-side > .classbinder-group:first-child {
+  margin-top: 0;
+}
+
+.classbinder-talk-side > .classbinder-group:first-child > .classbinder-group-head,
+.classbinder-talk-date {
+  min-height: var(--input-height);
+}
+
+/* A line that unfolds what belongs to it. */
+.classbinder-view .classbinder-talk-unfold {
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-normal);
+  gap: var(--size-4-1);
+  height: auto;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.classbinder-talk-unfold svg {
+  height: var(--icon-s);
+  width: var(--icon-s);
+}
+
+.classbinder-talk-unfold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+/* Only a phone folds the grades and remarks. */
+.classbinder-view .classbinder-talk-fold {
+  display: none;
 }
 
 .classbinder-talk-grades {
@@ -2387,8 +2427,20 @@ body .suggestion-container.classbinder-suggest {
   font-weight: var(--font-semibold);
 }
 
-.classbinder-talk-grades .classbinder-groups-link {
-  padding-inline: 0;
+/* The whole cell opens the grade view. */
+.classbinder-talk-grades th:has(> .classbinder-groups-link) {
+  padding: 0;
+}
+
+.classbinder-view .classbinder-talk-grades .classbinder-groups-link {
+  justify-content: flex-start;
+  min-height: 40px;
+  padding-inline: var(--size-4-4);
+  width: 100%;
+}
+
+body.is-mobile .classbinder-view .classbinder-talk-grades .classbinder-groups-link {
+  min-height: 44px;
 }
 
 .classbinder-talk-remarks {
@@ -2399,25 +2451,60 @@ body .suggestion-container.classbinder-suggest {
   border-bottom: none;
 }
 
+/* A field as high as its text: an unseen copy of the text shares its cell, and both must break their lines alike. */
+.classbinder-talk-grow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.classbinder-talk-grow::after,
 .classbinder-view .classbinder-talk-area {
-  resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+  grid-area: 1 / 1 / 2 / 2;
+  letter-spacing: normal;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+  padding: var(--size-4-2);
+  white-space: pre-wrap;
   width: 100%;
 }
 
-/* The goals and those of the last time belong together: one frame. */
+.classbinder-talk-grow::after {
+  /* As wide as the border of the field, which keeps the one of Obsidian. */
+  border: var(--input-border-width) solid transparent;
+  /* The space gives an empty last line its height. */
+  content: attr(data-text) " ";
+  visibility: hidden;
+}
+
+.classbinder-view .classbinder-talk-area {
+  height: auto;
+  overflow: hidden;
+  resize: none;
+}
+
+/* The round fields of a phone need more room at their corners. */
+body.is-mobile .classbinder-view .classbinder-talk-grow::after,
+body.is-mobile .classbinder-view .classbinder-talk-area {
+  padding: var(--size-4-3) var(--size-4-4);
+}
+
+/* The goals of the last time stand close above the new ones, farther from what was said. */
 .classbinder-talk-goals {
-  border: var(--border-width) solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
   display: flex;
   flex-direction: column;
-  gap: var(--size-4-3);
-  padding: var(--size-4-3);
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
 }
 
 .classbinder-talk-last {
-  border-inline-start: 3px solid var(--interactive-accent);
   font-size: var(--font-ui-small);
-  padding-inline-start: var(--size-4-3);
+}
+
+.classbinder-talk-form :is(.classbinder-check, .classbinder-talk-state) {
+  font-size: var(--font-ui-small);
 }
 
 .classbinder-talk-text {
@@ -2452,6 +2539,17 @@ body .suggestion-container.classbinder-suggest {
   justify-content: space-between;
 }
 
+.classbinder-talk-item-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.classbinder-talk-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+
 .classbinder-talk-icons {
   display: flex;
   flex: none;
@@ -2460,6 +2558,19 @@ body .suggestion-container.classbinder-suggest {
 @container (max-width: 44rem) {
   .classbinder-talk-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 30rem) {
+  .classbinder-view .classbinder-talk-fold {
+    display: inline-flex;
+    flex: 1;
+  }
+
+  .classbinder-talk-fold + h4,
+  .classbinder-talk-side.is-folded .classbinder-group-box,
+  .classbinder-talk-side.is-folded > .classbinder-group:not(:first-child) {
+    display: none;
   }
 }
 

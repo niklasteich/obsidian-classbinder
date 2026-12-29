@@ -25,7 +25,7 @@ Die Ansichtsklassen halten nur den Zustand und schalten zwischen den Modi um. Wa
 | `lists-view.ts` und `list*.ts` | Tab Listen |
 | `groups-view.ts`, `groups-page.ts`, `groups-cards.ts`, `groups-rules-view.ts`, `groups-wheel-modal.ts` | Tab Gruppen: Übersicht, eine Einteilung, ihre Karten, Regeln je Klasse, Glücksrad |
 | `groups.ts`, `jigsaw.ts`, `jigsaw-plan.ts`, `jigsaw-fit.ts`, `group-rules.ts`, `group-rules-check.ts`, `group-mix.ts`, `group-wheel.ts` | Gruppen ohne Obsidian: Änderungen, Experten- und Stammgruppen, ihre Zahl und Größe, Anpassen an die Anwesenden, Regeln und ihre Kosten, doppelte und widersprüchliche Einträge, Verteilen und Mischen, Reihenfolge am Glücksrad |
-| `talk-page.ts`, `talk-form.ts`, `talk-history.ts`, `talk-actions.ts`, `talk-state.ts`, `notes-talks.ts` | Gespräche: die Seite, das Formular, die Historie, Speichern und Verlassen, Entwürfe, Spalte und Symbol im Tab Notizen |
+| `talk-page.ts`, `talk-form.ts`, `talk-history.ts`, `talk-fold.ts`, `talk-actions.ts`, `talk-state.ts`, `notes-talks.ts` | Gespräche: die Seite, das Formular, die Historie, der Knopf zum Aufklappen, Speichern und Verlassen, Entwürfe, Spalte und Symbol im Tab Notizen |
 | `talks.ts`, `talk-draft.ts`, `talk-grades.ts`, `talks-store.ts` | Gespräche ohne Obsidian: Schema und Reihenfolge, Entwurf, Notenstand und Bemerkungen dazu, Lesen und Schreiben |
 | `text-list.ts`, `text-list-store.ts`, `remark-snippets.ts`, `view-remark.ts` | Pflegbare Textlisten (Textbausteine, Themen, Rollen) und das Bemerkungsfeld mit Bausteinen |
 | `admin-view.ts` und `admin-*.ts` | Verwaltung: Bereiche Noten (Schlüssel, Gewichte), Fächer, Klassen, Gruppen, Gespräche, Druck, Datenablage, Sicherung; `admin-areas.ts` kennt Reihenfolge und Startseite |

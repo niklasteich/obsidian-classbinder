@@ -3,7 +3,7 @@ import { messages } from "../../src/core/index.js";
 import { actionButton } from "./admin-rows.js";
 import { ConfirmModal } from "./form-modal.js";
 import { discardDraft, editTalk, saveTalk } from "./talk-actions.js";
-import { isDraftSaved, isDraftUnsaved } from "./talk-state.js";
+import { isDraftSaved, isDraftUnsaved, isPast } from "./talk-state.js";
 import type { TalkDraft } from "./talk-draft.js";
 import { TALK_TEXT_MAX, toggleTopic, type Talk } from "./talks.js";
 import { shownDate, today } from "./view-helpers.js";
@@ -11,7 +11,8 @@ import type { GradesView } from "./view.js";
 
 const t = messages.plugin.talks;
 
-export function renderTalkForm(view: GradesView, form: HTMLElement, studentId: string, draft: TalkDraft, last: Talk | undefined): void {
+/** Returns what draws the buttons and the line beside them anew. */
+export function renderTalkForm(view: GradesView, form: HTMLElement, studentId: string, draft: TalkDraft, last: Talk | undefined): () => void {
   const change = (next: Partial<Talk>) => {
     draft.talk = { ...draft.talk, ...next };
     draft.isHeld = false;
@@ -21,15 +22,18 @@ export function renderTalkForm(view: GradesView, form: HTMLElement, studentId: s
   renderTopics(view, form, draft, change);
   textField(form, { key: "talk-notes", label: t.notes, rows: 10, value: draft.talk.notes, onInput: (notes) => change({ notes }) });
   const goals = form.createDiv({ cls: "classbinder-talk-goals" });
-  if (last) {
+  if (last && view.hidesTalkGrades) goals.createDiv({ cls: "classbinder-talk-last classbinder-muted", text: t.hiddenGoals });
+  else if (last) {
     const before = goals.createDiv({ cls: "classbinder-talk-last" });
     before.createDiv({ cls: "classbinder-muted", text: t.lastTime(shownDate(last.date)) });
     before.createDiv({ cls: "classbinder-talk-text", text: last.goals === "" ? t.noGoals : last.goals });
   }
   textField(goals, { key: "talk-goals", label: t.goals, rows: 6, value: draft.talk.goals, onInput: (typed) => change({ goals: typed }) });
-  renderKeepGrades(form, draft, () => change({}));
+  // A past talk without grades gets none: those of today are not its own.
+  if (draft.talk.grades || !isPast(view, studentId, draft)) renderKeepGrades(form, draft, () => change({}));
   const drawState = renderActions(view, form, studentId, draft);
   drawState();
+  return drawState;
 }
 
 function renderDate(view: GradesView, form: HTMLElement, draft: TalkDraft, change: (next: Partial<Talk>) => void): void {
@@ -68,12 +72,19 @@ function renderTopics(view: GradesView, form: HTMLElement, draft: TalkDraft, cha
   }
 }
 
+/** The field grows with its text: the copy in `data-text`, drawn unseen by the styles in the same cell, gives it its height. */
 function textField(parent: HTMLElement, field: { key: string; label: string; rows: number; value: string; onInput: (text: string) => void }): void {
   const label = parent.createEl("label", { cls: "classbinder-field" });
   label.createSpan({ cls: "classbinder-field-label", text: field.label });
-  const area = label.createEl("textarea", { cls: "classbinder-talk-area", attr: { rows: String(field.rows), maxlength: String(TALK_TEXT_MAX), "data-key": field.key } });
+  const grow = label.createDiv({ cls: "classbinder-talk-grow" });
+  const area = grow.createEl("textarea", { cls: "classbinder-talk-area", attr: { rows: String(field.rows), maxlength: String(TALK_TEXT_MAX), "data-key": field.key } });
   area.value = field.value;
-  area.addEventListener("input", () => field.onInput(area.value));
+  const fit = () => grow.setAttr("data-text", area.value);
+  fit();
+  area.addEventListener("input", () => {
+    fit();
+    field.onInput(area.value);
+  });
 }
 
 /** Grades noted on another day stay those of that day. */
@@ -95,16 +106,16 @@ function renderActions(view: GradesView, form: HTMLElement, studentId: string, d
   const save = actionButton(actions, { label: t.save, icon: "check", isPrimary: true, key: "talk-save", onClick: () => void saveTalk(view, studentId) });
   const discard = actionButton(actions, { label: t.discard, icon: "x", isPrimary: false, onClick: () => askDiscard(view, studentId) });
   const another = actionButton(actions, { label: t.another, icon: "plus", isPrimary: false, onClick: () => void editTalk(view, studentId, null) });
-  const state = actions.createSpan({ cls: "classbinder-muted" });
+  const state = actions.createSpan({ cls: "classbinder-muted classbinder-talk-state" });
   const draw = () => {
     const isUnsaved = isDraftUnsaved(view, studentId, draft);
     const isSaved = isDraftSaved(view, studentId, draft);
     save.disabled = !isUnsaved;
     discard.toggleClass("classbinder-hidden", !isUnsaved);
-    another.toggleClass("classbinder-hidden", !isSaved);
+    // In a past talk it is the way back to one of today, so it is always there.
+    another.toggleClass("classbinder-hidden", !isSaved && !isPast(view, studentId, draft));
     state.setText(isUnsaved ? t.unsaved : isSaved ? t.isSaved : "");
   };
-  view.drawTalkState = draw;
   return draw;
 }
 

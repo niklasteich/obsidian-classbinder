@@ -3,10 +3,10 @@ import { openingPage, type AdminPage } from "./admin-areas.js";
 import type { GradesView } from "./view.js";
 import { SettingsPanels } from "./settings-panels.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
-import { asDate, today } from "./view-helpers.js";
+import { plainDate, today } from "./view-helpers.js";
 import { button, renderStatus } from "./view-widgets.js";
 import { loadClasses, loadCourse, type AdminClass, StoreError, type StoreData } from "./store.js";
-import { messages, type Course } from "../../src/core/index.js";
+import type { Course } from "../../src/core/index.js";
 import { newStoreFiles, storeState } from "./store-setup.js";
 import { ensureKeyFile, keyFileProblem } from "./key-file-setup.js";
 import { eraseInfo, eraseStudent } from "./view-erase.js";
@@ -125,7 +125,7 @@ function adminContext(view: GradesView, store: StoreData): AdminContext {
     closedTerms: view.plugin.settings.closedTerms,
     today: today(),
     state: view.adminState,
-    shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
+    shownDate: plainDate,
     write: async (changes, status) => mustBeSaved(await view.write(changes, status)),
     courseResult: async (courseId) => (await loadCourse(view.plugin.files, store, courseId)).result,
     firstCourse: (c) => firstCourse(view, store, c),

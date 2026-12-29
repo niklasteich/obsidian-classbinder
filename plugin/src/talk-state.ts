@@ -10,6 +10,8 @@ export const talksOf = (view: GradesView, studentId: string): Talk[] => view.tal
 export const savedOf = (view: GradesView, studentId: string, draft: TalkDraft) => talksOf(view, studentId).find((talk) => talk.id === draft.talk.id);
 export const isDraftUnsaved = (view: GradesView, studentId: string, draft: TalkDraft): boolean => isUnsaved(draft, savedOf(view, studentId, draft));
 export const isDraftSaved = (view: GradesView, studentId: string, draft: TalkDraft): boolean => savedOf(view, studentId, draft) !== undefined && !isDraftUnsaved(view, studentId, draft);
+/** A saved talk of an earlier day: beside it stands what was known then, not what is known today. */
+export const isPast = (view: GradesView, studentId: string, draft: TalkDraft): boolean => draft.talk.date < today() && savedOf(view, studentId, draft) !== undefined;
 export const isOpen = (view: GradesView, studentId: string): boolean => view.mode.kind === "talk" && view.mode.studentId === studentId;
 
 export const freshDraft = () => newDraft(newTalkId(Date.now(), Math.random()), today());
@@ -28,7 +30,8 @@ export async function loadOpenTalk(view: GradesView): Promise<void> {
 
 export function readCourses(view: GradesView, studentId: string) {
   const draft = draftFor(view, studentId);
-  return loadTalkCourses(view.plugin.files, view.store!, view.notesClasses, studentId, today(), talkBefore(talksOf(view, studentId), draft.talk)?.date ?? null);
+  const day = isPast(view, studentId, draft) ? draft.talk.date : today();
+  return loadTalkCourses(view.plugin.files, view.store!, view.notesClasses, studentId, day, talkBefore(talksOf(view, studentId), draft.talk)?.date ?? null);
 }
 
 /** After an undo: a talk whose saving was taken back stays as a draft, and is not saved again by itself. */
@@ -40,8 +43,10 @@ export async function holdUndoneTalks(view: GradesView, paths: readonly string[]
   // The talks are read before the page is drawn, so the drafts are there in time.
   view.talks = people.length > 0 ? await loadTalks(view.plugin.files, view.store!.root) : view.talks;
   for (const { studentId, talks, draft } of before) {
-    const gone = talks.find((talk) => !talksOf(view, studentId).some((left) => left.id === talk.id));
-    if (gone && !draft) view.talkDrafts.set(studentId, { ...draftOf(gone), isHeld: true });
+    const left = new Map(talksOf(view, studentId).map((talk) => [talk.id, JSON.stringify(talk)]));
+    const undone = talks.find((talk) => left.get(talk.id) !== JSON.stringify(talk));
+    // A form in which something else is typed stays as it is.
+    if (undone && (!draft || !isDraftUnsaved(view, studentId, draft))) view.talkDrafts.set(studentId, { ...draftOf(undone), isHeld: true });
   }
   await reload();
 }

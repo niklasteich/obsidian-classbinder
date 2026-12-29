@@ -7,7 +7,7 @@ import type { SubjectGrade, TalkGrades } from "./talks.js";
 
 export interface TalkCourses {
   studentId: string;
-  /** The term of today; its courses give the grades. */
+  /** The term of today, or of the day of a past talk; its courses give the grades. */
   term: string;
   courses: CourseData[];
   /** Subjects that could not be read. */
@@ -20,7 +20,7 @@ export interface TalkRemark {
   note: string;
 }
 
-/** The courses of a person's classes: those of the term of today, and since the last talk also the earlier ones, for their remarks. */
+/** The courses of a person's classes: those of the term of the day, and since the last talk also the earlier ones, for their remarks. */
 export function coursesFor(courses: Courses, classes: readonly AdminClass[], studentId: string, today: string, since: string | null): { term: string; courses: Course[] } {
   const own = new Set(classes.filter((c) => c.members.some((m) => m.studentId === studentId)).map((c) => c.name));
   const ofPerson = courses.courses.filter((c) => own.has(c.className));
@@ -66,10 +66,10 @@ export function gradesToNote(courses: TalkCourses, today: string): TalkGrades | 
 
 export const shownExact = (grade: SubjectGrade): string | null => (grade.exact === null ? null : `${shownDecimal(grade.exact)}${grade.isPercent ? " %" : ""}`);
 
-/** The remarks since the day of the last talk, that day included; without one those of the term. Newest first. */
-export function remarksSince({ studentId, term, courses }: TalkCourses, since: string | null): TalkRemark[] {
+/** The remarks since the day of the last talk, that day included; without one those of the term. A past talk ends them with its own day. Newest first. */
+export function remarksSince({ studentId, term, courses }: TalkCourses, since: string | null, until: string | null = null): TalkRemark[] {
   return courses
     .filter((c) => since !== null || c.course.term === term)
-    .flatMap((c) => c.remarks.filter((r) => r.studentId === studentId && r.courseId === c.course.id && (since === null || r.date >= since)).map((r) => ({ date: r.date, subject: c.course.subject, note: r.note })))
+    .flatMap((c) => c.remarks.filter((r) => r.studentId === studentId && r.courseId === c.course.id && (since === null || r.date >= since) && (until === null || r.date <= until)).map((r) => ({ date: r.date, subject: c.course.subject, note: r.note })))
     .sort((a, b) => b.date.localeCompare(a.date) || a.subject.localeCompare(b.subject, "de"));
 }

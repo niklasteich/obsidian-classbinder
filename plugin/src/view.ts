@@ -82,7 +82,11 @@ export class GradesView extends ItemView {
   topics: TextList = { texts: [], isBroken: false };
   talkCourses: TalkCourses | null = null;
   readonly talkDrafts = new Map<string, TalkDraft>();
+  /** Hides everything known already (grades, remarks, earlier talks), while somebody looks at the screen; what is typed stays. */
   hidesTalkGrades = false;
+  /** Whether the grades and remarks of a talk are unfolded on a phone, and the earlier talks that are unfolded. */
+  unfoldsTalkGrades = false;
+  readonly unfoldedTalks = new Set<string>();
   /** Draws the buttons of the open talk anew after it was saved in the background. */
   drawTalkState: (() => void) | null = null;
   /** Whether the students of the tab "Notizen" stand by their last talk instead of by name. */
