@@ -899,8 +899,28 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 .classbinder-table td.classbinder-final {
   position: sticky;
   right: 0;
-  border-left: var(--border-width) solid var(--background-modifier-border);
   background-color: var(--background-primary);
+}
+
+/* The line of the two fixed columns is drawn inside them: the border of a table that joins its borders scrolls away with the content, and a heading cut there looked like a stray letter. */
+.classbinder-table thead th:last-child::after,
+.classbinder-table td.classbinder-final::after,
+.classbinder-table thead th:first-child::after,
+.classbinder-table tbody th.classbinder-name::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  border-left: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-table thead th:last-child::after,
+.classbinder-table td.classbinder-final::after {
+  left: 0;
+}
+
+.classbinder-table thead th:first-child::after,
+.classbinder-table tbody th.classbinder-name::after {
+  right: 0;
 }
 
 .classbinder-table thead th:last-child {
@@ -1457,7 +1477,7 @@ body.is-mobile .classbinder-conversation button {
 .classbinder-table td.classbinder-detail {
   color: var(--text-muted);
   font-weight: var(--font-normal);
-  min-width: 3.5em;
+  min-width: 4.5em;
 }
 
 .classbinder-table th.classbinder-detail {
@@ -1465,8 +1485,21 @@ body.is-mobile .classbinder-conversation button {
   vertical-align: bottom;
 }
 
+/* One line per addition: Obsidian's buttons do not wrap, so a longer word needs the "…" here; full text in the tooltip. */
+.classbinder-detail .classbinder-column-topic {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .classbinder-table .classbinder-detail.is-first {
   border-left: var(--border-width) solid var(--background-modifier-border);
+}
+
+/* The name column draws this line itself. */
+.classbinder-table thead tr > :nth-child(2).classbinder-number,
+.classbinder-table tbody tr > :nth-child(2).classbinder-number {
+  border-left: 0;
 }
 
 .classbinder-table .is-set-apart {
@@ -1538,6 +1571,7 @@ body.is-mobile .classbinder-conversation button {
   color: inherit;
   transition: none;
   display: block;
+  width: 100%;
   cursor: var(--cursor);
   border-radius: var(--radius-s);
   padding: 0 var(--size-2-1);
