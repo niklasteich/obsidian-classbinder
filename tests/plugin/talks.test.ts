@@ -33,7 +33,20 @@ describe("a talk", () => {
 
   it("stands before older ones; of two on one day the later entry comes first", () => {
     const second = talk("tsecond", "2026-11-12");
-    expect(byNewest([autumn, second, winter]).map((t) => t.id)).toEqual(["twinter", "tsecond", "tautumn"]);
+    const order = ["twinter", "tsecond", "tautumn"];
+    expect(byNewest([autumn, second, winter]).map((t) => t.id)).toEqual(order);
+    // However they come in: a list that is in order already must not be turned round.
+    expect(byNewest(byNewest([autumn, second, winter])).map((t) => t.id)).toEqual(order);
+    expect(byNewest([second, winter, autumn]).map((t) => t.id)).toEqual(order);
+  });
+  it("of the same day was entered earlier or later, as its id says", () => {
+    const [first, second] = [newTalkId(1_798_000_000_000, 0.999), newTalkId(1_798_000_000_001, 0)].map((id) => talk(id, "2026-11-12"));
+    expect(byNewest([second!, first!])).toEqual([second, first]);
+    for (const talks of [[first!, second!], [second!, first!]]) {
+      expect(talkBefore(talks, { id: newTalkId(1_798_000_000_002, 0), date: "2026-11-12" })).toBe(second);
+      expect(talkBefore(talks, second!)).toBe(first);
+      expect(talkBefore(talks, first!)).toBeUndefined();
+    }
   });
   it("looks back to the talk before it, not to a later one and not to itself", () => {
     expect(talkBefore([autumn, winter], { id: "tnew", date: "2027-01-01" })?.id).toBe("tautumn");
@@ -93,6 +106,22 @@ describe("talks in the data store", () => {
     expect(names(files)).toEqual([`${ROOT}/talks/AB123-2026-27.json`]);
     await save(files, [autumn, { ...summer, date: "2027-07-01" }], []);
     expect(names(files)).toEqual([]);
+  });
+  it("of one day keep their order however often they are saved, also from a file in which it was turned round", async () => {
+    const files = vault();
+    const day = ["ta001", "ta002", "ta003"].map((id) => talk(id, "2026-11-12"));
+    const loaded = async () => (await loadTalks(files, ROOT)).byPerson.get("AB123")!;
+    const path = `${ROOT}/talks/AB123-2026-27.json`;
+    await save(files, [], day);
+    files.files.set(path, JSON.stringify({ ...JSON.parse(files.files.get(path)!), talks: [...day].reverse() }));
+    for (const notes of ["a", "b", "c"]) {
+      const before = await loaded();
+      expect(before.map((t) => t.id)).toEqual(["ta003", "ta002", "ta001"]);
+      await save(files, before, withTalk(before, { ...before.at(-1)!, notes }));
+    }
+    const before = await loaded();
+    await save(files, before, withTalk(before, { ...before[0]!, date: "2026-11-11" }));
+    expect((await loaded()).map((t) => t.id)).toEqual(["ta002", "ta001", "ta003"]);
   });
   it("name a file that cannot be read or that belongs to somebody else, and leave it alone", async () => {
     const files = vault();

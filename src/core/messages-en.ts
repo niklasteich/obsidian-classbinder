@@ -1065,6 +1065,7 @@ export const en: Messages = {
       history: (count: number) => (count === 0 ? "Conversations so far" : `Conversations so far (${count})`),
       noHistory: "No conversation noted yet.",
       inForm: "open above",
+      noEntry: "No entry",
       edit: (date: string) => `Edit conversation: ${date}`,
       editTitle: "Edit conversation",
       delete: (date: string) => `Delete conversation: ${date}`,

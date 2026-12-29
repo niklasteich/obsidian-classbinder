@@ -2544,6 +2544,8 @@ body:is(.theme-dark, .is-mobile) .classbinder-talk-last {
   font-size: var(--font-ui-small);
   gap: var(--size-4-1);
   padding: var(--size-4-3) var(--size-4-4);
+  /* Room for the arrow, so the day and the words below it begin at one edge. */
+  padding-inline-start: calc(var(--size-4-4) + var(--icon-s) + var(--size-4-1));
 }
 
 .classbinder-talk-item:last-child {
@@ -2557,8 +2559,9 @@ body:is(.theme-dark, .is-mobile) .classbinder-talk-last {
   justify-content: space-between;
 }
 
-.classbinder-talk-item-title {
+.classbinder-view .classbinder-talk-item-title {
   flex: 1;
+  margin-inline-start: calc(-1 * (var(--icon-s) + var(--size-4-1)));
   min-width: 0;
 }
 

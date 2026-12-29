@@ -106,7 +106,7 @@ Nicht Teil der Berechnung. Eine Einteilung einer Klasse je Datei:
 
 ### `talks/<Kürzel>-<Schuljahr>.json` (nur Datenablage, seit 1.8)
 Nicht Teil der Berechnung. Die Gespräche mit einer Person in einem Schuljahr (`AB123-2026-27.json`, das Schuljahr beginnt am 1. August):
-`{"version": 1, "studentId", "schoolYear": "2026-27", "talks": [{"id", "date", "topics": [Text], "notes": Mitschrift, "goals": Ziele, "grades"?: {"on": Tag, "subjects": [{"subject", "final": Note|null, "exact": "2.3"|null, "isPercent"?}]}}]}`. Themen stehen als Text: Eine spätere Änderung der Themenliste ändert alte Gespräche nicht. `grades` ist der Notenstand vom Tag `on` und wird nie nachgerechnet; mit `isPercent` ist `exact` ein Prozentwert. Eine Datei ohne Gespräche gibt es nicht.
+`{"version": 1, "studentId", "schoolYear": "2026-27", "talks": [{"id", "date", "topics": [Text], "notes": Mitschrift, "goals": Ziele, "grades"?: {"on": Tag, "subjects": [{"subject", "final": Note|null, "exact": "2.3"|null, "isPercent"?}]}}]}`. Themen stehen als Text: Eine spätere Änderung der Themenliste ändert alte Gespräche nicht. `grades` ist der Notenstand vom Tag `on` und wird nie nachgerechnet; mit `isPercent` ist `exact` ein Prozentwert. Eine Datei ohne Gespräche gibt es nicht. Angezeigt wird der neueste Tag zuerst, am selben Tag das zuletzt angelegte Gespräch: `id` beginnt mit dem Zeitpunkt des Anlegens; die Reihenfolge in der Datei zählt nicht.
 
 ### `talk-topics.json`, `remark-snippets.json` (nur Datenablage, seit 1.8)
 `{"version": 1, "texts": [Text]}`, je Text höchstens 60 Zeichen. Fehlt die Datei, gelten die Vorgaben.

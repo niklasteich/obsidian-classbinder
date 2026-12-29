@@ -47,11 +47,14 @@ export const newTalkId = (now: number, random: number): string => `t${now.toStri
 
 export const schoolYearOfDay = (date: string): string => schoolYearOf(termOfDate(date));
 
-/** Newest first; of two on one day the one entered later. */
-export const byNewest = (talks: readonly Talk[]): Talk[] => talks.map((talk, index) => ({ talk, index })).sort((a, b) => b.talk.date.localeCompare(a.talk.date) || b.index - a.index).map(({ talk }) => talk);
+/** Later day first; on the same day the talk entered later. The id begins with the time of entry, so neither a change nor the order of the list matters. */
+const newestFirst = (a: Pick<Talk, "id" | "date">, b: Pick<Talk, "id" | "date">): number => compareText(b.date, a.date) || compareText(b.id, a.id);
+const compareText = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
-/** The talk before this one: the newest other one that is not later. */
-export const talkBefore = (talks: readonly Talk[], current: Pick<Talk, "id" | "date">): Talk | undefined => byNewest(talks).find((talk) => talk.id !== current.id && talk.date <= current.date);
+export const byNewest = (talks: readonly Talk[]): Talk[] => [...talks].sort(newestFirst);
+
+/** The talk before this one: the newest of the older ones. */
+export const talkBefore = (talks: readonly Talk[], current: Pick<Talk, "id" | "date">): Talk | undefined => byNewest(talks).find((talk) => newestFirst(current, talk) < 0);
 
 /** Whether there is anything to keep: a date or ticked grades alone are no talk. */
 export const hasContent = (talk: Talk): boolean => talk.topics.length > 0 || talk.notes.trim() !== "" || talk.goals.trim() !== "";

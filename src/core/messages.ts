@@ -1087,6 +1087,7 @@ const de = {
       history: (count: number) => (count === 0 ? "Bisherige Gespräche" : `Bisherige Gespräche (${count})`),
       noHistory: "Noch kein Gespräch festgehalten.",
       inForm: "oben geöffnet",
+      noEntry: "Ohne Eintrag",
       edit: (date: string) => `Gespräch ändern: ${date}`,
       editTitle: "Gespräch ändern",
       delete: (date: string) => `Gespräch löschen: ${date}`,

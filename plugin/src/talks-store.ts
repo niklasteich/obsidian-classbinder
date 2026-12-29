@@ -29,7 +29,7 @@ export async function loadTalks(files: FileAccess, root: string): Promise<Loaded
     if (talks === null) {
       loaded.broken.add(path);
       loaded.problems.push(messages.plugin.textList.unreadable(nameOf(path)));
-    } else loaded.byPerson.set(talks.studentId, byNewest([...(loaded.byPerson.get(talks.studentId) ?? []).reverse(), ...talks.talks]));
+    } else loaded.byPerson.set(talks.studentId, byNewest([...(loaded.byPerson.get(talks.studentId) ?? []), ...talks.talks]));
   }
   return loaded;
 }

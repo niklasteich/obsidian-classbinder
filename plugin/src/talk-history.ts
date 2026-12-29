@@ -5,7 +5,7 @@ import { foldButton } from "./talk-fold.js";
 import { deleteTalk, editTalk } from "./talk-actions.js";
 import { talksOf } from "./talk-state.js";
 import { shownExact } from "./talk-grades.js";
-import type { Talk, TalkGrades } from "./talks.js";
+import { hasContent, type Talk, type TalkGrades } from "./talks.js";
 import { shownDate } from "./view-helpers.js";
 import type { GradesView } from "./view.js";
 
@@ -28,7 +28,8 @@ function renderTalk(view: GradesView, box: HTMLElement, studentId: string, talk:
   words(item, t.goals, talk.goals);
   const title = talk.notes === "" && !talk.grades ? head.createDiv() : unfolding(view, head, item, talk);
   title.createEl("strong", { text: day });
-  title.createSpan({ cls: "classbinder-muted", text: [...talk.topics, ...(isInForm ? [t.inForm] : [])].map((part) => ` · ${part}`).join("") });
+  const beside = [...talk.topics, ...(hasContent(talk) ? [] : [t.noEntry]), ...(isInForm ? [t.inForm] : [])];
+  title.createSpan({ cls: "classbinder-muted", text: beside.map((part) => ` · ${part}`).join("") });
   const icons = head.createDiv({ cls: "classbinder-talk-icons" });
   if (!isInForm) rowIcon(icons, "pencil", t.edit(day), t.editTitle, () => void editTalk(view, studentId, talk));
   rowIcon(icons, "trash-2", t.delete(day), messages.plugin.textList.delete, () => void deleteTalk(view, studentId, talk));

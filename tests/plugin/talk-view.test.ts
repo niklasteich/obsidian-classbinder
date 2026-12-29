@@ -228,6 +228,32 @@ describe("the history of the talks", () => {
     expect(files()).toHaveLength(2);
   });
 
+  it("has the talk entered last at the top on the same day, also after changing and undoing, and shows its goals as the last ones", async () => {
+    await savedOn(ids[0]!, "2026-11-12", { id: "ta001", goals: "Erstes" });
+    await savedOn(ids[0]!, "2026-11-12", { id: "ta002", goals: "Zweites" });
+    await savedOn(ids[0]!, "2026-11-12", { id: "ta003", goals: "Drittes" });
+    const goals = () => items().map((i) => texts(i).find((x) => /tes$/.test(x)));
+    const lastGoals = () => texts(page().querySelector(".classbinder-talk-last")!).at(-1);
+    await open(ids[0]!);
+    expect(goals()).toEqual(["Drittes", "Zweites", "Erstes"]);
+    expect(lastGoals()).toBe("Drittes");
+    items()[1]!.all().find((e) => e.attrs["aria-label"]?.startsWith(t.edit("").trim()))!.click();
+    await settle();
+    expect(lastGoals()).toBe("Erstes");
+    type("talk-notes", "Ergänzt");
+    await press(t.save);
+    expect(goals()).toEqual(["Drittes", "Zweites", "Erstes"]);
+    await o.view.undo();
+    expect(goals()).toEqual(["Drittes", "Zweites", "Erstes"]);
+  });
+
+  it("says so when a talk holds nothing but its day", async () => {
+    await savedOn(ids[0]!, "2026-11-12", { notes: "" });
+    await savedOn(ids[0]!, "2026-11-13", { notes: "Neu" });
+    await open(ids[0]!);
+    expect(items().map((i) => texts(i).some((x) => x.includes("Ohne Eintrag")))).toEqual([false, true]);
+  });
+
   it("loses a talk at once, with undo", async () => {
     await two();
     items()[0]!.all().find((e) => e.attrs["aria-label"]?.startsWith(t.delete("").trim()))!.click();
@@ -560,6 +586,8 @@ describe("the look of a talk", () => {
     ["the copy is measured, not seen", ".classbinder-talk-grow::after", ["content: attr(data-text)", "visibility: hidden"], []],
     ["no frame around the goals", ".classbinder-talk-goals", ["gap: var(--size-4-5)"], ["border"]],
     ["the goals of the last time on a ground of their own, without a line", ".classbinder-talk-last", ["background: var(--background-secondary)", "padding:"], ["border-inline"]],
+    ["topics, goals and notes of a talk begin below its day, with the arrow before them", ".classbinder-talk-item", ["padding-inline-start: calc(var(--size-4-4) + var(--icon-s) + var(--size-4-1))"], []],
+    ["the arrow stands in that space", ".classbinder-view .classbinder-talk-item-title", ["margin-inline-start: calc(-1 * (var(--icon-s) + var(--size-4-1)))"], []],
     ["where the fields are filled, that block is not", "body:is(.theme-dark, .is-mobile) .classbinder-talk-last", ["background: transparent", "border-color: var(--background-modifier-border)"], []],
     ["the tick is as large as the other text", ".classbinder-talk-form :is(.classbinder-check, .classbinder-talk-state)", ["font-size: var(--font-ui-small)"], []],
     ["a subject is a large target", ".classbinder-view .classbinder-talk-grades .classbinder-groups-link", ["min-height: 40px", "width: 100%"], []],
