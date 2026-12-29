@@ -22,18 +22,25 @@ export function renderTalkForm(view: GradesView, form: HTMLElement, studentId: s
   renderTopics(view, form, draft, change);
   textField(form, { key: "talk-notes", label: t.notes, rows: 10, value: draft.talk.notes, onInput: (notes) => change({ notes }) });
   const goals = form.createDiv({ cls: "classbinder-talk-goals" });
-  if (last && view.hidesTalkGrades) goals.createDiv({ cls: "classbinder-talk-last classbinder-muted", text: t.hiddenGoals });
-  else if (last) {
-    const before = goals.createDiv({ cls: "classbinder-talk-last" });
-    before.createDiv({ cls: "classbinder-muted", text: t.lastTime(shownDate(last.date)) });
-    before.createDiv({ cls: "classbinder-talk-text", text: last.goals === "" ? t.noGoals : last.goals });
-  }
-  textField(goals, { key: "talk-goals", label: t.goals, rows: 6, value: draft.talk.goals, onInput: (typed) => change({ goals: typed }) });
+  if (last) renderLastGoals(goals, last, view.hidesTalkGrades);
+  const goalsLabel = last && !isPast(view, studentId, draft) ? t.newGoals : t.goals;
+  textField(goals, { key: "talk-goals", label: goalsLabel, rows: 6, value: draft.talk.goals, onInput: (typed) => change({ goals: typed }) });
   // A past talk without grades gets none: those of today are not its own.
   if (draft.talk.grades || !isPast(view, studentId, draft)) renderKeepGrades(form, draft, () => change({}));
   const drawState = renderActions(view, form, studentId, draft);
   drawState();
   return drawState;
+}
+
+/** The goals of the talk before, to read only. */
+function renderLastGoals(parent: HTMLElement, last: Talk, isHidden: boolean): void {
+  const block = parent.createDiv({ cls: "classbinder-talk-last" });
+  if (isHidden) return void block.createDiv({ cls: "classbinder-muted", text: t.hiddenGoals });
+  const head = block.createDiv({ cls: "classbinder-talk-last-head" });
+  head.createSpan({ cls: "classbinder-field-label", text: t.lastGoals });
+  head.createSpan({ cls: "classbinder-field-label", text: shownDate(last.date) });
+  const hasGoals = last.goals !== "";
+  block.createDiv({ cls: hasGoals ? "classbinder-talk-text" : "classbinder-muted", text: hasGoals ? last.goals : t.noGoals });
 }
 
 function renderDate(view: GradesView, form: HTMLElement, draft: TalkDraft, change: (next: Partial<Talk>) => void): void {

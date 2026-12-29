@@ -103,14 +103,18 @@ describe("holding a talk", () => {
     expect(saved(ids[0]!)[0]).not.toHaveProperty("grades");
   });
 
-  it("shows the goals of the last time inside the frame of the new ones, and has no outline to insert", async () => {
+  it("shows the goals of the last time in a block of their own above the new ones, and has no outline to insert", async () => {
     await open(ids[0]!);
+    expect(texts(page().querySelector(".classbinder-talk-goals")!)).toEqual(["Ziele"]);
     type("talk-goals", "Vokabeln lernen");
     await press(t.save);
     await press(t.another);
     const frame = page().querySelector(".classbinder-talk-goals")!;
-    expect(texts(frame).join(" ")).toMatch(/Beim letzten Mal, .*: Vokabeln lernen Ziele/);
-    expect(field(page(), "talk-goals").value).toBe("");
+    const block = frame.querySelector(".classbinder-talk-last")!;
+    expect(texts(block)).toEqual(["Ziele vom letzten Mal", shownDate(today()), "Vokabeln lernen"]);
+    expect(texts(frame).slice(3)).toEqual(["Neue Ziele"]);
+    expect(field(block, "talk-goals") === undefined).toBe(true);
+    expect(field(frame, "talk-goals").value).toBe("");
   });
 
   it("does not save an empty talk", async () => {
@@ -319,6 +323,8 @@ describe("a talk of the past in the form", () => {
     await open(id);
     expect(heading(page())).toBe(t.title(labelOf(o.view, id)));
     await edit("2026-11-12");
+    // These goals are not new any more; those of the time before were none.
+    expect(texts(page().querySelector(".classbinder-talk-goals")!)).toEqual(["Ziele vom letzten Mal", shownDate("2026-09-24"), t.noGoals, "Ziele"]);
     expect(heading(page())).toBe(`Gespräch vom 12.11.2026 mit ${labelOf(o.view, id)}`);
     expect(cells()).toEqual(["Fach", "Am 12.11.", "Genau", "Am 24.09.", "D", "4", "3,7", "5 (4,9)"]);
     await press(t.another);
@@ -552,8 +558,9 @@ describe("the look of a talk", () => {
   const looks: [string, string, string[], string[]][] = [
     ["a field and the copy of its text lie in one cell", ".classbinder-talk-grow::after,\n.classbinder-view .classbinder-talk-area", ["grid-area: 1 / 1", "white-space: pre-wrap"], []],
     ["the copy is measured, not seen", ".classbinder-talk-grow::after", ["content: attr(data-text)", "visibility: hidden"], []],
-    ["no frame around the goals", ".classbinder-talk-goals", ["gap: var(--size-4-2)"], ["border"]],
-    ["no line beside the last time", ".classbinder-talk-last", ["font-size"], ["border"]],
+    ["no frame around the goals", ".classbinder-talk-goals", ["gap: var(--size-4-5)"], ["border"]],
+    ["the goals of the last time on a ground of their own, without a line", ".classbinder-talk-last", ["background: var(--background-secondary)", "padding:"], ["border-inline"]],
+    ["where the fields are filled, that block is not", "body:is(.theme-dark, .is-mobile) .classbinder-talk-last", ["background: transparent", "border-color: var(--background-modifier-border)"], []],
     ["the tick is as large as the other text", ".classbinder-talk-form :is(.classbinder-check, .classbinder-talk-state)", ["font-size: var(--font-ui-small)"], []],
     ["a subject is a large target", ".classbinder-view .classbinder-talk-grades .classbinder-groups-link", ["min-height: 40px", "width: 100%"], []],
   ];
