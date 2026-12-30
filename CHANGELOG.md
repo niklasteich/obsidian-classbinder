@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
-## 1.8.0 – not released yet
+## 1.8.0 – 2026-12-30
 
 - New: **conversations** with a student as data of their own: date, topics to tap, notes and goals. The goals from last time stand above the new ones. Beside the form are the grades of all subjects in the class, compared with the last conversation, and the remarks since then; today's grades can be kept with the conversation. *Hide* takes all of this off the screen, for when the student is looking on. Earlier conversations of all school years are listed below, newest first, and can be edited or deleted, with undo.
 - New: conversations open from the tab *Notes*, from the side panel of the grade table and with the command *Hold a conversation*. The list of students shows the last conversation and can be sorted by the longest pause. The topics are kept under *Administration › Conversations*.
